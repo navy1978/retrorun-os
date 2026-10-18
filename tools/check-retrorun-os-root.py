@@ -60,6 +60,10 @@ if args.initramfs:
 else:
     for name in ('retrorun', 'retrorun-launcher', 'retrorun-launcher-session', 'retrorun-device'):
         require('/usr/bin/' + name)
+    require('/usr/share/retrorun-os/retrorun-version')
+    require('/usr/share/retrorun-launcher/credits.txt')
+    require('/usr/share/retrorun-launcher/themes/default/icons/systems/gb.png')
+    require('/usr/share/retrorun-launcher/themes/default/icons/systems/nes.png')
     # Font packages have used more than one subdirectory layout.
     if not list((root/'usr/share/fonts').rglob('LiberationSans-Regular.ttf')):
         errors.append('Missing LiberationSans-Regular.ttf')
@@ -70,7 +74,7 @@ else:
     expected = {
         'gambatte_libretro.so', 'snes9x2010_libretro.so', 'mgba_libretro.so',
         'pcsx_rearmed_libretro.so', 'genesis_plus_gx_libretro.so',
-        'picodrive_libretro.so', 'stella_libretro.so',
+        'picodrive_libretro.so', 'stella_libretro.so', 'fceumm_libretro.so',
     }
     actual = {p.name for p in (root/'system/cores').glob('*.so')}
     if actual != expected:

@@ -8,7 +8,7 @@ for name in retrorun-launcher retrorun retrorun-os SDL-GameControllerDB; do
     [ -e "/storage/.config/$name/${file##*/}" ] || cp "$file" "/storage/.config/$name/"
   done
 done
-for system in gb gbc gba snes psx megadrive mastersystem gamegear segacd sega32x atari2600; do
+for system in gb gbc gba nes snes psx megadrive mastersystem gamegear segacd sega32x atari2600; do
   mkdir -p "/storage/roms/$system" "/storage/saves/$system"
 done
 if [ ! -f /storage/.ssh/authorized_keys ]; then

@@ -82,3 +82,18 @@ and without an unnecessary permanent service or boot/battery penalty.
 
 Do not implement the full roadmap in the initial image. No commits or pushes
 without explicit user authorization; repository remains private for now.
+
+## Launcher localization (pending)
+
+English is the default user-interface language. Add optional selectable translations, including Italian, with centralized message identifiers and a lightweight local catalog. Do not hard-code translated strings throughout rendering code or introduce a heavyweight dependency. Resolve translated text outside per-frame rendering and invalidate cached text only when necessary. Menu and default metadata labels now use English. Optional language catalogs and selection remain pending. Translation UI/catalog work is not part of the current OS boot/storage step.
+
+## Systems status display (next UI iteration)
+
+Show battery charge percentage, Wi-Fi status icon and optionally the current IP address, plus the local time with a clock icon. Keep data collection low frequency or event driven, cache display text/icons, and avoid network or sysfs reads per frame. Use prepared PNG assets rather than adding SVG rendering. This is planned work; do not implement during the current game-view review.
+
+
+## Pending menu organization (maintainer decision)
+
+Keep the current menu assignments for now. A later UI iteration should leave
+only restart/power actions under START and group Info, Credits and Scraper
+under SELECT. This is a recorded TODO, not part of the current layout change.

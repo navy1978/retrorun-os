@@ -1,8 +1,9 @@
 {
   "project": "https://github.com/navy1978/retrorun-launcher",
   "base_commit": "c6b05a0fc6eec1cd262c11f143bb369b26078c51",
-  "snapshot": "source export of committed launcher c6b05a0fc6eec1cd262c11f143bb369b26078c51",
-  "sha256": "80dcdbaf473d2b084fa32468636be991d818cacb11f698f8809e54a035bbabcc",
-  "archive": "retrorun-launcher-0.1.0-menu.tar.xz",
-  "hardware_validation": "RG351MP UI, options menu and hardware-control candidate accepted by maintainer on 2026-10-18"
+  "snapshot": "Committed launcher source: framed system preview, metadata below artwork, compact lists, on-demand scraper, status and credits; menus unchanged.",
+  "sha256": "38c65f34710217c40d2bd2357bef6b0099f02989e4fef8ce7e25ec8b2e37c487",
+  "archive": "retrorun-launcher-0.1.0-scraper.tar.xz",
+  "hardware_validation": "Mac/Linux10/10 pass; final UI target build and full-byte deployment pass. GB test533x480 and NES627x480 measured in scoped patched RetroRun, clean hotkey returns and selection restore; physical visual acceptance pending.",
+  "commit": "041407a395bc685b18565d2fd9325c7ef06fbe84"
 }
