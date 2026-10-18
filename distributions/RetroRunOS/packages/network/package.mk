@@ -1,0 +1,5 @@
+PKG_NAME="network"
+PKG_LICENSE="various"
+PKG_SECTION="virtual"
+PKG_DEPENDS_TARGET="toolchain connman openssh netbase iw"
+PKG_LONGDESC="Wi-Fi and SSH for prototype setup and measurements"

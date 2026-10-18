@@ -1,0 +1,24 @@
+[Unit]
+Description=RetroRun Launcher
+After=userconfig.service usercache.service systemd-udev-trigger.service
+Requires=userconfig.service
+StartLimitIntervalSec=30
+StartLimitBurst=5
+
+[Service]
+Type=simple
+WorkingDirectory=/storage
+RuntimeDirectory=retrorun-launcher
+RuntimeDirectoryMode=0700
+RuntimeDirectoryPreserve=restart
+ExecStart=/usr/bin/retrorun-launcher /storage/.config/retrorun-launcher/es_systems.cfg --state /run/retrorun-launcher/selection
+Environment=HOME=/storage
+Environment=SDL_VIDEODRIVER=kmsdrm
+Environment=SDL_AUDIODRIVER=alsa
+Environment=SDL_GAMECONTROLLERCONFIG_FILE=/storage/.config/SDL-GameControllerDB/gamecontrollerdb.txt
+Restart=always
+RestartSec=500ms
+KillMode=control-group
+
+[Install]
+WantedBy=multi-user.target

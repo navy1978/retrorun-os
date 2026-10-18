@@ -1,0 +1,5 @@
+export HOME=/storage
+export PATH=/usr/bin:/usr/sbin:/bin:/sbin
+export SDL_VIDEODRIVER=kmsdrm
+export SDL_AUDIODRIVER=alsa
+export SDL_GAMECONTROLLERCONFIG_FILE=/storage/.config/SDL-GameControllerDB/gamecontrollerdb.txt

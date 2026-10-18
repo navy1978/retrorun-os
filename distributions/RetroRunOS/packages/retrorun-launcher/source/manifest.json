@@ -1,0 +1,8 @@
+{
+  "project": "https://github.com/navy1978/retrorun-launcher",
+  "base_commit": "c6b05a0fc6eec1cd262c11f143bb369b26078c51",
+  "snapshot": "source export of committed launcher c6b05a0fc6eec1cd262c11f143bb369b26078c51",
+  "sha256": "80dcdbaf473d2b084fa32468636be991d818cacb11f698f8809e54a035bbabcc",
+  "archive": "retrorun-launcher-0.1.0-menu.tar.xz",
+  "hardware_validation": "RG351MP UI, options menu and hardware-control candidate accepted by maintainer on 2026-10-18"
+}

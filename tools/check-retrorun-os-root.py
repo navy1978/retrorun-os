@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Validate the assembled target root without booting or modifying it.
+
+Run on Linux with readelf (or --readelf cross-readelf). This checks image policy
+and ELF dependencies; it cannot establish hardware compatibility/performance.
+"""
+import argparse
+import collections
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('root', type=Path)
+parser.add_argument('--readelf', default='readelf')
+parser.add_argument('--initramfs', action='store_true', help='Check early-boot ELF files instead of launcher policy')
+args = parser.parse_args()
+root = args.root.absolute()
+errors = []
+
+def target(path):
+    """Resolve absolute symlinks inside the image rather than against the host."""
+    pending = collections.deque(Path('/' + str(path).lstrip('/')).parts[1:])
+    parts = []
+    links = 0
+    while pending:
+        name = pending.popleft()
+        if name in ('', '.'):
+            continue
+        if name == '..':
+            if parts:
+                parts.pop()
+            continue
+        candidate = root.joinpath(*parts, name)
+        if candidate.is_symlink():
+            links += 1
+            if links > 40:
+                return None
+            link = os.readlink(candidate)
+            if link.startswith('/'):
+                parts = []
+            pending.extendleft(reversed(Path(link).parts[1:] if link.startswith('/') else Path(link).parts))
+        else:
+            parts.append(name)
+    result = root.joinpath(*parts)
+    return result if result.is_file() else None
+
+def require(path):
+    if not target(path):
+        errors.append('Missing image file: ' + path)
+
+if args.initramfs:
+    require('/init')
+    require('/usr/bin/busybox')
+    require('/splash/splash-640.png')
+    actual = set()
+else:
+    for name in ('retrorun', 'retrorun-launcher', 'retrorun-launcher-session', 'retrorun-device'):
+        require('/usr/bin/' + name)
+    # Font packages have used more than one subdirectory layout.
+    if not list((root/'usr/share/fonts').rglob('LiberationSans-Regular.ttf')):
+        errors.append('Missing LiberationSans-Regular.ttf')
+    for name in ('emulationstation', 'retroarch', 'python3', 'vlc', 'mpv', 'ffmpeg', 'syncthing', 'rclone'):
+        if target('/usr/bin/' + name):
+            errors.append('Unexpected executable: ' + name)
+
+    expected = {
+        'gambatte_libretro.so', 'snes9x2010_libretro.so', 'mgba_libretro.so',
+        'pcsx_rearmed_libretro.so', 'genesis_plus_gx_libretro.so',
+        'picodrive_libretro.so', 'stella_libretro.so',
+    }
+    actual = {p.name for p in (root/'system/cores').glob('*.so')}
+    if actual != expected:
+        errors.append('Core allowlist mismatch: missing=%s unexpected=%s' % (sorted(expected-actual), sorted(actual-expected)))
+    config = root/'usr/config/retrorun-launcher/es_systems.cfg'
+    if config.is_file():
+        for system in ET.parse(config).getroot().findall('system'):
+            launch = system.find('retrorun')
+            if launch is None:
+                errors.append('Missing structured launch configuration')
+                continue
+            if launch.findtext('core') not in expected:
+                errors.append('Unshipped configured core: ' + str(launch.findtext('core')))
+            for key, value in [('systemCores', '/system/cores'), ('userCores', '/storage/cores')]:
+                if launch.findtext(key) != value:
+                    errors.append('Incorrect core search path: ' + key)
+    else:
+        errors.append('Missing systems configuration')
+    require('/usr/lib/systemd/system/multi-user.target.wants/retrorun-launcher.service')
+    require('/usr/lib/kernel-overlays/base/lib/firmware/mt7601u.bin')
+
+    disabled = {'debug-shell.service', 'shell.service', 'show-version.service',
+                'wait-time-sync.service', 'emulationstation.service', 'pulseaudio.service'}
+    for unit in (root/'usr/lib/systemd/system').rglob('*'):
+        if unit.is_symlink() and unit.name in disabled:
+            errors.append('Unexpected enabled service: ' + str(unit.relative_to(root)))
+
+# systemd loads its private core/shared DSOs as one group from this directory.
+libraries = ['/lib', '/usr/lib', '/lib64', '/usr/lib64', '/usr/lib/mali', '/usr/lib/systemd']
+count = 0
+for path in root.rglob('*'):
+    if path.is_symlink() or path.suffix == '.ko' or not path.is_file():
+        continue
+    try:
+        with path.open('rb') as stream:
+            if stream.read(4) != b'\x7fELF':
+                continue
+    except PermissionError:
+        if path.stat().st_mode & 0o111:
+            errors.append('Unreadable executable: ' + str(path.relative_to(root)))
+        continue
+    count += 1
+    result = subprocess.run([args.readelf, '-h', '-l', '-d', str(path)], text=True, capture_output=True)
+    if result.returncode:
+        errors.append('readelf failed: ' + str(path.relative_to(root)))
+        continue
+    output = result.stdout
+    if not re.search(r'Machine:\s+AArch64', output):
+        errors.append('Non-AArch64 ELF: ' + str(path.relative_to(root)))
+    interpreter = re.search(r'Requesting program interpreter: ([^\]]+)', output)
+    if interpreter and not target(interpreter.group(1)):
+        errors.append('Missing interpreter: ' + interpreter.group(1))
+    search = list(libraries)
+    for runpath in re.findall(r'\((?:RUNPATH|RPATH)\).*?\[([^\]]+)\]', output):
+        for directory in runpath.split(':'):
+            origin = '/' + str(path.parent.relative_to(root))
+            directory = directory.replace('${ORIGIN}', origin).replace('$ORIGIN', origin)
+            if directory.startswith('/'):
+                search.append(directory)
+    for needed in re.findall(r'\(NEEDED\).*?\[([^\]]+)\]', output):
+        if not any(target(directory + '/' + needed) for directory in search):
+            errors.append('%s requires missing %s' % (path.relative_to(root), needed))
+
+print('Checked %d AArch64 ELF files and %d selected cores' % (count, len(actual)))
+for error in errors:
+    print('ERROR:', error, file=sys.stderr)
+sys.exit(bool(errors))

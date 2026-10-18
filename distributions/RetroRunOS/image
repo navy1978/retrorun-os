@@ -1,0 +1,13 @@
+# Verify the selected core list before creating SYSTEM. No emulators/assets from
+# the old metapackage may silently return via a transitive dependency.
+for unwanted in emulationstation retroarch python3 vlc mpv ffmpeg syncthing rclone; do
+  [ ! -e "${INSTALL}/usr/bin/${unwanted}" ] || die "Unexpected image component: ${unwanted}"
+done
+[ ! -d "${INSTALL}/usr/lib/python3.11" ] || die "Unexpected target Python"
+# Keep only the font used by the launcher, with package licenses retained.
+find "${INSTALL}/usr/share/fonts" -type f ! -name LiberationSans-Regular.ttf -delete
+# Disable informational splash text without adding any artificial splash delay.
+# Shader/overlay/theme assets are absent because their packages are not selected.
+
+python3 "${ROOT}/tools/check-retrorun-os-root.py" "${INSTALL}" --readelf "${TARGET_PREFIX}readelf" || die "RetroRun OS root validation failed"
+python3 "${ROOT}/tools/check-retrorun-os-root.py" "${BUILD}/initramfs" --initramfs --readelf "${TARGET_PREFIX}readelf" || die "RetroRun OS initramfs validation failed"

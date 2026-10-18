@@ -1,0 +1,88 @@
+# Explicit optional SDK mode: reuse installed HOST tools, never target packages.
+# Unknown/missing tools follow the ordinary source-build path.
+if [ -n "${RETRORUN_OS_SDK}" ]; then
+  # Same-CPU cross builds still cannot execute against the older host glibc.
+  PKG_MESON_PROPERTIES_TARGET+=$'\nneeds_exe_wrapper = true'
+  PKG_MESON_PROPERTIES_INIT+=$'\nneeds_exe_wrapper = true'
+  # Relocated cross-linker also needs a path for indirect shared dependencies.
+  case " ${TARGET_LDFLAGS} " in
+    *" -Wl,-rpath-link=${SYSROOT_PREFIX}/usr/lib "*) ;;
+    *) TARGET_LDFLAGS+=" -Wl,-rpath-link=${SYSROOT_PREFIX}/usr/lib";;
+  esac
+  sdk_tool=""
+  case "${PKG_NAME}" in
+    toolchain) sdk_tool=bin/cmake;;
+    gcc) sdk_tool="bin/${TARGET_NAME}-gcc";;
+    linux|glibc) sdk_tool="${TARGET_NAME}/sysroot/usr/include/linux/version.h";;
+    ccache|autoconf|automake|bison|flex|cmake|ninja|make|meson|sed|gettext|xz|pigz|patch|parallel|swig|cpio) sdk_tool="bin/${PKG_NAME}";;
+    pkgconf) sdk_tool=bin/pkg-config;;
+    autoconf-archive) sdk_tool=share/aclocal;;
+    libtool) sdk_tool=bin/libtoolize;;
+    intltool) sdk_tool=bin/intltoolize;;
+    configtools) sdk_tool=share/configtools/config.guess;;
+    Python3|Jinja2|MarkupSafe|pyelftools) sdk_tool=bin/python3;;
+    openssl) sdk_tool=bin/openssl;;
+    libxml2) sdk_tool=bin/xml2-config;;
+    libxslt) sdk_tool=bin/xsltproc;;
+    squashfs-tools) sdk_tool=bin/mksquashfs;;
+    dosfstools) sdk_tool=sbin/mkfs.fat;;
+    e2fsprogs) sdk_tool=sbin/mke2fs;;
+    fakeroot) sdk_tool=bin/fakeroot;;
+    kmod) sdk_tool=bin/depmod;;
+    mtools) sdk_tool=bin/mformat;;
+    populatefs) sdk_tool=sbin/populatefs;;
+    u-boot-tools) sdk_tool=bin/mkimage;;
+  esac
+  if [ -n "${sdk_tool}" ] && [ -e "${TOOLCHAIN}/${sdk_tool}" ]; then
+    PKG_DEPENDS_HOST=""
+    if [[ "${1}" == *:host ]]; then
+      PKG_SECTION="virtual"
+      PKG_DEPENDS_UNPACK=""
+      PKG_NEED_UNPACK=""
+      PKG_URL=""
+    fi
+  fi
+fi
+
+# Avoid SDK autodetection pulling optional multimedia libraries into this image.
+if [ "${PKG_NAME}" = curl ]; then
+  PKG_DEPENDS_TARGET="toolchain zlib openssl nghttp2"
+  PKG_CONFIGURE_OPTS_TARGET="${PKG_CONFIGURE_OPTS_TARGET/ac_cv_lib_rtmp_RTMP_Init=yes/ac_cv_lib_rtmp_RTMP_Init=no}"
+  PKG_CONFIGURE_OPTS_TARGET="${PKG_CONFIGURE_OPTS_TARGET/ac_cv_header_librtmp_rtmp_h=yes/ac_cv_header_librtmp_rtmp_h=no}"
+  PKG_CONFIGURE_OPTS_TARGET="${PKG_CONFIGURE_OPTS_TARGET/--with-librtmp=${SYSROOT_PREFIX}\/usr/--without-librtmp}"
+  PKG_CONFIGURE_OPTS_TARGET+=" --without-zstd --without-brotli"
+  PKG_STAMP+=" retrorunos-curl-no-zstd-v1"
+  pre_configure_target() { export LIBS="-lrt -lm"; }
+fi
+if [ "${PKG_NAME}" = mgba ]; then
+  PKG_CMAKE_OPTS_TARGET+=" -DUSE_FFMPEG=OFF -DUSE_SQLITE3=OFF -DUSE_LZMA=OFF -DUSE_LIBZIP=OFF -DUSE_LIBPNG=OFF -DUSE_ZLIB=OFF -DBUILD_GL=OFF -DBUILD_GLES2=OFF"
+fi
+
+if [ "${PKG_NAME}" = systemd ]; then
+  PKG_MESON_OPTS_TARGET+=" -Dzstd=disabled"
+  PKG_DEPENDS_TARGET="${PKG_DEPENDS_TARGET/ wait-time-sync/}"
+fi
+if [ "${PKG_NAME}" = freetype ]; then
+  PKG_CONFIGURE_OPTS_TARGET+=" --with-bzip2=no --with-brotli=no --with-harfbuzz=no"
+fi
+if [ "${PKG_NAME}" = SDL2_ttf ]; then
+  PKG_CONFIGURE_OPTS_TARGET+=" --disable-harfbuzz --disable-sdltest"
+fi
+
+# SDL needs resampling, not file-decoding tools and their audio codec chain.
+if [ "${PKG_NAME}" = libsamplerate ]; then
+  PKG_DEPENDS_TARGET="toolchain"
+  PKG_CONFIGURE_OPTS_TARGET="${PKG_CONFIGURE_OPTS_TARGET/--enable-sndfile/--disable-sndfile}"
+  PKG_STAMP+=" retrorunos-no-sndfile-v1"
+fi
+
+if [ "${PKG_NAME}" = linux ] && [ -n "${RETRORUN_OS_SDK}" ]; then
+  # The compiler runtime is part of the built-in initramfs as well as SYSTEM.
+  PKG_NEED_UNPACK+=" ${DISTRO_DIR}/${DISTRO}/packages/glibc"
+fi
+if [ "${PKG_NAME}" = plymouth-lite ]; then
+  PKG_STAMP+=" retrorunos-logo-aspect-v1"
+  post_patch() {
+    sed -i 's/image = ply_image_resize(image, buffer->area.width, buffer->area.height);/double scale = MIN((double)buffer->area.width \/ ply_image_get_width(image), (double)buffer->area.height \/ ply_image_get_height(image));\n  image = ply_image_resize(image, (long)(ply_image_get_width(image)*scale), (long)(ply_image_get_height(image)*scale));/' "${PKG_BUILD}/ply-image.c"
+  }
+fi

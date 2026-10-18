@@ -1,0 +1,20 @@
+#!/bin/sh
+# Network initialization without frontend-specific configuration helpers.
+set -eu
+name=retrorun
+if [ -f /storage/.config/hostname ]; then
+  IFS= read -r name </storage/.config/hostname || :
+fi
+case "$name" in ''|*[!a-zA-Z0-9.-]*) name=retrorun;; esac
+printf '%s\n' "$name" >/proc/sys/kernel/hostname
+mkdir -p /run/libreelec
+if [ -f /storage/.config/hosts.conf ]; then
+  cp /storage/.config/hosts.conf /run/libreelec/hosts
+else
+  printf '127.0.0.1 localhost %s\n::1 localhost ip6-localhost\n' "$name" >/run/libreelec/hosts
+fi
+if [ -f /storage/.config/resolv.conf ]; then
+  cp /storage/.config/resolv.conf /run/libreelec/resolv.conf
+else
+  : >/run/libreelec/resolv.conf
+fi

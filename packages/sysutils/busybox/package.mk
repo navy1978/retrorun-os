@@ -14,6 +14,10 @@ PKG_DEPENDS_TARGET="toolchain hdparm hd-idle dosfstools e2fsprogs zip usbutils p
 PKG_DEPENDS_INIT="toolchain libtirpc"
 PKG_LONGDESC="BusyBox combines tiny versions of many common UNIX utilities into a single small executable."
 
+if [ "${DISTRO}" = RetroRunOS ]; then
+  PKG_DEPENDS_TARGET="toolchain dosfstools e2fsprogs parted procps-ng usbutils"
+fi
+
 # nano text editor
 if [ "${NANO_EDITOR}" = "yes" ]; then
   PKG_DEPENDS_TARGET+=" nano"

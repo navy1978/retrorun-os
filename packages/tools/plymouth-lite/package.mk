@@ -8,6 +8,7 @@ PKG_LICENSE="GPL"
 PKG_SITE="http://www.meego.com"
 PKG_URL="${DISTRO_SRC}/${PKG_NAME}-${PKG_VERSION}.tar.bz2"
 PKG_DEPENDS_INIT="toolchain ccache:init libpng"
+[ "${DISTRO}" != RetroRunOS ] || PKG_DEPENDS_INIT="toolchain libpng"
 PKG_DEPENDS_TARGET="toolchain libpng"
 PKG_LONGDESC="Boot splash screen based on Fedora's Plymouth code"
 
@@ -35,7 +36,11 @@ makeinstall_init() {
   cp ply-image ${INSTALL}/usr/bin
 
   mkdir -p ${INSTALL}/splash
-  find_file_path "splash/splash-480.png" && cp ${FOUND_PATH} ${INSTALL}/splash
+  if [ "${DISTRO}" != RetroRunOS ]; then
+    find_file_path "splash/splash-480.png" && cp ${FOUND_PATH} ${INSTALL}/splash
+  fi
   find_file_path "splash/splash-640.png" && cp ${FOUND_PATH} ${INSTALL}/splash
-  find_file_path "splash/splash-1920.png" && cp ${FOUND_PATH} ${INSTALL}/splash
+  if [ "${DISTRO}" != RetroRunOS ]; then
+    find_file_path "splash/splash-1920.png" && cp ${FOUND_PATH} ${INSTALL}/splash
+  fi
 }

@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+#define _POSIX_C_SOURCE 200809L
+#include <alsa/asoundlib.h>
+#include <dirent.h>
+#include <fcntl.h>
+#include <linux/input.h>
+#include <poll.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/inotify.h>
+#include <time.h>
+#include <unistd.h>
+
+static volatile sig_atomic_t stopping;
+static snd_mixer_t *mixer;
+static snd_mixer_elem_t *volume, *route;
+static long volume_min, volume_max;
+static int fn_pressed, headphones;
+static void stop(int sig) { (void)sig; stopping = 1; }
+static long read_number(const char *path, long fallback) {
+    FILE *f = fopen(path, "r"); long value = fallback;
+    if (f) { if (fscanf(f, "%ld", &value) != 1) value = fallback; fclose(f); }
+    return value;
+}
+static void write_number(const char *path, long value) {
+    FILE *f = fopen(path, "w"); if (f) { fprintf(f, "%ld\n", value); fclose(f); }
+}
+static long milliseconds(void) {
+    struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
+    return t.tv_sec * 1000L + t.tv_nsec / 1000000L;
+}
+static void audio_route(int headphones) {
+    if (!route || !snd_mixer_selem_is_enumerated(route)) return;
+    const char *wanted = headphones ? "HP" : "SPK";
+    int items = snd_mixer_selem_get_enum_items(route);
+    for (int i = 0; i < items; ++i) {
+        char name[64];
+        if (snd_mixer_selem_get_enum_item_name(route, i, sizeof(name), name) == 0 && !strcmp(name, wanted)) {
+            snd_mixer_selem_set_enum_item(route, SND_MIXER_SCHN_FRONT_LEFT, i); break;
+        }
+    }
+}
+static void init_audio(void) {
+    if (snd_mixer_open(&mixer, 0) < 0) return;
+    if (snd_mixer_attach(mixer, "default") < 0 || snd_mixer_selem_register(mixer, NULL, NULL) < 0 || snd_mixer_load(mixer) < 0) {
+        snd_mixer_close(mixer); mixer = NULL; return;
+    }
+    for (snd_mixer_elem_t *e = snd_mixer_first_elem(mixer); e; e = snd_mixer_elem_next(e)) {
+        if (!strcmp(snd_mixer_selem_get_name(e), "Playback")) volume = e;
+        if (!strcmp(snd_mixer_selem_get_name(e), "Playback Path")) route = e;
+    }
+    if (volume) {
+        snd_mixer_selem_get_playback_volume_range(volume, &volume_min, &volume_max);
+        snd_mixer_selem_set_playback_volume_all(volume, volume_min + (volume_max-volume_min)*60/100);
+    }
+    audio_route(headphones);
+}
+static void adjust(int direction) {
+    if (fn_pressed) {
+        const char *path = "/sys/class/backlight/backlight/brightness";
+        long max = read_number("/sys/class/backlight/backlight/max_brightness", 100);
+        long value = read_number(path, max*70/100) + direction*(max/25+1);
+        if (value < 2) value = 2;
+        if (value > max) value = max;
+        write_number(path, value);
+    } else if (volume) {
+        long value = volume_min;
+        snd_mixer_handle_events(mixer);
+        snd_mixer_selem_get_playback_volume(volume, SND_MIXER_SCHN_FRONT_LEFT, &value);
+        value += direction*((volume_max-volume_min)/50+1);
+        if (value < volume_min) value = volume_min;
+        if (value > volume_max) value = volume_max;
+        snd_mixer_selem_set_playback_volume_all(volume, value);
+    }
+}
+static int inputs(struct pollfd *fds) {
+    DIR *dir = opendir("/dev/input"); struct dirent *e; int count = 0;
+    if (!dir) return 0;
+    while ((e = readdir(dir)) && count < 8) {
+        if (strncmp(e->d_name, "event", 5)) continue;
+        char path[256], name[128] = {0};
+        snprintf(path, sizeof(path), "/dev/input/%.200s", e->d_name);
+        int fd = open(path, O_RDONLY|O_NONBLOCK|O_CLOEXEC);
+        if (fd < 0) continue;
+        ioctl(fd, EVIOCGNAME(sizeof(name)), name);
+        unsigned long sw = 0;
+        ioctl(fd, EVIOCGBIT(EV_SW, sizeof(sw)), &sw);
+        if (strstr(name, "rg351") || strstr(name, "GO-Super") || (sw & (1UL<<SW_HEADPHONE_INSERT))) {
+            fds[count++] = (struct pollfd){.fd=fd, .events=POLLIN};
+            fprintf(stderr, "Monitoring %s (%s)\n", path, name);
+            if (sw & (1UL<<SW_HEADPHONE_INSERT)) {
+                unsigned long state = 0; ioctl(fd, EVIOCGSW(sizeof(state)), &state);
+                headphones = !!(state & (1UL<<SW_HEADPHONE_INSERT));
+                audio_route(headphones);
+            }
+        } else close(fd);
+    }
+    closedir(dir); return count;
+}
+static void battery_led(void) {
+    long capacity = read_number("/sys/class/power_supply/battery/capacity", 100);
+    FILE *f = fopen("/sys/class/gpio/gpio77/direction", "w");
+    if (f) { fputs("out\n", f); fclose(f); }
+    write_number("/sys/class/gpio/gpio77/value", capacity <= 20 ? 1 : 0);
+}
+int main(void) {
+    signal(SIGTERM, stop); signal(SIGINT, stop);
+    init_audio();
+    struct pollfd fds[9]; int count = 0; long next_led = 0;
+    int hotplug = -1;
+    while (!stopping) {
+        if (hotplug < 0) {
+            hotplug = inotify_init1(IN_NONBLOCK|IN_CLOEXEC);
+            if (hotplug >= 0 && inotify_add_watch(hotplug, "/dev/input", IN_CREATE|IN_DELETE|IN_MOVED_TO|IN_MOVED_FROM) < 0) {
+                close(hotplug); hotplug = -1;
+            }
+            // Re-enumerate after installing the watch to close the startup race.
+            for (int i = 0; i < count; ++i) close(fds[i].fd);
+            count = inputs(fds);
+        }
+        long now = milliseconds();
+        if (now >= next_led) { battery_led(); next_led = now+15000; }
+        if (!mixer) init_audio();
+        int timeout = (int)(next_led-now);
+        if ((!count || !mixer || hotplug < 0) && timeout > 1000) timeout = 1000;
+        fds[count] = (struct pollfd){.fd=hotplug, .events=POLLIN};
+        int ready = poll(fds, (nfds_t)count+1, timeout);
+        if (ready < 0) continue;
+        int reconnect = count == 0;
+        if (fds[count].revents & POLLIN) {
+            char changes[4096];
+            while (read(hotplug, changes, sizeof(changes)) > 0) {}
+            reconnect = 1;
+        }
+        for (int i = 0; i < count; ++i) {
+            if (fds[i].revents & (POLLHUP|POLLERR)) { reconnect = 1; continue; }
+            struct input_event events[16]; ssize_t bytes;
+            while ((bytes = read(fds[i].fd, events, sizeof(events))) > 0) {
+                for (size_t j = 0; j < (size_t)bytes/sizeof(events[0]); ++j) {
+                    struct input_event *event = events+j;
+                    if (event->type == EV_KEY && event->code == BTN_TRIGGER_HAPPY4) fn_pressed = event->value != 0;
+                    if (event->type == EV_KEY && event->value && event->code == KEY_VOLUMEUP) adjust(1);
+                    if (event->type == EV_KEY && event->value && event->code == KEY_VOLUMEDOWN) adjust(-1);
+                    if (event->type == EV_SW && event->code == SW_HEADPHONE_INSERT) {
+                        headphones = event->value != 0; audio_route(headphones);
+                    }
+                }
+            }
+        }
+        if (reconnect) {
+            for (int i = 0; i < count; ++i) close(fds[i].fd);
+            fn_pressed = 0; count = inputs(fds);
+        }
+    }
+    for (int i = 0; i < count; ++i) close(fds[i].fd);
+    if (hotplug >= 0) close(hotplug);
+    if (mixer) snd_mixer_close(mixer);
+    return 0;
+}

@@ -53,6 +53,11 @@ if [ -f "${PROJECT_DIR}/${PROJECT}/devices/${DEVICE}/options" ]; then
   . "${PROJECT_DIR}/${PROJECT}/devices/${DEVICE}/options"
 fi
 
+# Distribution policy has final say over inherited device package selections.
+if [ -f "${DISTRO_DIR}/${DISTRO}/device-options" ]; then
+  . "${DISTRO_DIR}/${DISTRO}/device-options"
+fi
+
 # projects can set KERNEL_NAME (kernel.img)
 KERNEL_NAME="${KERNEL_NAME:-KERNEL}"
 

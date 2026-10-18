@@ -1,0 +1,22 @@
+#!/bin/sh
+# Only grow partition 2 of a freshly written RetroRun OS image; never TF2.
+set -eu
+[ -e /storage/.please_resize_me ] || exit 0
+[ "$(tr -d '\000' </proc/device-tree/model)" = 'Anbernic RG351MP' ] || exit 1
+[ ! -d /storage/.config ] && [ ! -d /storage/.cache ] || exit 1
+part=$(awk '$2=="/storage" {print $1; exit}' /proc/mounts)
+case "$part" in /dev/mmcblk[0-9]p2) disk=${part%p2};; *) exit 1;; esac
+# Two partitions only; a pre-existing third partition must never be overwritten.
+count=$(parted -ms "$disk" print | awk -F: '$1 ~ /^[0-9]+$/ {n++} END {print n+0}')
+[ "$count" -eq 2 ] || exit 1
+[ "$(blkid -s LABEL -o value "${disk}p1")" = RETRORUN ] || exit 1
+sync
+umount /storage
+parted -s "$disk" resizepart 2 100%
+e2fsck -f -p "$part" || [ "$?" -eq 1 ]
+resize2fs "$part"
+mount "$part" /storage
+rm /storage/.please_resize_me
+sync
+umount /storage
+reboot -f

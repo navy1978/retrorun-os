@@ -1,0 +1,112 @@
+# RetroRun OS — RG351MP prototype
+
+This private prototype reuses AmberELEC's build engine and RG351MP hardware
+configuration to produce a separate, minimal RetroRun system. The inherited root
+README describes the upstream project. Product direction is recorded in
+[requirements](docs/retrorun-os/requirements.md).
+
+The selected image boots the independent SDL2 RetroRun Launcher directly. A game
+replaces the UI with its small session helper, which waits for native RetroRun
+and then restores the selection. systemd handles service crashes. No additional
+resident watchdog, desktop or frontend is required.
+
+The initial core allowlist contains Gambatte, Snes9x2010, mGBA, PCSX ReARMed,
+Genesis Plus GX, PicoDrive and Stella. The runtime's
+[documented tested families](https://github.com/navy1978/retrorun/blob/master/doc/RUNNING.md)
+guide this subset; Gambatte also passed actual RG351MP launcher/runtime testing.
+Inclusion does not mean every ROM/core/version combination is validated.
+
+The read-only root image contains programs and /system/cores. /storage holds
+configuration, raw ROMs, BIOS files, saves and optional core overrides. Matching
+/storage/cores filenames take precedence. BIOS and ROM content are not shipped.
+Compressed ROM archives are not advertised in the initial configuration.
+
+## Build on Linux
+
+The inherited full source path first bootstraps the generic RK3326 SDK. This
+path is not validated by the initial donor-SDK image build. With the upstream
+Linux build prerequisites installed:
+
+```sh
+DISTRO=RetroRunOS PROJECT=Rockchip DEVICE=RK3326 ARCH=aarch64 ./scripts/build toolchain
+./tools/build-retrorun-os.sh
+```
+
+An explicit development mode copies an existing compatible AmberELEC SDK into
+an isolated build directory, reusing host tools and compiler/libc runtimes while
+rebuilding target packages, kernel and U-Boot:
+
+```sh
+RETRORUN_OS_SDK=/path/to/compatible/toolchain \
+RETRORUN_OS_SOURCE_CACHE=/path/to/existing/sources \
+RETRORUN_OS_SSH_KEY=/path/to/developer.pub \
+./tools/build-retrorun-os.sh
+```
+
+The source cache is copied per package before use; donor sources/SDK are not
+modified. SDK mode is a development shortcut and depends on the donor compiler
+wrappers remaining usable. It is not a self-contained redistributable SDK or a
+claim of clean-source reproducibility. The generated sdk-manifest records its
+compiler/libc. Default concurrency is three packages with four jobs each.
+
+The launcher source archive exports the independent launcher commit recorded in
+its package manifest, alongside its SHA-256. Every exported file is verified
+against that commit. The local source archive allows private builds without
+embedding GitHub credentials. The runtime is pinned independently to its public
+source commit.
+
+Prototype SSH uses authorized public keys only. Supply a public key while
+building, or place ssh_authorized_keys on the FAT boot partition before first
+boot. No default password is provided. Wi-Fi uses ConnMan; there is not yet a
+network settings UI. For first-boot connectivity, an optional `wifi.config` on the
+boot FAT is copied once into ConnMan's writable configuration:
+
+```ini
+[service_home]
+Type=wifi
+Name=YOUR_SSID
+Passphrase=YOUR_WIFI_PASSWORD
+```
+
+Keep that local provisioning file outside Git. The selected firmware supports the test MT7601U USB adapter.
+
+## Prototype limitations and hardware checks
+
+Storage currently uses ext4 and grows on the first boot, followed by one reboot.
+This is provisional, not the final desktop-compatible ROM storage decision.
+Use a separate expendable test SD. Building does not flash a card or modify a
+running console. Kernel/U-Boot changes require actual RG351MP boot validation.
+
+The power button requests clean poweroff; suspend and automatic save-before-
+shutdown are not enabled in this prototype.
+
+Confirm display/controller, audio routing and hotkeys, Wi-Fi/SSH, poweroff, then
+Game Boy/Tetris launch and Menu Quit return with selection restored. Check crash
+recovery and a missing/invalid core without losing configuration. Verify stable
+core fallback after removing an override. Measure cold boot, UI CPU/RAM, launch
+and return against a matched AmberELEC baseline. No 8-second/60-FPS/50-MB target
+is claimed achieved by this prototype. The current UI still needs idle rendering
+optimization; theme/settings/scraper/updater/instant-play are future work.
+
+
+## Validated prototype state
+
+The alpha1 image booted on RG351MP and expanded its storage filesystem; Wi-Fi
+and key-based SSH were verified. The maintainer accepted the updated launcher
+layout, artwork/demo metadata, START options menu and volume-control candidate.
+The menu offers launcher restart, system reboot and clean shutdown with explicit
+confirmation. Launcher restart preserves the selected system/game. Long metadata
+scrolls horizontally; the full-width description scrolls vertically. The hardware
+helper watches input-device creation so volume keys appearing late during boot
+are included without periodic filesystem scans.
+
+Launcher tests passed 5/5 on macOS and native Linux ARM64; target packages built
+against the prototype SDK, and the deployed target loader resolved dependencies.
+The UI/hardware update was tested using persistent writable-storage service
+overrides, without replacing the original alpha1 SYSTEM image. Remove those test
+overrides when switching to a newly built base containing these packages.
+
+Boot-message cleanup remains pending. In particular the inherited entropy unit
+expects a Python helper that is absent in this profile: a lightweight native
+replacement is needed. Modern systemd/legacy kernel compatibility warnings also
+need targeted review. Do not treat the current boot output as fully cleaned up.

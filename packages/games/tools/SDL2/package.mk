@@ -7,6 +7,9 @@ PKG_LICENSE="GPL"
 PKG_SITE="https://www.libsdl.org/"
 PKG_URL="https://www.libsdl.org/release/SDL2-${PKG_VERSION}.tar.gz"
 PKG_DEPENDS_TARGET="toolchain alsa-lib systemd dbus ${OPENGLES} pulseaudio libsamplerate"
+if [ "${DISTRO}" = RetroRunOS ]; then
+  PKG_DEPENDS_TARGET="toolchain alsa-lib systemd libsamplerate libdrm ${OPENGLES} librga"
+fi
 PKG_DEPENDS_HOST="toolchain:host distutilscross:host"
 PKG_LONGDESC="Simple DirectMedia Layer is a cross-platform development library designed to provide low level access to audio, keyboard, mouse, joystick, and graphics hardware."
 
@@ -64,6 +67,9 @@ pre_configure_target(){
                          -DSDL_VULKAN=OFF \
                          -DSDL_KMSDRM=ON \
                          -DSDL_PULSEAUDIO=ON"
+  if [ "${DISTRO}" = RetroRunOS ]; then
+    PKG_CMAKE_OPTS_TARGET+=" -DSDL_PULSEAUDIO=OFF -DSDL_DBUS=OFF -DSDL_TEST=OFF"
+  fi
   export LDFLAGS="${LDFLAGS} -lrga"
 }
 

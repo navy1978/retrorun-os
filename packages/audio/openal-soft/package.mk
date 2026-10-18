@@ -24,6 +24,9 @@ configure_package() {
                          -DALSOFT_EXAMPLES=off \
                          -DALSOFT_TESTS=off \
                          -DALSOFT_UTILS=off"
+  if [ "${DISTRO}" = RetroRunOS ]; then
+    PKG_CMAKE_OPTS_TARGET+=" -DALSOFT_BACKEND_PULSEAUDIO=OFF -DALSOFT_BACKEND_ALSA=ON -DALSOFT_BACKEND_JACK=OFF -DALSOFT_BACKEND_PIPEWIRE=OFF -DALSOFT_BACKEND_PORTAUDIO=OFF"
+  fi
 }
 
 post_makeinstall_target() {

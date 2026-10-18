@@ -22,6 +22,12 @@ lock_source_dir() {
 }
 
 if [ -n "${PKG_URL}" -a -n "${PKG_SOURCE_NAME}" ]; then
+  # Copy a matching source-cache entry on demand; never modify the donor cache.
+  if [ "${DISTRO}" = RetroRunOS ] && [ -n "${RETRORUN_OS_SOURCE_CACHE}" ] &&
+     [ ! -e "${SOURCES}/${1}" ] && [ -d "${RETRORUN_OS_SOURCE_CACHE}/${1}" ]; then
+    mkdir -p "${SOURCES}"
+    cp -a "${RETRORUN_OS_SOURCE_CACHE}/${1}" "${SOURCES}/${1}"
+  fi
   mkdir -p "${SOURCES}/${1}"
 
   PACKAGE="${SOURCES}/${1}/${PKG_SOURCE_NAME}"

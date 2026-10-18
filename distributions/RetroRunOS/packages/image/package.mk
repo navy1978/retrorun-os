@@ -1,0 +1,5 @@
+PKG_NAME="image"
+PKG_LICENSE="GPL-2.0"
+PKG_SECTION="virtual"
+PKG_LONGDESC="RetroRun OS minimal RG351MP image"
+PKG_DEPENDS_TARGET="toolchain squashfs-tools:host dosfstools:host fakeroot:host kmod:host mtools:host populatefs:host libc gcc linux linux-drivers linux-firmware ${BOOTLOADER} busybox util-linux systemd corefonts network retrorun-system"

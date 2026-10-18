@@ -148,7 +148,7 @@ echo "${TARGET_VERSION}" > ${INSTALL}/etc/release
 cat <<EOF >${INSTALL}/etc/os-release
 NAME="${DISTRONAME}"
 VERSION="${LIBREELEC_VERSION}"
-ID="coreelec"
+ID="${DISTRO,,}"
 VERSION_ID="${OS_VERSION}"
 PRETTY_NAME="${DISTRONAME} (${LIBREELEC_BUILD}) ${LIBREELEC_VERSION}"
 HOME_URL="${HOME_URL}"
@@ -194,6 +194,11 @@ if [ -n "${DEVICE}" -a -d "${PROJECT_DIR}/${PROJECT}/devices/${DEVICE}/filesyste
       enable_service $(basename ${service})
     fi
   done
+fi
+
+# Distribution-specific image policy, applied after package and board installation.
+if [ -f "${DISTRO_DIR}/${DISTRO}/image" ]; then
+  . "${DISTRO_DIR}/${DISTRO}/image"
 fi
 
 # Run depmod for base overlay modules

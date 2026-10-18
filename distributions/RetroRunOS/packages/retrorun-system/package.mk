@@ -1,0 +1,55 @@
+PKG_NAME="retrorun-system"
+PKG_VERSION="0.1.0"
+PKG_LICENSE="GPL-2.0-or-later"
+PKG_TOOLCHAIN="manual"
+PKG_DEPENDS_TARGET="toolchain retrorun retrorun-launcher retrorun-device ${RETRORUN_CORES}"
+PKG_LONGDESC="Minimal RetroRun OS configuration and boot integration"
+PKG_NEED_UNPACK="${DISTRO_DIR}/${DISTRO}/cores-base.conf"
+configure_target() { :; }
+make_target() { :; }
+makeinstall_target() {
+  mkdir -p "${INSTALL}/usr/config/retrorun-launcher" "${INSTALL}/usr/config/retrorun" "${INSTALL}/usr/config/retrorun-os" "${INSTALL}/usr/config/SDL-GameControllerDB" "${INSTALL}/usr/lib/retrorun-os" "${INSTALL}/usr/share/retrorun-os"
+  cp es_systems.cfg "${INSTALL}/usr/config/retrorun-launcher/"
+  cp retrorun.cfg "${INSTALL}/usr/config/retrorun/"
+  cp "${ROOT}/packages/amberelec/SDL_GameControllerDB/gamecontrollerdb.txt" "${INSTALL}/usr/config/SDL-GameControllerDB/"
+  cp setup.sh fs-resize "${INSTALL}/usr/lib/retrorun-os/"
+  cp "${DISTRO_DIR}/${DISTRO}/branding/retrorun-os-logo.png" "${INSTALL}/usr/share/retrorun-os/"
+  chmod 755 "${INSTALL}/usr/lib/retrorun-os/"*
+  if [ -n "${RETRORUN_OS_SSH_KEY}" ]; then
+    cp "${RETRORUN_OS_SSH_KEY}" "${INSTALL}/usr/config/retrorun-os/authorized_keys"
+  fi
+}
+post_install() {
+  mkdir -p "${INSTALL}/system/cores" "${INSTALL}/etc/openal" "${INSTALL}/usr/share/licenses/retrorun-os"
+  for core in "${INSTALL}/usr/lib/libretro/"*.so; do
+    [ ! -f "${core}" ] || mv "${core}" "${INSTALL}/system/cores/"
+  done
+  rmdir "${INSTALL}/usr/lib/libretro"
+  ln -sfn /storage/roms "${INSTALL}/roms"
+  cp "${PKG_DIR}/sources/profile" "${INSTALL}/etc/profile"
+  printf 'drivers=alsa
+' > "${INSTALL}/etc/openal/alsoft.conf"
+  printf 'defaults.pcm.card 0
+defaults.ctl.card 0
+' > "${INSTALL}/etc/asound.conf"
+  cp "${PKG_DIR}/sources/setup.sh" "${INSTALL}/usr/bin/userconfig-setup"
+  cp "${PKG_DIR}/sources/fs-resize" "${INSTALL}/usr/lib/libreelec/fs-resize"
+  chmod 755 "${INSTALL}/usr/bin/userconfig-setup" "${INSTALL}/usr/lib/libreelec/fs-resize"
+  cp "${PKG_DIR}/sources/network-base-setup" "${INSTALL}/usr/sbin/network-base-setup"
+  chmod 755 "${INSTALL}/usr/sbin/network-base-setup"
+  # Disable password login while keeping public-key accounts usable on Linux.
+  sed -i 's/^root:[^:]*:/root:*:/' "${INSTALL}/usr/cache/shadow"
+  sed -i '/^PermitRootLogin /d; /^PasswordAuthentication /d; /^KbdInteractiveAuthentication /d; /^StrictModes /d' "${INSTALL}/etc/ssh/sshd_config"
+  printf '\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\nStrictModes yes\n' >> "${INSTALL}/etc/ssh/sshd_config"
+  sed -i '/^ConditionKernelCommandLine=/d; /^ConditionPathExists=/d; /^Description=/a After=userconfig.service\nRequires=userconfig.service\nConditionPathExists=/storage/.ssh/authorized_keys' "${INSTALL}/usr/lib/systemd/system/sshd.service"
+  # These services are not part of the prototype's functionality.
+  for service in debug-shell.service debugconfig.service shell.service show-version.service systemd-timesyncd-setup.service wait-time-sync.service; do
+    find "${INSTALL}/usr/lib/systemd/system" -type l -name "${service}" -delete
+  done
+  # Use clean poweroff until suspend has been validated for this image.
+  sed -i 's/^HandlePowerKey=.*/HandlePowerKey=poweroff/' "${INSTALL}/etc/systemd/logind.conf"
+  # No background Wi-Fi scanning, tethering or mandatory online boot wait.
+  sed -i 's/^BackgroundScanning =.*/BackgroundScanning = false/' "${INSTALL}/etc/connman/main.conf"
+  find "${INSTALL}/usr/lib/systemd/system" -type l -name '*wait-online*' -delete
+  enable_service retrorun-launcher.service
+}
