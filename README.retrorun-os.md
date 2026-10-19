@@ -144,3 +144,15 @@ console still uses alpha2 firmware and a writable-storage launcher override.
 Its temporary GAMES recovery unit must remain until corrected early mounting has
 been verified on a real boot. Upgrading that card must preserve its existing
 GAMES partition and user data; do not reflash it merely to test the new launcher.
+
+## Alpha5 early-mount fix
+
+The maintainer validated alpha4's packaged launcher and Tetris launch/return.
+Its temporary recovery service still had to mount GAMES: initramfs BusyBox ash
+preferred its own blkid applet, returning a full record instead of the requested
+single value. Alpha5 uses the explicit util-linux executable in the mount hook.
+The 47 macOS/Linux tests include applet shadowing and refusal of a foreign
+filesystem, label or boot card. Two real RG351MP restarts passed: GAMES mounted in initramfs, then again after
+removing the temporary recovery service. The packaged launcher stayed active
+with zero automatic restarts and no failed systemd units. These are restart
+checks, not cold power-on benchmarks.

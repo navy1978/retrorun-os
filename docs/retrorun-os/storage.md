@@ -3,7 +3,12 @@
 New images use a dedicated exFAT GAMES partition. Alpha2 successfully created
 GAMES on the physical RG351MP, but normal boot exposed a missing `blkid`
 executable in the initramfs. Alpha3 includes that command and validates its
-presence at image build time. Existing alpha1 cards are not migrated in place.
+presence at image build time. Alpha4 then exposed BusyBox standalone ash choosing
+its own `blkid` applet, which does not implement the value-only options expected
+by the mount hook. Alpha5 explicitly invokes `/usr/sbin/blkid` for both probes.
+Two real RG351MP restarts passed, including one after retiring the temporary
+GAMES recovery service. No partition or game data was reformatted for the update.
+Existing alpha1 cards are not migrated in place.
 
 ## Layout and desktop paths
 
@@ -88,7 +93,7 @@ shrink, migrate or reformat an existing expanded alpha1 data partition.
 
 ## Verification and build
 
-Run the 43 disposable-fixture tests on macOS or Linux, without root:
+Run the 47 disposable-fixture tests on macOS or Linux, without root:
 
 ```sh
 python3 -m unittest discover -s tests/retrorun-os  -v

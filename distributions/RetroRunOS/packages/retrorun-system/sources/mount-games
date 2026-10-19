@@ -8,8 +8,10 @@ mount_retrorun_games() {
   [ "$rr_flash" = "${rr_disk}p1" ] || return 1
   rr_games=${rr_disk}p3
   [ -b "$rr_games" ] && [ ! -L "$rr_games" ] || return 1
-  [ "$(blkid -s TYPE -o value "$rr_games")" = exfat ] || return 1
-  [ "$(blkid -s LABEL -o value "$rr_games")" = GAMES ] || return 1
+  # BusyBox standalone ash prefers its applet, which ignores these options.
+  # Use util-linux explicitly in both initramfs and the full root.
+  [ "$(/usr/sbin/blkid -s TYPE -o value "$rr_games")" = exfat ] || return 1
+  [ "$(/usr/sbin/blkid -s LABEL -o value "$rr_games")" = GAMES ] || return 1
   mkdir -p /storage/roms
   mount -t exfat -o rw,noatime,nodev,nosuid,noexec,fmask=0133,dmask=0022 "$rr_games" /storage/roms
 }
