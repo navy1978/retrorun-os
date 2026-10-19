@@ -4,7 +4,7 @@ PKG_LICENSE="GPL-2.0-or-later"
 PKG_TOOLCHAIN="manual"
 # Kernel exFAT support is built in. Prepare the small native format/check tools
 # without enabling the inherited EXFAT option's second, overlapping tool suite.
-PKG_DEPENDS_TARGET="toolchain retrorun retrorun-launcher retrorun-device exfat ${RETRORUN_CORES}"
+PKG_DEPENDS_TARGET="toolchain retrorun retrorun-launcher retrorun-device retrorun-storage exfat ${RETRORUN_CORES}"
 PKG_LONGDESC="Minimal RetroRun OS configuration and boot integration"
 PKG_NEED_UNPACK="${DISTRO_DIR}/${DISTRO}/cores-base.conf ${DISTRO_DIR}/${DISTRO}/options ${ROOT}/tools/generate-retrorun-systems.py"
 configure_target() { :; }
@@ -14,7 +14,7 @@ makeinstall_target() {
   cp es_systems.cfg "${INSTALL}/usr/config/retrorun-launcher/"
   cp retrorun.cfg "${INSTALL}/usr/config/retrorun/"
   cp "${ROOT}/packages/amberelec/SDL_GameControllerDB/gamecontrollerdb.txt" "${INSTALL}/usr/config/SDL-GameControllerDB/"
-  cp setup.sh fs-resize "${INSTALL}/usr/lib/retrorun-os/"
+  cp setup.sh fs-resize mount-games games-ready "${INSTALL}/usr/lib/retrorun-os/"
   cp "${DISTRO_DIR}/${DISTRO}/branding/retrorun-os-logo.png" "${INSTALL}/usr/share/retrorun-os/"
   "${TOOLCHAIN}/bin/python3" "${ROOT}/tools/generate-retrorun-systems.py" \
     es_systems.cfg > "${INSTALL}/usr/share/retrorun-os/systems.list" \
@@ -49,8 +49,10 @@ defaults.ctl.card 0
   sed -i '/^PermitRootLogin /d; /^PasswordAuthentication /d; /^KbdInteractiveAuthentication /d; /^StrictModes /d' "${INSTALL}/etc/ssh/sshd_config"
   printf '\nPasswordAuthentication yes\nKbdInteractiveAuthentication no\nPermitRootLogin yes\nStrictModes yes\n' >> "${INSTALL}/etc/ssh/sshd_config"
   sed -i '/^ConditionKernelCommandLine=/d; /^ConditionPathExists=/d; /^Description=/a After=userconfig.service\nRequires=userconfig.service' "${INSTALL}/usr/lib/systemd/system/sshd.service"
+  # The profile supplies the device before RetroRun's early hardware detection.
+  printf 'DEVICE_NAME=%s\n' "${DEVICE}" > "${INSTALL}/usr/share/retrorun-os/device.env"
   # These services are not part of the prototype's functionality.
-  for service in debug-shell.service debugconfig.service shell.service show-version.service systemd-timesyncd-setup.service wait-time-sync.service; do
+  for service in add-entropy.service add-random-at-shutdown.service debug-shell.service debugconfig.service shell.service show-version.service systemd-timesyncd-setup.service wait-time-sync.service; do
     find "${INSTALL}/usr/lib/systemd/system" -type l -name "${service}" -delete
   done
   # Use clean poweroff until suspend has been validated for this image.
@@ -58,5 +60,7 @@ defaults.ctl.card 0
   # No background Wi-Fi scanning, tethering or mandatory online boot wait.
   sed -i 's/^BackgroundScanning =.*/BackgroundScanning = false/' "${INSTALL}/etc/connman/main.conf"
   find "${INSTALL}/usr/lib/systemd/system" -type l -name '*wait-online*' -delete
+  mkdir -p "${INSTALL}/usr/lib/systemd/system/sysinit.target.wants"
+  ln -sfn ../systemd-random-seed.service "${INSTALL}/usr/lib/systemd/system/sysinit.target.wants/systemd-random-seed.service"
   enable_service retrorun-launcher.service
 }

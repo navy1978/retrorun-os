@@ -755,6 +755,29 @@ mount_storage() {
 }
 
 mount_games() {
+  if [ -f /storage/.retrorun-storage-layout ] ||
+     { [ -e /storage/.please_resize_me ] && [ -f /sysroot/usr/lib/retrorun-os/mount-games ]; }; then
+    if [ -f /sysroot/usr/lib/retrorun-os/mount-games ]; then
+      . /sysroot/usr/lib/retrorun-os/mount-games
+      if [ -e /storage/.retrorun-firstboot-pending ]; then
+        if [ -e /storage/.please_resize_me ]; then
+          /sysroot/usr/lib/retrorun-os/retrorun-firstboot --root /sysroot 5 \
+            "Preparing first start" "Checking the image and storage layout" || :
+        else
+          /sysroot/usr/lib/retrorun-os/retrorun-firstboot --root /sysroot 90 \
+            "Mounting GAMES" "Preparing desktop-compatible user storage" || :
+        fi
+      fi
+      if ! mount_retrorun_games; then
+        progress "GAMES unavailable; SSH recovery remains available"
+        if [ -e /storage/.retrorun-firstboot-pending ]; then
+          /sysroot/usr/lib/retrorun-os/retrorun-firstboot --root /sysroot 0 \
+            "Setup stopped" "GAMES could not be mounted. SSH recovery is available." || :
+        fi
+      fi
+    fi
+    return
+  fi
   if /usr/bin/busybox mountpoint -q /storage ; then
     progress "Mounting games"
     if [ ! -d "/storage/roms" ]

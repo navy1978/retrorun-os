@@ -32,8 +32,9 @@ Keep the base OS, launcher, runtime and tested cores read-only. Writable storage
 holds ROMs, saves/states, configuration, caches, artwork and updated cores. The
 prototype's ext4 storage is provisional: convenient local ROM transfer from
 Windows, macOS and Linux is a requirement for the final partition design.
-See [storage preparation](storage.md) for verified native exFAT tool/kernel checks
-and the first-boot integration still required; current SD storage remains ext4.
+See [storage preparation](storage.md) for the alpha2 first-boot transaction and verified
+native exFAT/loop-disk checks; physical SD/desktop acceptance remains pending and
+the currently running alpha1 SD remains ext4.
 
 ## UI and themes
 
@@ -89,24 +90,49 @@ without explicit user authorization; repository remains private for now.
 
 English is the default user-interface language. Add optional selectable translations, including Italian, with centralized message identifiers and a lightweight local catalog. Do not hard-code translated strings throughout rendering code or introduce a heavyweight dependency. Resolve translated text outside per-frame rendering and invalidate cached text only when necessary. Menu and default metadata labels now use English. Optional language catalogs and selection remain pending. Translation UI/catalog work is not part of the current OS boot/storage step.
 
-## Systems status display
+## Compact launcher overlays
 
-Show battery charge percentage, Wi-Fi status icon and optionally the current IP address, plus the local time with a clock icon. Keep data collection low frequency or event driven, cache display text/icons, and avoid network or sysfs reads per frame. Use prepared PNG assets rather than adding SVG rendering. Battery percentage, IP and local time are implemented. Status PNGs were found fully transparent and regenerated from the bundled Tabler SVGs with light strokes. Battery, Wi-Fi beside IP and clock now pass rendered-pixel checks and the corrected theme assets are deployed; physical acceptance remains pending. Keep the IP below the battery and the SYSTEMS title centered at the top.
+SELECT opens read-only Quick Info: Time, Date, IP and Battery/charging, each with
+a cached Tabler PNG icon. These values no longer appear on the normal browsing
+screens. Dynamic reads occur on opening and at most every five seconds while
+visible; closed overlays perform no status polling. Complete version/system
+information and credits remain under Tools -> About.
 
+START opens Scrape current system, Restart (Launcher/System) and Quit. Every
+execution requires confirmation, initially selecting Cancel. The full legacy
+settings remain reachable under Tools. Only one overlay may be open; opening or
+closing it preserves the current section, game selection and caches.
 
-## Pending menu organization (maintainer decision)
-
-Keep the current menu assignments for now. A later UI iteration should leave
-only restart/power actions under START and group Info, Credits and Scraper
-under SELECT. This is a recorded TODO, not part of the current layout change.
+The maintainer accepted these compact overlays on RG351MP. Favorites and Activity
+are presently navigation placeholders; aggregation and history remain pending.
 
 
 ## Optional system selection effects (prototype)
 
 START → Animations: ON/OFF is implemented with immediate application and atomic persistence in launcher.xml beside the systems configuration. The saved preference takes precedence over the optional environment default.
-Prototype uses RETRORUN_SYSTEM_ANIMATIONS=1 for gentle floating and280ms directional transitions; default0 stays static/event-driven. Only images/arrows move; status/header remain still. Pause continuous rendering under menus and during gameplay. Benchmark CPU/FPS/power on RG351MP in both modes, retain the low-effect option, and review fast repeated input (currently ignored during each transition). Status icon visibility, desktop-readable exFAT GAMES, menu organization and native/XML theme infrastructure remain pending.
+Prototype uses RETRORUN_SYSTEM_ANIMATIONS=1 for gentle floating and280ms directional transitions; default0 stays static/event-driven. Only images/arrows move; header remains still. Pause continuous rendering under menus and during gameplay. Benchmark CPU/FPS/power on RG351MP in both modes, retain the low-effect option, and review fast repeated input (currently ignored during each transition). Desktop GAMES acceptance, performance measurements and native/XML theme infrastructure remain pending. The animation preference is now under Tools -> Settings.
 
 
 ## Curated ROM directories and core coverage
 
 Create only RetroRun-supported system directories on the writable ROM partition, using an explicit reviewed allowlist rather than copying AmberELEC’s full directory tree. Dreamcast is supported by RetroRun via the Flycast family. The current image profile now includes a pinned Flycast 2022 Low-End candidate, structured launch configuration and generated provisioning for 13 systems/9 cores. A real CHD launch/normal exit and per-game VMU files in the save directory were verified on RG351MP using storage overrides; physical gameplay validation and a rebuilt base image remain pending. Before enabling a system, wire its core, launch configuration, extensions and BIOS/save paths and validate it on RG351MP. Audit other documented RetroRun-supported families as part of completing this allowlist. Unsupported AmberELEC-only systems must not be provisioned. Launcher visibility still requires recognized ROMs; empty system directories stay hidden. No SD repartitioning is part of this documentation update.
+
+
+## Console shell requirements 26–44
+
+The launcher navigation/service plan is recorded in its `docs/navigation.md`.
+Systems remains the default, with L1/R1 sections Systems/Favorites/Activity/Tools,
+B ignored at the Systems root, START Quick Settings and SELECT Quick Info.
+Deliver features incrementally; preserve the libc-only gameplay supervisor and
+OS-independent SDL UI. Quick Info replaces duplicated normal-screen status data
+(IP, battery/network/clock information) when the overlay is ready. Network/time
+controls reuse ConnMan/wpa_supplicant/systemd-timesyncd/IANA data through small
+backends; no new networking/achievements runtime or permanent scans. Keep
+English default and prepare standard translation catalogs. Generic user-selected
+remote backups and separately licensed test content are future work, with no
+built-in proprietary ROM/BIOS sources.
+
+Image delivery decision: keep one image per device, sharing compatible source,
+packages and build artifacts. No universal boot image or additional boot-time
+hardware detection is planned. Simplify downloads using clear model/version
+labels and the first-start device/image match screen.

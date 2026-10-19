@@ -59,7 +59,15 @@ if [ "${PKG_NAME}" = mgba ]; then
 fi
 
 if [ "${PKG_NAME}" = systemd ]; then
-  PKG_MESON_OPTS_TARGET+=" -Dzstd=disabled"
+  PKG_MESON_OPTS_TARGET+=" -Dzstd=disabled -Drandomseed=true"
+  # Reuse systemd's native seed persistence instead of the inherited Python service.
+  PKG_DEPENDS_TARGET="${PKG_DEPENDS_TARGET/ entropy/}"
+  PKG_STAMP+=" retrorunos-persistent-random-seed-v1"
+  post_patch() {
+    sed -i "s|^randomseeddir = localstatedir / 'lib/systemd'\$|randomseeddir = '/storage/.cache/systemd'|" "${PKG_BUILD}/meson.build"
+    grep -Fqx "randomseeddir = '/storage/.cache/systemd'" "${PKG_BUILD}/meson.build" \
+      || die "Unable to configure persistent random seed directory"
+  }
   PKG_DEPENDS_TARGET="${PKG_DEPENDS_TARGET/ wait-time-sync/}"
 fi
 if [ "${PKG_NAME}" = freetype ]; then
@@ -76,6 +84,9 @@ if [ "${PKG_NAME}" = libsamplerate ]; then
   PKG_STAMP+=" retrorunos-no-sndfile-v1"
 fi
 
+if [ "${PKG_NAME}" = linux ]; then
+  PKG_NEED_UNPACK+=" ${ROOT}/packages/sysutils/util-linux"
+fi
 if [ "${PKG_NAME}" = linux ] && [ -n "${RETRORUN_OS_SDK}" ]; then
   # The compiler runtime is part of the built-in initramfs as well as SYSTEM.
   PKG_NEED_UNPACK+=" ${DISTRO_DIR}/${DISTRO}/packages/glibc"

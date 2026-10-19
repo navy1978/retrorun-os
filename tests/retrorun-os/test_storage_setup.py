@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Check new/legacy provisioning and SSH recovery with synthetic mount records."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+
+ROOT=Path(__file__).resolve().parents[2]
+SOURCES=ROOT/'distributions/RetroRunOS/packages/retrorun-system/sources'
+
+
+class StorageSetupTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory(prefix='rr-setup-test-'); self.addCleanup(self.tmp.cleanup)
+        self.root=Path(self.tmp.name); self.storage=self.root/'storage'; self.storage.mkdir()
+        self.flash=self.root/'flash'; self.flash.mkdir()
+        self.config=self.root/'config'; self.config.mkdir()
+        for name in ('retrorun-launcher','retrorun','retrorun-os','SDL-GameControllerDB'):
+            (self.config/name).mkdir(); (self.config/name/'example.cfg').write_text('factory')
+        (self.flash/'ssh_authorized_keys').write_text('test public key fixture\n')
+        (self.flash/'wifi.config').write_text('test provisioning fixture\n')
+        self.mounts=self.root/'mounts'
+        self.mounts.write_text(f'/dev/mmcblk0p2 {self.storage} ext4 rw 0 0\n')
+        self.list=self.root/'systems.list'
+        names=[s.findtext('name') for s in ET.parse(SOURCES/'es_systems.cfg').getroot().findall('system')]
+        self.list.write_text('\n'.join(names)+'\n'); self.names=names
+        ready=(SOURCES/'games-ready').read_text().replace('/proc/mounts',str(self.mounts)).replace('/storage',str(self.storage))
+        self.ready=self.root/'games-ready'; self.ready.write_text(ready); self.ready.chmod(0o700)
+        self.status_log=self.root/'status.log'
+        helper=self.root/'firstboot'
+        helper.write_text('#!/bin/sh\nprintf \'%s\\n\' "$*" >> "'+str(self.status_log)+'"\n')
+        helper.chmod(0o700)
+        source=(SOURCES/'setup.sh').read_text().replace('/usr/lib/retrorun-os/games-ready',str(self.ready))
+        source=source.replace('/usr/lib/retrorun-os/retrorun-firstboot',str(helper))
+        source=source.replace('/usr/share/retrorun-os/systems.list',str(self.list))
+        source=source.replace('/usr/config',str(self.config)).replace('/flash',str(self.flash)).replace('/storage',str(self.storage))
+        self.setup=self.root/'setup'; self.setup.write_text(source)
+
+    def new_layout(self,mounted=True):
+        (self.storage/'.retrorun-storage-layout').write_text('descriptor fixture\n')
+        if mounted:
+            with self.mounts.open('a') as f: f.write(f'/dev/mmcblk0p3 {self.storage}/roms exfat rw 0 0\n')
+
+    def run_setup(self,success=True):
+        result=subprocess.run(['sh',str(self.setup)],capture_output=True,text=True,timeout=5)
+        self.assertEqual(result.returncode,0 if success else 1,result.stdout+result.stderr)
+
+    def test_mounted_layout_has_only_reviewed_roms_and_shared_data(self):
+        self.new_layout(); self.run_setup()
+        self.assertEqual({p.name for p in (self.storage/'roms').iterdir()},set(self.names)|{'bios','saves','screenshots'})
+        for name in ('bios','saves','screenshots'):
+            self.assertTrue((self.storage/name).is_symlink())
+            self.assertEqual(os.readlink(self.storage/name),'roms/'+name)
+        self.assertTrue((self.storage/'bios/dc').is_dir())
+        self.assertEqual({p.name for p in (self.storage/'saves').iterdir()},set(self.names))
+        self.run_setup()
+        self.assertEqual((self.storage/'.ssh/authorized_keys').stat().st_mode&0o777,0o600)
+        self.assertEqual((self.storage/'.ssh').stat().st_mode&0o777,0o700)
+
+    def test_missing_games_keeps_ssh_network_but_no_hidden_library(self):
+        self.new_layout(mounted=False); self.run_setup()
+        self.assertEqual(list((self.storage/'roms').iterdir()),[])
+        self.assertTrue((self.storage/'.ssh/authorized_keys').is_file())
+        self.assertTrue((self.storage/'.cache/connman/wifi.config').is_file())
+        self.assertFalse((self.storage/'bios').exists()); self.assertFalse((self.storage/'saves').exists())
+        self.assertNotEqual(subprocess.run(['sh',str(self.ready)]).returncode,0)
+
+    def test_pending_factory_marker_prevents_provisioning_even_with_mount(self):
+        self.new_layout(); (self.storage/'.please_resize_me').touch(); self.run_setup()
+        self.assertEqual(list((self.storage/'roms').iterdir()),[])
+        (self.storage/'.retrorun-storage-layout').unlink()
+        self.run_setup()
+        self.assertEqual(list((self.storage/'roms').iterdir()),[])
+
+    def test_existing_legacy_config_and_saves_preserved(self):
+        saved=self.storage/'saves/gb/existing.sav'; saved.parent.mkdir(parents=True); saved.write_bytes(b'owned save fixture')
+        config=self.storage/'.config/retrorun/example.cfg'; config.parent.mkdir(parents=True); config.write_text('user setting')
+        self.run_setup(); self.run_setup()
+        self.assertFalse((self.storage/'saves').is_symlink()); self.assertEqual(saved.read_bytes(),b'owned save fixture')
+        self.assertEqual(config.read_text(),'user setting')
+        self.assertTrue((self.storage/'roms/dreamcast').is_dir())
+
+    def test_existing_data_directory_is_never_replaced_by_symlink(self):
+        self.new_layout(); existing=self.storage/'bios'; existing.mkdir(); (existing/'owned').write_bytes(b'preserve')
+        self.run_setup(success=False)
+        self.assertFalse(existing.is_symlink()); self.assertEqual((existing/'owned').read_bytes(),b'preserve')
+
+    def test_first_start_reports_stages_once_and_removes_marker(self):
+        self.new_layout()
+        marker=self.storage/'.retrorun-firstboot-pending'; marker.touch()
+        self.run_setup()
+        self.assertFalse(marker.exists())
+        stages=self.status_log.read_text()
+        self.assertIn('95 Preparing game folders',stages)
+        self.assertIn('100 Setup complete',stages)
+        self.run_setup()
+        self.assertEqual(self.status_log.read_text(),stages)
+
+    def test_failed_mount_reports_error_and_keeps_first_start_pending(self):
+        self.new_layout(mounted=False)
+        marker=self.storage/'.retrorun-firstboot-pending'; marker.touch()
+        self.run_setup()
+        self.assertTrue(marker.exists())
+        self.assertIn('Setup stopped',self.status_log.read_text())
+        self.assertNotIn('Setup complete',self.status_log.read_text())
+
+    def test_wrong_games_source_or_type_blocks_launcher(self):
+        for device,kind in (('/dev/mmcblk1p3','exfat'),('/dev/mmcblk0p3','ext4')):
+            with self.subTest(device=device,kind=kind):
+                (self.storage/'.retrorun-storage-layout').touch()
+                self.mounts.write_text(f'/dev/mmcblk0p2 {self.storage} ext4 rw 0 0\n{device} {self.storage}/roms {kind} rw 0 0\n')
+                self.assertNotEqual(subprocess.run(['sh',str(self.ready)]).returncode,0)
+
+
+if __name__=='__main__': unittest.main()

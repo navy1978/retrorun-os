@@ -32,3 +32,4 @@ EXTRA_CMDLINE="console=ttyFIQ0 console=tty0 net.iframes=0 fbcon=rotate:0 console
 SQUASHFS_COMPRESSION="lzo"
 SQUASHFS_COMPRESSION_OPTION="-Xcompression-level 1 -b 262144"
 . "${DISTRO_DIR}/${DISTRO}/cores-base.conf"
+RETRORUN_EXPECTED_MODEL="Anbernic RG351MP"

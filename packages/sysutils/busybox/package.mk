@@ -54,6 +54,11 @@ configure_target() {
     find_file_path config/busybox-target.conf
     cp ${FOUND_PATH} .config
 
+    # RetroRun queries GPU information with grep; keep its tiny BusyBox applet.
+    if [ "${DISTRO}" = RetroRunOS ]; then
+      sed -i 's/^CONFIG_GREP=n$/CONFIG_GREP=y/' .config
+    fi
+
     # set install dir
     sed -i -e "s|^CONFIG_PREFIX=.*$|CONFIG_PREFIX=\"${INSTALL}/usr\"|" .config
 

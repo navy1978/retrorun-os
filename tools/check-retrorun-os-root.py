@@ -55,6 +55,7 @@ def require(path):
 if args.initramfs:
     require('/init')
     require('/usr/bin/busybox')
+    require('/usr/sbin/blkid')
     require('/splash/splash-640.png')
     actual = set()
 else:
@@ -62,7 +63,19 @@ else:
         require('/usr/bin/' + name)
     for name in ('mkfs.exfat', 'fsck.exfat'):
         require('/usr/sbin/' + name)
+    require('/usr/lib/retrorun-os/retrorun-storage-plan')
+    require('/usr/lib/retrorun-os/retrorun-firstboot')
+    require('/usr/share/retrorun-os/firstboot.psf')
+    require('/usr/share/retrorun-os/image-info')
+    require('/usr/share/licenses/terminus-font/OFL.TXT')
+    for path in ('/usr/lib/retrorun-os/games-ready', '/usr/lib/retrorun-os/mount-games',
+                 '/usr/lib/libreelec/fs-resize', '/usr/bin/userconfig-setup'):
+        require(path)
     require('/usr/share/retrorun-os/retrorun-version')
+    require('/usr/share/retrorun-os/device.env')
+    require('/usr/bin/grep')
+    require('/usr/lib/systemd/systemd-random-seed')
+    require('/usr/lib/systemd/system/sysinit.target.wants/systemd-random-seed.service')
     require('/usr/share/retrorun-launcher/credits.txt')
     require('/usr/share/retrorun-launcher/themes/default/icons/systems/gb.png')
     require('/usr/share/retrorun-launcher/themes/default/icons/systems/nes.png')
@@ -108,7 +121,7 @@ else:
     require('/usr/lib/systemd/system/multi-user.target.wants/retrorun-launcher.service')
     require('/usr/lib/kernel-overlays/base/lib/firmware/mt7601u.bin')
 
-    disabled = {'debug-shell.service', 'shell.service', 'show-version.service',
+    disabled = {'add-entropy.service', 'add-random-at-shutdown.service', 'debug-shell.service', 'shell.service', 'show-version.service',
                 'wait-time-sync.service', 'emulationstation.service', 'pulseaudio.service'}
     for unit in (root/'usr/lib/systemd/system').rglob('*'):
         if unit.is_symlink() and unit.name in disabled:

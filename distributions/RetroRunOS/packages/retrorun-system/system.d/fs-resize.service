@@ -1,0 +1,13 @@
+[Unit]
+Description=Initialize RetroRun GAMES partition
+DefaultDependencies=no
+Wants=systemd-udevd.service
+After=systemd-udevd.service
+OnFailure=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/libreelec/fs-resize
+TimeoutStartSec=180
+StandardOutput=journal
+StandardError=journal

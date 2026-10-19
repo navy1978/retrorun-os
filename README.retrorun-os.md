@@ -77,8 +77,9 @@ Keep that local provisioning file outside Git. The selected firmware supports th
 
 ## Prototype limitations and hardware checks
 
-Storage currently uses ext4 and grows on the first boot, followed by one reboot.
-This is provisional, not the final desktop-compatible ROM storage decision.
+New images use fixed private ext4 storage plus desktop-readable exFAT GAMES.
+First boot creates GAMES and automatically restarts, with a factory setup screen
+showing device/image details and stages. Existing ext4 cards are not migrated.
 Use a separate expendable test SD. Building does not flash a card or modify a
 running console. Kernel/U-Boot changes require actual RG351MP boot validation.
 
@@ -111,11 +112,35 @@ The UI/hardware update was tested using persistent writable-storage service
 overrides, without replacing the original alpha1 SYSTEM image. Remove those test
 overrides when switching to a newly built base containing these packages.
 
-Boot-message cleanup remains pending. In particular the inherited entropy unit
-expects a Python helper that is absent in this profile: a lightweight native
-replacement is needed. Modern systemd/legacy kernel compatibility warnings also
-need targeted review. Do not treat the current boot output as fully cleaned up.
+Alpha4 replaces the inherited Python entropy scripts with systemd's native
+one-shot random-seed service, persisting its private seed on internal ext4.
+It also supplies the profile device name before RetroRun starts and includes the
+small BusyBox grep applet used by its hardware queries. No resident monitor or
+Python runtime is added. Modern systemd/legacy kernel compatibility warnings
+still need targeted review on the rebuilt image.
 
 Desktop-readable storage status and the remaining first-boot work are recorded in
-[storage preparation](docs/retrorun-os/storage.md). Native exFAT tools and a temporary
-RAM-backed filesystem passed on RG351MP; the live SD still uses ext4.
+[storage implementation](docs/retrorun-os/storage.md). The guarded GAMES transaction
+passed both a temporary RAM-backed loop-disk test and creation on the physical
+RG351MP SD. Alpha3 fixes a missing early-boot `blkid` command exposed by that
+physical test and adds first-start status. Corrected normal boot and desktop
+acceptance still require verification.
+
+The current launcher package includes the accepted top navigation, compact
+SELECT information cards and confirmed START actions. Favorites and Activity
+are navigation placeholders; content aggregation is a later incremental step.
+
+## Alpha4 candidate
+
+Alpha4 combines the committed launcher `a7f0715` with guarded exFAT first-start
+setup, early-boot blkid and native systemd seed persistence. The 43 storage/setup
+checks pass on macOS and Linux. The complete RG351MP SDK image passes the root
+validator (225 AArch64 executables/libraries, 9 cores) and initramfs validator
+(30 ELF files). Offline checks inspect the actual boot image, embedded initramfs,
+factory descriptors, ext4 filesystem, launcher assets and partition preservation.
+
+These checks do not establish physical alpha4 boot success. The current test
+console still uses alpha2 firmware and a writable-storage launcher override.
+Its temporary GAMES recovery unit must remain until corrected early mounting has
+been verified on a real boot. Upgrading that card must preserve its existing
+GAMES partition and user data; do not reflash it merely to test the new launcher.

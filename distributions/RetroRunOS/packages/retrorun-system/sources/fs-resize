@@ -1,22 +1,96 @@
 #!/bin/sh
-# Only grow partition 2 of a freshly written RetroRun OS image; never TF2.
+# Initialize only the owned GAMES transaction of a freshly flashed RG351MP image.
 set -eu
-[ -e /storage/.please_resize_me ] || exit 0
-[ "$(tr -d '\000' </proc/device-tree/model)" = 'Anbernic RG351MP' ] || exit 1
-[ ! -d /storage/.config ] && [ ! -d /storage/.cache ] || exit 1
-part=$(awk '$2=="/storage" {print $1; exit}' /proc/mounts)
-case "$part" in /dev/mmcblk[0-9]p2) disk=${part%p2};; *) exit 1;; esac
-# Two partitions only; a pre-existing third partition must never be overwritten.
-count=$(parted -ms "$disk" print | awk -F: '$1 ~ /^[0-9]+$/ {n++} END {print n+0}')
-[ "$count" -eq 2 ] || exit 1
-[ "$(blkid -s LABEL -o value "${disk}p1")" = RETRORUN ] || exit 1
+marker=/storage/.please_resize_me
+layout=/storage/.retrorun-storage-layout
+phase_file=/storage/.retrorun-games-phase
+planner=/usr/lib/retrorun-os/retrorun-storage-plan
+report() {
+  printf 'RetroRun first start [%s%%]: %s - %s\n' "$1" "$2" "${3:-}"
+  if [ -x /usr/lib/retrorun-os/retrorun-firstboot ]; then
+    /usr/lib/retrorun-os/retrorun-firstboot "$1" "$2" "${3:-}" || :
+  fi
+}
+refuse() { reported_failure=1; report 0 'Setup stopped' "$*"; echo "RetroRun storage initialization refused: $*" >&2; exit 1; }
+reboot_now() { sync; reboot -f; exit 0; }
+save_phase() {
+  [ ! -L "${phase_file}.tmp" ] || refuse 'unexpected temporary phase symlink'
+  printf '%s\n' "$1" > "${phase_file}.tmp"
+  sync
+  mv "${phase_file}.tmp" "$phase_file"
+  sync
+}
+trap 'code=$?; if [ "$code" -ne 0 ] && [ "${reported_failure:-0}" -eq 0 ]; then
+  report 0 "Setup stopped" "Check fs-resize journal. SSH recovery is available."
+fi' 0
+[ -f "$marker" ] || exit 0
+report 5 "Checking image and device" "Validating the factory layout"
+[ ! -L "$marker" ] && [ -f "$layout" ] && [ ! -L "$layout" ] || refuse 'missing factory layout'
+[ "$(cat "$marker")" = "$(cat "$layout")" ] || refuse 'factory descriptors differ'
+expected_model=$(awk -F= '$1=="model" {print substr($0,index($0,"=")+1); exit}' /usr/share/retrorun-os/image-info)
+[ -n "$expected_model" ] && [ "$(tr -d '\000' < /proc/device-tree/model)" = "$expected_model" ] || refuse 'unsupported device'
+storage=$(awk '$2=="/storage" && $3=="ext4" {print $1; exit}' /proc/mounts)
+flash=$(awk '$2=="/flash" && $3=="vfat" {print $1; exit}' /proc/mounts)
+case "$storage" in /dev/mmcblk[0-9]p2) disk=${storage%p2};; *) refuse 'unexpected storage device';; esac
+[ "$flash" = "${disk}p1" ] || refuse 'boot and storage are not on the same card'
+[ "$(blkid -s LABEL -o value "$flash")" = RETRORUN ] || refuse 'unexpected boot label'
+games=${disk}p3
+phase=
+if [ -e "$phase_file" ] || [ -L "$phase_file" ]; then
+  [ -f "$phase_file" ] && [ ! -L "$phase_file" ] || refuse 'invalid phase file'
+  phase=$(cat "$phase_file")
+  case "$phase" in armed|formatting|formatted) ;; *) refuse 'unknown phase';; esac
+else
+  [ ! -d /storage/.config ] && [ ! -d /storage/.cache ] || refuse 'not a fresh image'
+  "$planner" new "$disk" "$marker" >/dev/null || refuse 'initial geometry'
+  save_phase armed
+  phase=armed
+fi
+report 15 "Checking storage geometry" "Preserving boot and private storage"
+plan=$("$planner" resume "$disk" "$marker") || refuse 'recovery geometry'
+# Native output contains fixed words and decimal integers, never shell code.
+set -- $plan
+[ "$#" -eq 4 ] && [ "$1" = RRGS1 ] || refuse 'invalid plan'
+start=$2 count=$3 present=$4
+if [ "$present" = absent ]; then
+  [ "$phase" = armed ] || refuse 'partition disappeared after formatting began'
+  report 30 "Creating GAMES partition" "Using the remaining space on the boot card"
+  # ntfs selects MBR type 0x07, also used for exFAT. No formatting occurs here.
+  if ! parted -s "$disk" unit s mkpart primary ntfs "$start" "$((start + count - 1))"; then
+    plan=$("$planner" resume "$disk" "$marker") || refuse 'partition creation failed'
+    case "$plan" in *' present') reboot_now;; *) refuse 'partition creation failed';; esac
+  fi
+  udevadm settle --timeout=5 || :
+fi
+"$planner" resume "$disk" "$marker" >/dev/null || refuse 'post-creation geometry'
+if [ ! -b "$games" ]; then reboot_now; fi
+[ ! -L "$games" ] || refuse 'unexpected partition symlink'
+if [ "$(cat "/sys/class/block/${games##*/}/size")" != "$count" ]; then reboot_now; fi
+if [ "$(cat "/sys/class/block/${games##*/}/start")" != "$start" ]; then reboot_now; fi
+kind=$(blkid -s TYPE -o value "$games" || :)
+case "$kind" in
+  exfat)
+    [ "$(blkid -s LABEL -o value "$games")" = GAMES ] || refuse 'existing filesystem has another label'
+    fsck.exfat -n "$games" || refuse 'existing exFAT needs manual recovery'
+    ;;
+  '')
+    # Unknown/partial contents after formatting began are never reformatted.
+    [ "$phase" = armed ] || refuse 'interrupted format needs manual recovery'
+    save_phase formatting
+    report 50 "Formatting GAMES as exFAT" "This phase only runs on the owned new partition"
+    mkfs.exfat -n GAMES "$games"
+    fsck.exfat -n "$games" || refuse 'new exFAT check failed'
+    ;;
+  *) refuse 'a different filesystem already exists';;
+esac
+report 75 "Checking GAMES filesystem" "Verifying that user storage can be mounted"
+save_phase formatted
+mkdir -p /storage/roms
+mount -t exfat -o rw,noatime,nodev,nosuid,noexec,fmask=0133,dmask=0022 "$games" /storage/roms
+umount /storage/roms
+# Remove the trigger first: a leftover phase file is harmless after a power cut.
+rm "$marker"
 sync
-umount /storage
-parted -s "$disk" resizepart 2 100%
-e2fsck -f -p "$part" || [ "$?" -eq 1 ]
-resize2fs "$part"
-mount "$part" /storage
-rm /storage/.please_resize_me
-sync
-umount /storage
-reboot -f
+rm "$phase_file"
+report 85 "Storage ready - restarting" "The next boot prepares your game folders"
+reboot_now

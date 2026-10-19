@@ -1,0 +1,6 @@
+#!/bin/sh
+[ ! -e /storage/.please_resize_me ] || exit 1
+[ -e /storage/.retrorun-storage-layout ] || exit 0
+storage=$(awk '$2=="/storage" && $3=="ext4" {print $1; exit}' /proc/mounts)
+case "$storage" in /dev/mmcblk[0-9]p2) games=${storage%p2}p3;; *) exit 1;; esac
+awk -v device="$games" '$1==device && $2=="/storage/roms" && $3=="exfat" {found=1} END {exit !found}' /proc/mounts

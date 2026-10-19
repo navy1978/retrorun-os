@@ -8,6 +8,9 @@ done
 find "${INSTALL}/usr/share/fonts" -type f ! -name LiberationSans-Regular.ttf -delete
 # Disable informational splash text without adding any artificial splash delay.
 # Shader/overlay/theme assets are absent because their packages are not selected.
+printf '%s\n' "target=${DEVICE}" "architecture=${TARGET_ARCH}" \
+  "model=${RETRORUN_EXPECTED_MODEL}" 'kind=Full SD image' 'profile=Minimal' \
+  > "${INSTALL}/usr/share/retrorun-os/image-info"
 
 python3 "${ROOT}/tools/check-retrorun-os-root.py" "${INSTALL}" --readelf "${TARGET_PREFIX}readelf" || die "RetroRun OS root validation failed"
 python3 "${ROOT}/tools/check-retrorun-os-root.py" "${BUILD}/initramfs" --initramfs --readelf "${TARGET_PREFIX}readelf" || die "RetroRun OS initramfs validation failed"

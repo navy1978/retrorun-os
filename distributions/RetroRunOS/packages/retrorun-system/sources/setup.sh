@@ -1,6 +1,13 @@
 #!/bin/sh
 set -eu
-mkdir -p /storage/.config /storage/.cache /storage/roms /storage/cores /storage/saves /storage/bios /storage/screenshots /storage/.ssh
+report() {
+  [ -e /storage/.retrorun-firstboot-pending ] || return 0
+  /usr/lib/retrorun-os/retrorun-firstboot "$@" || :
+}
+trap 'code=$?; if [ "$code" -ne 0 ]; then
+  report 0 "Setup stopped" "Game folder setup failed. SSH recovery is available."
+fi' 0
+mkdir -p /storage/.config /storage/.cache /storage/roms /storage/cores /storage/.ssh
 for name in retrorun-launcher retrorun retrorun-os SDL-GameControllerDB; do
   mkdir -p "/storage/.config/$name"
   for file in "/usr/config/$name/"*; do
@@ -8,14 +15,6 @@ for name in retrorun-launcher retrorun retrorun-os SDL-GameControllerDB; do
     [ -e "/storage/.config/$name/${file##*/}" ] || cp "$file" "/storage/.config/$name/"
   done
 done
-set --
-while IFS= read -r system; do
-  case "$system" in ''|*[!a-z0-9_-]*) exit 1;; esac
-  set -- "$@" "/storage/roms/$system" "/storage/saves/$system"
-  [ "$system" != dreamcast ] || set -- "$@" /storage/bios/dc
-done < /usr/share/retrorun-os/systems.list
-[ "$#" -gt 0 ] || exit 1
-mkdir -p "$@"
 if [ ! -f /storage/.ssh/authorized_keys ]; then
   if [ -f /flash/ssh_authorized_keys ]; then
     cp /flash/ssh_authorized_keys /storage/.ssh/authorized_keys
@@ -32,3 +31,34 @@ if [ -f /flash/wifi.config ] && [ ! -e /storage/.cache/connman/wifi.config ]; th
   cp /flash/wifi.config /storage/.cache/connman/wifi.config
   chmod 600 /storage/.cache/connman/wifi.config
 fi
+
+# Keep account/network recovery working when a new GAMES mount is unavailable.
+# Never populate a hidden ROM tree beneath a failed mount.
+if [ -e /storage/.retrorun-storage-layout ] || [ -e /storage/.please_resize_me ]; then
+  if ! /usr/lib/retrorun-os/games-ready; then
+    report 0 "Setup stopped" "GAMES is unavailable. SSH recovery remains available."
+    exit 0
+  fi
+  report 95 "Preparing game folders" "Creating only supported system folders"
+  for name in bios saves screenshots; do
+    if [ -L "/storage/$name" ]; then
+      [ "$(readlink "/storage/$name")" = "roms/$name" ] || exit 1
+    else
+      [ ! -e "/storage/$name" ] || exit 1
+      ln -s "roms/$name" "/storage/$name"
+    fi
+    mkdir -p "/storage/roms/$name"
+  done
+else
+  mkdir -p /storage/bios /storage/saves /storage/screenshots
+fi
+set --
+while IFS= read -r system; do
+  case "$system" in ''|*[!a-z0-9_-]*) exit 1;; esac
+  set -- "$@" "/storage/roms/$system" "/storage/saves/$system"
+  [ "$system" != dreamcast ] || set -- "$@" /storage/bios/dc
+done < /usr/share/retrorun-os/systems.list
+[ "$#" -gt 0 ] || exit 1
+mkdir -p "$@"
+report 100 "Setup complete" "Starting RetroRun Launcher"
+rm -f /storage/.retrorun-firstboot-pending

@@ -64,7 +64,8 @@ Other documented RetroRun families such as N64, PSP, Naomi and Atomiswave are no
 enabled merely because a matching icon or directory name exists. Integrate and
 validate their cores/configuration before extending this subset.
 
-The same reviewed list will provision the desktop-readable ROM partition.
+The alpha2 candidate uses the same reviewed list to provision the desktop-readable
+GAMES partition; see [storage](storage.md) for the first-boot transaction.
 Current live storage remains ext4; no exFAT partition or SD repartitioning has
 been deployed by this integration.
 
@@ -78,6 +79,7 @@ export DISTRO=RetroRunOS PROJECT=Rockchip DEVICE=RG351MP ARCH=aarch64
 export RETRORUN_OS_SDK=/home/navy78/AmberELEC-rg35-integration-20260920/build.AmberELEC-RG351MP.aarch64/toolchain
 ./scripts/build flycast2022
 ./scripts/build exfat
+./scripts/build retrorun-storage
 ./scripts/build retrorun-system
 ```
 

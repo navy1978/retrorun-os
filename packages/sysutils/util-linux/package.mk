@@ -73,6 +73,12 @@ PKG_CONFIGURE_OPTS_INIT="${UTILLINUX_CONFIG_DEFAULT} \
                          --enable-libmount \
                          --enable-fsck"
 
+# The RetroRun GAMES hook runs before switch_root. BusyBox init has no blkid
+# applet; ship the small native executable with the already-selected libblkid.
+if [ "${DISTRO}" = RetroRunOS ]; then
+  PKG_CONFIGURE_OPTS_INIT+=" --enable-blkid"
+fi
+
 if [ "${INITRAMFS_PARTED_SUPPORT}" = "yes" ]; then
   PKG_CONFIGURE_OPTS_INIT+=" --enable-mkfs --enable-libuuid"
 fi

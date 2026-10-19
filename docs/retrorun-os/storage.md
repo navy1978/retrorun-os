@@ -1,59 +1,140 @@
-# Desktop-readable storage preparation
+# Desktop-readable storage and first-start status
 
-## Verified status
+New images use a dedicated exFAT GAMES partition. Alpha2 successfully created
+GAMES on the physical RG351MP, but normal boot exposed a missing `blkid`
+executable in the initramfs. Alpha3 includes that command and validates its
+presence at image build time. Existing alpha1 cards are not migrated in place.
 
-The running alpha1 still has a boot FAT partition and a growing ext4 `/storage`
-partition. It does **not** yet expose a desktop-readable GAMES partition.
-No SD repartitioning or formatting was performed for this preparation.
+## Layout and desktop paths
 
-The RG351MP kernel already enables `CONFIG_EXFAT_FS=y`. The OS profile now depends
-on the existing `exfat` package, pinned to
-`66747e2df0771b23ea30cbef3767f2b72488e914`. Its existing no-FUSE patch builds native
-format/check tools only. Keep the inherited `EXFAT` switch disabled: enabling it
-also pulls an overlapping exfatprogs suite. There is no new filesystem daemon,
-FUSE process or kernel rebuild for this change.
+| Area | Layout |
+| --- | --- |
+| Bootloader reservation | First 16 MiB, preserved |
+| Partition 1: RETRORUN | 256 MiB FAT32 boot files |
+| Partition 2: STORAGE | Fixed 1 GiB ext4 for configuration, caches and updated cores |
+| Partition 3: GAMES | Remaining aligned capacity, exFAT; at least 1 MiB unused tail |
 
-The target package built with the existing RG351MP SDK. On the actual MP, its
-formatter and read-only checker were exercised against a new 64 MiB regular file
-under `/tmp` (RAM), attached to an unused loop device. Native kernel mounting,
-creating 13 system directories, writing a filename/content with spaces and Unicode,
-unmounting, checking, and mounting read-only all passed. The content survived;
-all filesystem checks reported no errors. The temporary mount/file/loop association
-were removed. The SD MBR was compared before/after and remained unchanged.
-This establishes driver/tool compatibility on this kernel, not desktop acceptance,
-large-volume performance, crash recovery or a completed image layout.
+GAMES is created during the first boot on RG351MP, followed by an automatic
+reboot. A second reboot may be needed if the kernel cannot immediately discover
+the new partition. Boot the freshly flashed card once before expecting GAMES to
+appear in a desktop card reader. Normal boots do not format or resize anything.
 
-## Next image integration
+GAMES contains only the reviewed ROM-system directories plus shared user data:
 
-Keep POSIX configuration, SSH permissions, caches and executable core overrides
-on a private ext4 partition. Put ROMs and artwork on exFAT GAMES, using the existing
-`/storage/roms/<system>` API and the generated reviewed `systems.list`. Decide and
-document the placement of BIOS, saves and states as part of the layout so they
-cannot accidentally fill a small internal partition. Do not move user data merely
-because a newer factory configuration exists.
+| Desktop path on GAMES | Stable console path |
+| --- | --- |
+| `gb`, `nes`, `dreamcast`, etc. | `/storage/roms/<system>` |
+| `bios` | `/storage/bios` |
+| `saves` | `/storage/saves` |
+| `screenshots` | `/storage/screenshots` |
 
-The existing `fs-resize` grows partition 2 to the end of the card. It must be
-replaced together with image geometry and initramfs mounting, before claiming
-GAMES support. The old outside-tree storage experiment is incomplete.
+The last three console paths are relative symlinks **on ext4**, pointing inside
+`/storage/roms`. No symlinks or executable permissions are required on exFAT.
+Artwork and gamelist XML remain beside ROMs. The generated `systems.list` creates
+13 ROM/save system directories; unsupported AmberELEC folders and its legacy
+`update` directory are not provisioned. Stable cores remain read-only under
+`/system/cores`; optional overrides stay on ext4 under `/storage/cores`.
+Existing ext4 prototypes retain their original directories/configuration. Setup
+never replaces a pre-existing data directory with a symlink.
 
-Required first-boot and recovery checks:
+## Implementation and ownership
 
-- Act only on a fresh-image marker and the verified boot card/expected geometry;
-  never select a device by label alone or format TF2 opportunistically.
-- Preserve the bootloader area and partitions 1/2. Reject unexpected partitions,
-  mismatched sector sizes and unsupported card capacities before writing.
-- Handle interruption between partition creation, kernel discovery, formatting
-  and marker removal. Preserve any already-created valid user filesystem;
-  never retry by blindly formatting a nonempty partition.
-- Mount the expected GAMES filesystem before ROM-directory provisioning. A mount
-  failure must remain diagnosable over SSH and must not silently create a second
-  hidden ROM collection beneath an unmounted directory.
-- Test first boot, repeat boot, malformed markers, existing-data refusal and
-  interrupted phases against disposable image files before SD deployment.
-- Finally validate Windows/macOS/Linux access, large filenames/files and clean
-  eject on the same candidate image. exFAT alone does not provide POSIX permissions
-  or power-loss guarantees.
+The RG351MP kernel already enables `CONFIG_EXFAT_FS=y`. The existing `exfat`
+package at `66747e2df0771b23ea30cbef3767f2b72488e914` supplies native formatting and
+checking tools through its no-FUSE patch. The inherited EXFAT option remains off
+to avoid also installing the overlapping exfatprogs suite. No new daemon, FUSE
+process, thread or per-frame work is introduced.
 
-No formatter, partition editor or collection scan is needed on normal boots.
-The desktop-readable partition remains pending until these steps are implemented
-and verified in a new complete image.
+The libc-only `retrorun-storage-plan` reads a short factory descriptor and MBR.
+The descriptor is plain data, never shell code:
+
+```text
+RRGS1 <decimal MBR disk signature> <p1 start> <p1 count> <p2 start> <p2 count>
+```
+
+`new DISK MARKER` refuses any existing third partition. `resume DISK MARKER`
+inspects only an exactly matching third partition. Both modes validate disk
+identity, boot/storage types and geometry, 512-byte logical sectors, MBR capacity,
+minimum 256 MiB GAMES space and an aligned tail. They reject GPT, an unexpected
+fourth partition, malformed/truncated descriptors and symlink inputs. The helper
+opens inputs read-only and does not authorize formatting by itself.
+
+`scripts/mkimage` seeds identical `.please_resize_me` and
+`.retrorun-storage-layout` descriptors in the fixed ext4 partition. The RG351MP
+first-boot service checks the device model and that mounted boot/storage belong
+to the same card. It durably records ownership before adding partition 3:
+
+1. `armed`: geometry validated, transaction owns the planned partition.
+2. `formatting`: flushed before invoking the formatter.
+3. `formatted`: filesystem checked and ready for a mount test.
+
+An already-valid owned exFAT volume is checked and retained. Foreign filesystem
+or label, failed checks, unexpected geometry, and unrecognized partial formatting
+after the formatting phase stop initialization without reformatting. Partial
+formats may require manual recovery; this deliberately avoids a destructive retry.
+The kernel's partition start **and** size must match before formatting. If it
+needs another boot to discover them, ownership survives that reboot.
+
+After a successful mount test, the resize trigger is removed and synced before
+the phase journal is removed. The permanent layout descriptor remains. The
+initramfs then mounts only the boot card's exFAT GAMES partition, bypassing the
+legacy TF2 scan. Normal startup checks its type/label, without fsck or ROM scans.
+
+If initialization/mounting fails, base account/network/SSH setup remains available
+when networking is configured. `games-ready` prevents GUI startup and ROM
+provisioning underneath an unmounted directory. Recovery diagnostics are available
+in the service journal. The transaction is specific to fresh images; it does not
+shrink, migrate or reformat an existing expanded alpha1 data partition.
+
+## Verification and build
+
+Run the 43 disposable-fixture tests on macOS or Linux, without root:
+
+```sh
+python3 -m unittest discover -s tests/retrorun-os  -v
+```
+
+They cover native geometry refusal, interruption/retry phases, foreign or damaged
+filesystems, stale kernel geometry, repeat initialization, missing mounts/SSH
+recovery, relative data symlinks and preservation of legacy files. External
+partition/format commands in transaction unit tests are sandboxed stubs.
+
+Additionally, the actual RG351MP passed a complete transaction against a sparse
+RAM-file loop disk with real parted, FAT/ext4/exFAT tools, mounted partitions,
+kernel exFAT, provisioning twice, write/unmount/read-only-remount/readback and a
+repeat initialization that did nothing. Only fixture paths/device patterns were
+adapted; reboot was stubbed. All temporary mounts/files/loop devices were removed.
+No real SD repartitioning, formatting, reboot or flashing occurred during testing.
+These checks do not substitute for physical power-cut testing or desktop access.
+
+Build the complete candidate on the existing SDK-backed Linux VM:
+
+```sh
+cd /home/navy78/retrorun-os
+RETRORUN_OS_SDK=/home/navy78/AmberELEC-rg35-integration-20260920/build.AmberELEC-RG351MP.aarch64/toolchain \
+./tools/build-retrorun-os.sh
+```
+
+Hardware acceptance still required: boot the corrected image, check GAMES in
+macOS/Windows/Linux, copy ROM/artwork, launch/return,
+verify saves after reboot, then measure normal boot time. exFAT does not provide
+POSIX permissions or filesystem journaling. A valid fallback image and backups
+remain necessary when exercising interrupted writes or power loss.
+
+
+## First-start screen
+
+A factory-only `.retrorun-firstboot-pending` marker survives the storage reboot
+and is removed after supported game folders are ready. The transient native
+`retrorun-firstboot` program draws version, detected device, intended image
+model/architecture, image type/profile and device match, followed by the current
+setup stage. The numeric bar represents setup stages, not elapsed time or copied
+bytes. Unknown progress uses `-` and displays “Working - please wait”.
+
+The renderer writes one framebuffer update per stage and exits. It uses libc and
+the existing OFL-licensed Terminus bitmap font, without SDL, a resident service
+or timer. It currently supports the RG351MP 640×480 framebuffer. A failed stage
+stays visible, with journal diagnostics and SSH recovery retained. Normal boots
+without the pending marker do not launch this program. Device mismatch is also
+rejected by the storage backend before partition operations; the screen itself
+does not authorize formatting.

@@ -26,6 +26,9 @@ else
 fi
 
 STORAGE_SIZE=32 # STORAGE_SIZE must be >= 32 !
+if [ "${DISTRO}" = RetroRunOS ]; then
+  STORAGE_SIZE=1024 # Configuration/cache/core overrides; ROM data uses p3.
+fi
 
 DISK_START_PADDING=$(( (${SYSTEM_PART_START} + 2048 - 1) / 2048 ))
 DISK_GPT_PADDING=1
@@ -280,6 +283,21 @@ sync
 # add resize mark
 mkdir "${LE_TMP}/part2.fs"
 touch "${LE_TMP}/part2.fs/.please_resize_me"
+if [ "${DISTRO}" = RetroRunOS ]; then
+  "${TOOLCHAIN}/bin/python3" - "$DISK" "$SYSTEM_PART_START" "$((SYSTEM_PART_END - SYSTEM_PART_START + 1))" "$STORAGE_PART_START" "$STORAGE_PART_COUNT" > "${LE_TMP}/part2.fs/.please_resize_me" <<'PY'
+import struct
+import sys
+with open(sys.argv[1], 'rb') as disk:
+    disk.seek(440)
+    signature = struct.unpack('<I', disk.read(4))[0]
+if not signature:
+    raise SystemExit('Refusing an image without a unique MBR disk signature')
+print('RRGS1', signature, *map(int, sys.argv[2:]))
+PY
+  [ "$?" -eq 0 ] || show_error
+  cp "${LE_TMP}/part2.fs/.please_resize_me" "${LE_TMP}/part2.fs/.retrorun-storage-layout"
+  touch "${LE_TMP}/part2.fs/.retrorun-firstboot-pending"
+fi
 echo "image: populating filesystem on part2..."
 populatefs -U -d "${LE_TMP}/part2.fs" "${LE_TMP}/part2.ext4" >"${SAVE_ERROR}" 2>&1 || show_error
 sync

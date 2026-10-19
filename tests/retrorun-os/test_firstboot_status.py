@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Exercise native first-start rendering with synthetic device/image/font data."""
+from pathlib import Path
+import struct
+import subprocess
+import tempfile
+import unittest
+
+ROOT=Path(__file__).resolve().parents[2]
+SOURCE=ROOT/'distributions/RetroRunOS/packages/retrorun-storage/sources/retrorun-firstboot.c'
+
+class FirstbootStatusTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp=tempfile.TemporaryDirectory(prefix='rr-firstboot-test-')
+        cls.root=Path(cls.tmp.name)
+        cls.binary=cls.root/'status'
+        subprocess.run(['cc','-std=c11','-Wall','-Wextra','-Werror','-O2',str(SOURCE),'-o',str(cls.binary)],check=True)
+
+    @classmethod
+    def tearDownClass(cls): cls.tmp.cleanup()
+
+    def setUp(self):
+        self.case=tempfile.TemporaryDirectory(dir=self.root); self.addCleanup(self.case.cleanup)
+        self.fixture=Path(self.case.name)
+        self.assets=self.fixture/'usr/share/retrorun-os'; self.assets.mkdir(parents=True)
+        # PSF1 ASCII test glyphs: deliberately simple; no external font asset.
+        (self.assets/'firstboot.psf').write_bytes(b'\x36\x04\x00\x10'+b'\x7e'*256*16)
+        self.info=self.assets/'image-info'
+        self.info.write_text('target=RG351MP\narchitecture=aarch64\nmodel=Anbernic RG351MP\nkind=Full SD image\nprofile=Minimal\n')
+        (self.fixture/'etc').mkdir(); (self.fixture/'etc/os-release').write_text('VERSION="0.1.0-alpha3"\n')
+        self.model=self.fixture/'proc/device-tree/model'; self.model.parent.mkdir(parents=True)
+        self.model.write_bytes(b'Anbernic RG351MP\0')
+        self.output=self.fixture/'status.ppm'
+
+    def render(self,percent='50',success=True):
+        result=subprocess.run([str(self.binary),'--preview',str(self.fixture),str(self.output),percent,'Preparing storage','Please wait'],capture_output=True)
+        self.assertEqual(result.returncode,0 if success else 1,result.stderr)
+        if success:
+            data=self.output.read_bytes(); self.assertTrue(data.startswith(b'P6\n640 480\n255\n'))
+            return data.split(b'\n',3)[3]
+
+    def test_progress_and_unknown_progress(self):
+        pixels=self.render()
+        at=lambda data,x,y:data[(y*640+x)*3:(y*640+x)*3+3]
+        self.assertEqual(at(pixels,100,385),bytes.fromhex('e61937'))
+        self.assertEqual(at(pixels,500,385),bytes.fromhex('303034'))
+        pixels=self.render('-')
+        self.assertEqual(at(pixels,100,385),bytes.fromhex('303034'))
+
+    def test_device_mismatch_and_version_are_reflected_in_output(self):
+        matching=self.render()
+        self.model.write_bytes(b'Another device\0')
+        self.assertNotEqual(matching,self.render())
+        self.model.write_bytes(b'Anbernic RG351MP\0')
+        # Fixture glyphs share shapes, so use different length to detect metadata changes.
+        (self.fixture/'etc/os-release').write_text('VERSION="1"\n')
+        self.assertNotEqual(matching,self.render())
+
+    def test_invalid_progress_or_font_fails_without_output(self):
+        for value in ('-1','101','oops'):
+            self.render(value,success=False)
+        (self.assets/'firstboot.psf').write_bytes(struct.pack('<8I',0x864ab572,0,32,0,256,1,32,32))
+        self.render(success=False)
+
+if __name__=='__main__': unittest.main()
