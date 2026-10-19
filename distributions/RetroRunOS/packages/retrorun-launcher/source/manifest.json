@@ -1,9 +1,8 @@
 {
   "project": "https://github.com/navy1978/retrorun-launcher",
-  "base_commit": "c6b05a0fc6eec1cd262c11f143bb369b26078c51",
-  "snapshot": "Committed launcher source: framed system preview, metadata below artwork, compact lists, on-demand scraper, status and credits; menus unchanged.",
-  "sha256": "38c65f34710217c40d2bd2357bef6b0099f02989e4fef8ce7e25ec8b2e37c487",
+  "base_commit": "39bec1d6d2752c552b4fea3f80a83ed04d0bef44",
+  "snapshot": "Committed launcher source; every archived file verified byte-for-byte against this commit",
+  "sha256": "1f971d1ac18f022646f1efed333c6532386a5e6586fa7927c693054a0b302f44",
   "archive": "retrorun-launcher-0.1.0-scraper.tar.xz",
-  "hardware_validation": "Mac/Linux10/10 pass; final UI target build and full-byte deployment pass. GB test533x480 and NES627x480 measured in scoped patched RetroRun, clean hotkey returns and selection restore; physical visual acceptance pending.",
-  "commit": "041407a395bc685b18565d2fd9325c7ef06fbe84"
+  "hardware_validation": "Mac/Linux 11/11 tests and RG351MP SDK build passed. Persistent animation setting and NES scrape verified on MP; repaired icons deployed. User accepts current behavior. See systems.md for Dreamcast launch/return validation; no new full image or partition layout yet."
 }

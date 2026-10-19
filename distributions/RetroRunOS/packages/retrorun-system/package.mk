@@ -2,9 +2,11 @@ PKG_NAME="retrorun-system"
 PKG_VERSION="0.1.0"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_TOOLCHAIN="manual"
-PKG_DEPENDS_TARGET="toolchain retrorun retrorun-launcher retrorun-device ${RETRORUN_CORES}"
+# Kernel exFAT support is built in. Prepare the small native format/check tools
+# without enabling the inherited EXFAT option's second, overlapping tool suite.
+PKG_DEPENDS_TARGET="toolchain retrorun retrorun-launcher retrorun-device exfat ${RETRORUN_CORES}"
 PKG_LONGDESC="Minimal RetroRun OS configuration and boot integration"
-PKG_NEED_UNPACK="${DISTRO_DIR}/${DISTRO}/cores-base.conf"
+PKG_NEED_UNPACK="${DISTRO_DIR}/${DISTRO}/cores-base.conf ${DISTRO_DIR}/${DISTRO}/options ${ROOT}/tools/generate-retrorun-systems.py"
 configure_target() { :; }
 make_target() { :; }
 makeinstall_target() {
@@ -14,6 +16,9 @@ makeinstall_target() {
   cp "${ROOT}/packages/amberelec/SDL_GameControllerDB/gamecontrollerdb.txt" "${INSTALL}/usr/config/SDL-GameControllerDB/"
   cp setup.sh fs-resize "${INSTALL}/usr/lib/retrorun-os/"
   cp "${DISTRO_DIR}/${DISTRO}/branding/retrorun-os-logo.png" "${INSTALL}/usr/share/retrorun-os/"
+  "${TOOLCHAIN}/bin/python3" "${ROOT}/tools/generate-retrorun-systems.py" \
+    es_systems.cfg > "${INSTALL}/usr/share/retrorun-os/systems.list" \
+    || die "RetroRun OS system directory export failed"
   chmod 755 "${INSTALL}/usr/lib/retrorun-os/"*
   if [ -n "${RETRORUN_OS_SSH_KEY}" ]; then
     cp "${RETRORUN_OS_SSH_KEY}" "${INSTALL}/usr/config/retrorun-os/authorized_keys"
@@ -37,11 +42,13 @@ defaults.ctl.card 0
   chmod 755 "${INSTALL}/usr/bin/userconfig-setup" "${INSTALL}/usr/lib/libreelec/fs-resize"
   cp "${PKG_DIR}/sources/network-base-setup" "${INSTALL}/usr/sbin/network-base-setup"
   chmod 755 "${INSTALL}/usr/sbin/network-base-setup"
-  # Disable password login while keeping public-key accounts usable on Linux.
-  sed -i 's/^root:[^:]*:/root:*:/' "${INSTALL}/usr/cache/shadow"
+  # Refresh the first-boot default even when busybox's package was cached.
+  # Existing writable user passwords are not replaced during normal setup.
+  sed -i '/^root:/d' "${INSTALL}/usr/cache/shadow"
+  add_user root "${ROOT_PASSWORD}" 0 0 "Root User" "/storage" "/bin/sh"
   sed -i '/^PermitRootLogin /d; /^PasswordAuthentication /d; /^KbdInteractiveAuthentication /d; /^StrictModes /d' "${INSTALL}/etc/ssh/sshd_config"
-  printf '\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\nStrictModes yes\n' >> "${INSTALL}/etc/ssh/sshd_config"
-  sed -i '/^ConditionKernelCommandLine=/d; /^ConditionPathExists=/d; /^Description=/a After=userconfig.service\nRequires=userconfig.service\nConditionPathExists=/storage/.ssh/authorized_keys' "${INSTALL}/usr/lib/systemd/system/sshd.service"
+  printf '\nPasswordAuthentication yes\nKbdInteractiveAuthentication no\nPermitRootLogin yes\nStrictModes yes\n' >> "${INSTALL}/etc/ssh/sshd_config"
+  sed -i '/^ConditionKernelCommandLine=/d; /^ConditionPathExists=/d; /^Description=/a After=userconfig.service\nRequires=userconfig.service' "${INSTALL}/usr/lib/systemd/system/sshd.service"
   # These services are not part of the prototype's functionality.
   for service in debug-shell.service debugconfig.service shell.service show-version.service systemd-timesyncd-setup.service wait-time-sync.service; do
     find "${INSTALL}/usr/lib/systemd/system" -type l -name "${service}" -delete

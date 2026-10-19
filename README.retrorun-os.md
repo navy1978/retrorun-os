@@ -11,10 +11,12 @@ and then restores the selection. systemd handles service crashes. No additional
 resident watchdog, desktop or frontend is required.
 
 The initial core allowlist contains Gambatte, Snes9x2010, mGBA, PCSX ReARMed,
-Genesis Plus GX, PicoDrive and Stella. The runtime's
+Genesis Plus GX, PicoDrive, Stella, FCEUmm and the Flycast 2022 Low-End candidate. The runtime's
 [documented tested families](https://github.com/navy1978/retrorun/blob/master/doc/RUNNING.md)
 guide this subset; Gambatte also passed actual RG351MP launcher/runtime testing.
 Inclusion does not mean every ROM/core/version combination is validated.
+See [systems and provisioning](docs/retrorun-os/systems.md) for the reviewed
+13-system subset, Dreamcast paths and actual validation scope.
 
 The read-only root image contains programs and /system/cores. /storage holds
 configuration, raw ROMs, BIOS files, saves and optional core overrides. Matching
@@ -55,9 +57,12 @@ against that commit. The local source archive allows private builds without
 embedding GitHub credentials. The runtime is pinned independently to its public
 source commit.
 
-Prototype SSH uses authorized public keys only. Supply a public key while
-building, or place ssh_authorized_keys on the FAT boot partition before first
-boot. No default password is provided. Wi-Fi uses ConnMan; there is not yet a
+Prototype SSH/SFTP accepts user `root` with the default password `retrorun`.
+Public-key authentication remains supported: supply a public key while building,
+or place ssh_authorized_keys on the FAT boot partition before first boot.
+SFTP uses the existing OpenSSH service on port 22; ROMs are in `/storage/roms`.
+Change the default password with `passwd` when needed; normal setup preserves
+the password stored in writable storage. Wi-Fi uses ConnMan; there is not yet a
 network settings UI. For first-boot connectivity, an optional `wifi.config` on the
 boot FAT is copied once into ConnMan's writable configuration:
 
@@ -110,3 +115,7 @@ Boot-message cleanup remains pending. In particular the inherited entropy unit
 expects a Python helper that is absent in this profile: a lightweight native
 replacement is needed. Modern systemd/legacy kernel compatibility warnings also
 need targeted review. Do not treat the current boot output as fully cleaned up.
+
+Desktop-readable storage status and the remaining first-boot work are recorded in
+[storage preparation](docs/retrorun-os/storage.md). Native exFAT tools and a temporary
+RAM-backed filesystem passed on RG351MP; the live SD still uses ext4.

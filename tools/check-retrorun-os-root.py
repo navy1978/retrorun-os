@@ -60,6 +60,8 @@ if args.initramfs:
 else:
     for name in ('retrorun', 'retrorun-launcher', 'retrorun-launcher-session', 'retrorun-device'):
         require('/usr/bin/' + name)
+    for name in ('mkfs.exfat', 'fsck.exfat'):
+        require('/usr/sbin/' + name)
     require('/usr/share/retrorun-os/retrorun-version')
     require('/usr/share/retrorun-launcher/credits.txt')
     require('/usr/share/retrorun-launcher/themes/default/icons/systems/gb.png')
@@ -75,13 +77,23 @@ else:
         'gambatte_libretro.so', 'snes9x2010_libretro.so', 'mgba_libretro.so',
         'pcsx_rearmed_libretro.so', 'genesis_plus_gx_libretro.so',
         'picodrive_libretro.so', 'stella_libretro.so', 'fceumm_libretro.so',
+        'flycast2022_libretro.so',
     }
     actual = {p.name for p in (root/'system/cores').glob('*.so')}
     if actual != expected:
         errors.append('Core allowlist mismatch: missing=%s unexpected=%s' % (sorted(expected-actual), sorted(actual-expected)))
     config = root/'usr/config/retrorun-launcher/es_systems.cfg'
     if config.is_file():
-        for system in ET.parse(config).getroot().findall('system'):
+        systems = ET.parse(config).getroot().findall('system')
+        names = [system.findtext('name', '') for system in systems]
+        provisioned = target('/usr/share/retrorun-os/systems.list')
+        if not provisioned or provisioned.read_text().splitlines() != names:
+            errors.append('Provisioned directories do not match configured systems')
+        if not names or len(names) != len(set(names)) or not all(re.fullmatch(r'[a-z0-9][a-z0-9_-]*', name) for name in names):
+            errors.append('Invalid or duplicate provisioned system ID')
+        for system in systems:
+            if system.findtext('path') != '/storage/roms/' + system.findtext('name', ''):
+                errors.append('System path does not match provisioned directory')
             launch = system.find('retrorun')
             if launch is None:
                 errors.append('Missing structured launch configuration')

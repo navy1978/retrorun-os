@@ -8,9 +8,14 @@ for name in retrorun-launcher retrorun retrorun-os SDL-GameControllerDB; do
     [ -e "/storage/.config/$name/${file##*/}" ] || cp "$file" "/storage/.config/$name/"
   done
 done
-for system in gb gbc gba nes snes psx megadrive mastersystem gamegear segacd sega32x atari2600; do
-  mkdir -p "/storage/roms/$system" "/storage/saves/$system"
-done
+set --
+while IFS= read -r system; do
+  case "$system" in ''|*[!a-z0-9_-]*) exit 1;; esac
+  set -- "$@" "/storage/roms/$system" "/storage/saves/$system"
+  [ "$system" != dreamcast ] || set -- "$@" /storage/bios/dc
+done < /usr/share/retrorun-os/systems.list
+[ "$#" -gt 0 ] || exit 1
+mkdir -p "$@"
 if [ ! -f /storage/.ssh/authorized_keys ]; then
   if [ -f /flash/ssh_authorized_keys ]; then
     cp /flash/ssh_authorized_keys /storage/.ssh/authorized_keys
