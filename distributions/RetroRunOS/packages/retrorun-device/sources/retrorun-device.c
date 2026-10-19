@@ -10,6 +10,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/inotify.h>
+#include <sys/socket.h>
+#include <sys/un.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -18,6 +20,7 @@ static snd_mixer_t *mixer;
 static snd_mixer_elem_t *volume, *route;
 static long volume_min, volume_max;
 static int fn_pressed, headphones;
+static int volume_socket = -1;
 static void stop(int sig) { (void)sig; stopping = 1; }
 static long read_number(const char *path, long fallback) {
     FILE *f = fopen(path, "r"); long value = fallback;
@@ -30,6 +33,22 @@ static void write_number(const char *path, long value) {
 static long milliseconds(void) {
     struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
     return t.tv_sec * 1000L + t.tv_nsec / 1000000L;
+}
+static void publish_volume(long value) {
+    if (volume_max <= volume_min) return;
+    long percent = ((value-volume_min)*100+(volume_max-volume_min)/2)/(volume_max-volume_min);
+    if (percent < 0) percent = 0;
+    if (percent > 100) percent = 100;
+    if (volume_socket < 0) volume_socket = socket(AF_UNIX, SOCK_DGRAM|SOCK_NONBLOCK|SOCK_CLOEXEC, 0);
+    if (volume_socket < 0) return;
+    struct sockaddr_un address = {.sun_family = AF_UNIX};
+    snprintf(address.sun_path, sizeof(address.sun_path), "/run/retrorun-launcher/volume.sock");
+    char message[64];
+    int length = snprintf(message, sizeof(message), "RRV1 %ld %lld", percent, (long long)milliseconds());
+    // Notification only: no receiver during gameplay is normal. Never wait/retry
+    // or write persistent state for key repeat; ALSA remains the source of truth.
+    sendto(volume_socket, message, (size_t)length, MSG_DONTWAIT|MSG_NOSIGNAL,
+           (struct sockaddr *)&address, sizeof(address));
 }
 static void audio_route(int headphones) {
     if (!route || !snd_mixer_selem_is_enumerated(route)) return;
@@ -68,11 +87,15 @@ static void adjust(int direction) {
     } else if (volume) {
         long value = volume_min;
         snd_mixer_handle_events(mixer);
-        snd_mixer_selem_get_playback_volume(volume, SND_MIXER_SCHN_FRONT_LEFT, &value);
+        if (snd_mixer_selem_get_playback_volume(volume, SND_MIXER_SCHN_FRONT_LEFT, &value) < 0) return;
         value += direction*((volume_max-volume_min)/50+1);
         if (value < volume_min) value = volume_min;
         if (value > volume_max) value = volume_max;
-        snd_mixer_selem_set_playback_volume_all(volume, value);
+        if (snd_mixer_selem_set_playback_volume_all(volume, value) == 0) {
+            snd_mixer_handle_events(mixer);
+            if (snd_mixer_selem_get_playback_volume(volume, SND_MIXER_SCHN_FRONT_LEFT, &value) == 0)
+                publish_volume(value);
+        }
     }
 }
 static int inputs(struct pollfd *fds) {
@@ -157,5 +180,6 @@ int main(void) {
     for (int i = 0; i < count; ++i) close(fds[i].fd);
     if (hotplug >= 0) close(hotplug);
     if (mixer) snd_mixer_close(mixer);
+    if (volume_socket >= 0) close(volume_socket);
     return 0;
 }

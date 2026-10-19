@@ -53,17 +53,41 @@ available for the maintainer to test.
 
 ## Requested UI follow-ups
 
-- [ ] Left/Right from a game list switches to the previous/next nonempty system
-  using the shared library; retain L1/R1 for top-level sections.
+- [ ] BIOS/firmware launch preflight: warn for missing required firmware using
+  verified per-core requirements and the effective BIOS directory; distinguish
+  optional/HLE cases, show expected names, and keep checks out of the frame loop.
 
-- [ ] Show a transient icon and actual volume level when volume keys change
-  launcher audio, reusing the existing audio backend without continuous polling.
+- [x] Left/Right game-list system switching: maintainer accepts the candidate
+  on RG351MP after the proposed system-change/selection test. L1/R1 retain
+  top-level section changes. No exhaustive edge-case matrix was supplied.
+
+- [ ] Physically validate the implemented volume overlay candidate: actual
+  hardware-range level, hold/repeat, timeout, mute/max, START/SELECT overlays,
+  Fn brightness separation and normal game return. Launcher Mac/Linux 17-test
+  suites and native RG351MP IPC test pass. Existing retrorun-device service
+  publishes notifications; no additional service or continuous mixer polling.
 
 ## Reported issues
 
 - [ ] Dreamcast scraping is unsupported by the current cartridge-only scraper.
   Inspect database identifiers and disc/container formats before adding the
   system mapping; the NES header/payload fallback does not cover Dreamcast.
+
+## Core selection architecture
+
+- [ ] System default core plus optional per-game override, reusing GameLauncher;
+  separate core identity from Stable/Latest channel. Add a profile catalog and
+  only expose installed compatible alternatives. Explicit Stable bypasses user
+  overrides; missing-core fallback and save-state compatibility need clear UX.
+  Implement selection before independent core downloads/update management.
+
+## Core/system coverage audit
+
+- [ ] Complete coverage of RetroRun's historically tested families beyond the
+  current 13 systems/9 cores: N64, PSP, Naomi, Atomiswave, Jaguar, DOS,
+  Virtual Boy and Saturn. Verify target core/backend, extensions, firmware and
+  launch/return on RG351MP before enabling each entry; create folders from the
+  reviewed profile. Alternate cores for one system do not need extra folders.
 
 ## Later, after the base is measured and stable
 
@@ -76,3 +100,10 @@ available for the maintainer to test.
 No new UI features or screensaver are implemented merely by adding this list.
 Each phase needs its own tests and appropriate hardware validation. Preserve the
 current cached textures, metadata, input handling and idempotent SDL/TTF cleanup.
+
+## Proposed tool evaluation
+
+- [ ] Evaluate one on-demand file manager under Tools -> Files: first candidate
+  351Files; compare actual footprint/controls/return before packaging. Current
+  AmberELEC recipe adds SDL2_gfx to the shared SDL2-based dependency set. Retain
+  desktop exFAT/SFTP access. This is a proposal, not an installed tool.
