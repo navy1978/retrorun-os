@@ -41,8 +41,22 @@ available for the maintainer to test.
    First uncached stress load still uses about 60 MiB RSS and needs memory work.
    Cold/external full-return benchmarks and base-image packaging remain separate;
    this candidate is not in alpha6's read-only image.
-3. [ ] **Not implemented:** add lightweight catalog localization with English default and optional Italian.
-4. [ ] **Not implemented:** favorite toggle, persistent star beside titles and aggregated Favorites.
+3. [ ] Localization candidate implemented: English default, optional Italian via
+   Tools -> Language, GNU PO/MO catalogs, cached allocation-free lookup and atomic
+   preference. Mac/Linux 18/18 tests and RG351MP SDK build pass; catalog/settings
+   tests also pass on the console. Storage-only candidate is running on RG351MP;
+   maintainer language-switch/readability/game-return acceptance is pending.
+   Detailed backend diagnostics and scraper progress remain untranslated.
+   Consolidating the current source into the OS package/image remains pending;
+   install compiled locale assets and ensure gettext:host when doing so.
+4. [ ] Favorites candidate implemented: X/F toggle, cached star, atomic launcher
+   overrides preserving gamelist metadata, lazy cross-system collection and shared
+   launch pipeline. Maintainer reports functionality works; the missing star font
+   glyph is replaced with a cached theme PNG. User now accepts the PNG
+   indicator and Favorites behavior. A follow-up adds
+   validated Favorites resume origin to the existing supervisor/checkpoint;
+   return/restart selection needs the next physical test. Benchmark
+   large-library first collection load and memory after collection use.
 5. [ ] Inactivity display sleep: Off / 1 / 3 / 5 minutes, saved preference, safe
    wake and no game interruption. Measure retained GUI versus deeper idle before
    choosing extra process lifetime behavior; add no permanent watchdog.
@@ -52,6 +66,11 @@ available for the maintainer to test.
    date/time, language, controllers/hotkeys. Expose supported controls only.
 
 ## Requested UI follow-ups
+
+- [ ] ZIP launch support: bounded on-demand preprocessing and payload-based
+  scraping; keep archive selection/metadata identity and stable save naming.
+  NES currently requires an extracted `.nes`; enabling `.zip` alone is insufficient.
+
 
 - [ ] BIOS/firmware launch preflight: warn for missing required firmware using
   verified per-core requirements and the effective BIOS directory; distinguish
@@ -63,7 +82,9 @@ available for the maintainer to test.
 
 - [ ] Physically validate the implemented volume overlay candidate: actual
   hardware-range level, hold/repeat, timeout, mute/max, START/SELECT overlays,
-  Fn brightness separation and normal game return. Launcher Mac/Linux 17-test
+  Fn brightness separation and normal game return. Maintainer confirms the
+  volume control and visible overlay work; the remaining edge-case matrix is
+  not individually reported. Launcher Mac/Linux 17-test
   suites and native RG351MP IPC test pass. Existing retrorun-device service
   publishes notifications; no additional service or continuous mixer polling.
 
@@ -107,3 +128,88 @@ current cached textures, metadata, input handling and idempotent SDL/TTF cleanup
   351Files; compare actual footprint/controls/return before packaging. Current
   AmberELEC recipe adds SDL2_gfx to the shared SDL2-based dependency set. Retain
   desktop exFAT/SFTP access. This is a proposal, not an installed tool.
+
+## Next menu organization requested by maintainer
+
+- [ ] Tools -> Settings: Theme/Appearance, Language, Date/Time and Brightness.
+  Move the existing Language picker under Settings. Remove restart/shutdown from
+  Settings; retain confirmed actions in START and read-only Quick Info in SELECT.
+- [ ] Tools entries: Settings, File Explorer, Internet Connection, and on-demand
+  Joypad Test / Audio Test / Rumble Test utilities, while retaining About.
+  Inspect device/SDL capability support before exposing diagnostics or brightness
+  controls; no permanent background test services. File/network/time/brightness
+  implementation remains incremental through portable backends.
+
+These menu entries are planned, not newly installed by recording this request.
+
+- [ ] Lightweight action toasts (Growl-style): localized added/removed favorite
+  feedback and failures; success only after successful persistence. Short timeout,
+  bounded/coalesced notifications, cached SDL text/icons, no extra daemon/thread
+  or per-frame filesystem work. Coordinate placement with volume/quick overlays.
+
+## UI polish candidate
+
+- [ ] Validate rounded top tabs, systems icons at 2/3 previous size, recognized
+  games total above the image and system position fraction below. Counts are
+  cached per GUI session and refreshed on list entry / explicit Refresh.
+- [ ] Validate matching START/SELECT overlay layout, read-only Quick Info,
+  and removal of the duplicate Favorites heading. Keep normal game-list system
+  names. Automated Mac/Linux checks cover cached counts and read-only input;
+  physical visual acceptance remains separate.
+
+- [ ] Validate the shared bottom controls strip: separated background/divider,
+  circular A/B/X badges, START/SELECT capsules and contextual localized hints.
+  Check white outlines on every top tab, red fill only on the selected tab, and
+  Tools rows matching the game-name font face and 20-point size. Candidate only;
+  not yet consolidated into a new OS image.
+
+- [ ] Validate connected active tab (open lower edge/page border interrupted
+  underneath it) at first/middle/last positions. B at each top-level tab must
+  preserve that section; overlay Back and game-list Back remain available.
+  Mac/Linux 19/19 checks and RG351MP build pass; candidate deployed for review.
+
+## Context actions and scraper policy candidate
+
+- [ ] Validate X on system -> System Options -> Scrape; X on game/Favorites ->
+  Add/Remove favorite based on actual cached state. B cancels without mutation.
+- [ ] Validate Cancel / Only missing games / Overwrite found games from START
+  and system context. Legacy provenance needs one verification for size/mtime;
+  complete unchanged games skip hashing/database/network and preserve XML.
+- [ ] Dreamcast CHD identification: verified CHD v5 on MP, pinned database has
+  individual BIN track hashes, target has no standalone CHD decoder. Mapping
+  alone insufficient. Evaluate pinned helper-only libchdr, bounded track/serial
+  reading, ambiguous variants, licensing/footprint, malformed inputs and real
+  CHD/GDI tests before enabling. Not implemented in current candidate.
+- [ ] Context-menu future candidates from AmberELEC ES: single-game scrape,
+  metadata editing, per-game core/video settings, media/save-state browsing.
+  Reuse planned backends; do not expose unsupported actions.
+
+- [ ] Validate dynamic artwork fallback on MP: black/white outline, drawn icon
+  and localized text, adaptive to available bounds with no placeholder asset.
+  Two synthetic non-playable GB TEST entries sit between Tetris and Wario Land
+  for visual navigation checks; remove these named fixtures after acceptance.
+  Check normal/Favorites, valid->missing->valid artwork and stable metadata.
+  Mac/Linux 19/19 tests pass; no new OS image/source archive yet.
+
+- [ ] Recheck corrected cover shape: initial full-column rectangular fallback
+  was rejected beside square GB covers. New candidate uses same-system reference
+  cover dimensions (actual GB covers512x512), same fit as valid art, including
+  missing-first selection and independent source systems inside Favorites.
+  Default square only when no reference exists. Two GB TEST entries remain.
+
+- [ ] Compare Mega Drive real cover vs synthetic TEST entry: missing/valid
+  covers now share the same subdued1px frame and2pxgap. A nonplayable64byte
+  Mega Turrican TEST .md file joins the existing2GBfixtures for manual review.
+  Remove these named fixtures after acceptance when requested.
+
+Maintainer accepted the current launcher/menu/artwork behavior on 2026-10-19
+and requested publication. This covers the basic interactive review, not every
+future benchmark or complete hardware edge-case matrix above. The OS image still
+needs a refreshed launcher source package and compiled gettext catalogs.
+
+- [ ] Scraper enrichment audit: tested NES variants match sparse exact records
+  without developer/genre; headerless payload records are also sparse. Inspect
+  verified same-identity merging, including duplicate same-hash records, before
+  adding fields. Never merge by title alone. Source also offers publisher, users,
+  region/month/series/age classification and some system-specific flags; importing
+  these is a separate UI/product decision.
