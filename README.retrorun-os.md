@@ -3,7 +3,8 @@
 This private prototype reuses AmberELEC's build engine and RG351MP hardware
 configuration to produce a separate, minimal RetroRun system. The inherited root
 README describes the upstream project. Product direction is recorded in
-[requirements](docs/retrorun-os/requirements.md).
+[requirements](docs/retrorun-os/requirements.md). Track current work in the
+[project checklist](docs/retrorun-os/checklist.md).
 
 The selected image boots the independent SDL2 RetroRun Launcher directly. A game
 replaces the UI with its small session helper, which waits for native RetroRun
@@ -156,3 +157,27 @@ filesystem, label or boot card. Two real RG351MP restarts passed: GAMES mounted 
 removing the temporary recovery service. The packaged launcher stayed active
 with zero automatic restarts and no failed systemd units. These are restart
 checks, not cold power-on benchmarks.
+
+## Alpha6 vendor hardware database
+
+The image now builds the vendor hardware database before packing SYSTEM, using
+a native `systemd-hwdb` on the Linux build host (override its path with
+`RETRORUN_HWDB_COMPILER`). Only image vendor sources enter an isolated root;
+host/user hwdb rules are excluded. A compiler/source fingerprint caches the result,
+and a build manifest records compiler identity, source hashes and output hash.
+Relative compiler paths avoid temporary build-directory names in the database.
+The prototype host compiler is systemd245; the actual target255 reader and
+native override compiler are checked for compatibility, rather than assumed.
+
+The existing boot updater remains available for actual user `.hwdb` rules or a
+missing vendor database. The default README alone no longer triggers rebuilding.
+All vendor text rules are retained so native user-override compilation still
+includes vendor properties. No new resident service or runtime dependency is added.
+
+Alpha6 passed 54 macOS/Linux fixture tests, full image validation and two actual
+RG351MP restarts. The stock updater was skipped on both and no `/run/hwdb.bin`
+was created. Observed systemd totals were 4.541 and 5.052 seconds versus alpha5's
+7.195 seconds; these exclude firmware/U-Boot and do not establish a cold power-on
+target. Actual device alias queries match the old database, and an isolated
+native user-rule compilation retains vendor properties. The maintainer still
+needs to accept physical navigation/volume/game return on this new image.

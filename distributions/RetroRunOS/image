@@ -12,5 +12,10 @@ printf '%s\n' "target=${DEVICE}" "architecture=${TARGET_ARCH}" \
   "model=${RETRORUN_EXPECTED_MODEL}" 'kind=Full SD image' 'profile=Minimal' \
   > "${INSTALL}/usr/share/retrorun-os/image-info"
 
+# Compile only vendor rules, in an isolated root, with a native build-host tool.
+# The cache is keyed by compiler and every source file; user overrides stay runtime-owned.
+python3 "${ROOT}/tools/prepare-retrorun-hwdb.py" "${INSTALL}" --cache "${BUILD}/.vendor-hwdb-cache" \
+  || die "RetroRun OS vendor hardware database preparation failed"
+
 python3 "${ROOT}/tools/check-retrorun-os-root.py" "${INSTALL}" --readelf "${TARGET_PREFIX}readelf" || die "RetroRun OS root validation failed"
 python3 "${ROOT}/tools/check-retrorun-os-root.py" "${BUILD}/initramfs" --initramfs --readelf "${TARGET_PREFIX}readelf" || die "RetroRun OS initramfs validation failed"

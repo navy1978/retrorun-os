@@ -56,3 +56,5 @@ release/
 lib32-package/
 
 .lastbuild
+
+__pycache__/

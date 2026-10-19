@@ -6,6 +6,8 @@ and ELF dependencies; it cannot establish hardware compatibility/performance.
 """
 import argparse
 import collections
+import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -73,6 +75,18 @@ else:
         require(path)
     require('/usr/share/retrorun-os/retrorun-version')
     require('/usr/share/retrorun-os/device.env')
+    require('/usr/lib/udev/hwdb.bin')
+    require('/usr/share/retrorun-os/hwdb-build.json')
+    require('/usr/lib/systemd/system/systemd-hwdb-update.service.d/10-retrorun-vendor.conf')
+    hwdb = target('/usr/lib/udev/hwdb.bin')
+    hwdb_manifest = target('/usr/share/retrorun-os/hwdb-build.json')
+    if hwdb and hwdb_manifest:
+        try:
+            info = json.loads(hwdb_manifest.read_text())
+            if hashlib.sha256(hwdb.read_bytes()).hexdigest() != info['database_sha256']:
+                errors.append('Vendor hardware database hash mismatch')
+        except (ValueError, KeyError):
+            errors.append('Invalid hardware database build manifest')
     require('/usr/bin/grep')
     require('/usr/lib/systemd/systemd-random-seed')
     require('/usr/lib/systemd/system/sysinit.target.wants/systemd-random-seed.service')

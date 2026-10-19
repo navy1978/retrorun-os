@@ -62,5 +62,8 @@ defaults.ctl.card 0
   find "${INSTALL}/usr/lib/systemd/system" -type l -name '*wait-online*' -delete
   mkdir -p "${INSTALL}/usr/lib/systemd/system/sysinit.target.wants"
   ln -sfn ../systemd-random-seed.service "${INSTALL}/usr/lib/systemd/system/sysinit.target.wants/systemd-random-seed.service"
+  mkdir -p "${INSTALL}/usr/lib/systemd/system/systemd-hwdb-update.service.d"
+  cp "${PKG_DIR}/system.d/systemd-hwdb-update.service.d/10-retrorun-vendor.conf" \
+    "${INSTALL}/usr/lib/systemd/system/systemd-hwdb-update.service.d/"
   enable_service retrorun-launcher.service
 }

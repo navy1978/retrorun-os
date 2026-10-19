@@ -136,3 +136,25 @@ Image delivery decision: keep one image per device, sharing compatible source,
 packages and build artifacts. No universal boot image or additional boot-time
 hardware detection is planned. Simplify downloads using clear model/version
 labels and the first-start device/image match screen.
+
+
+## Favorite marking and inactivity display sleep (pending)
+
+Allow adding/removing a game as a favorite and display a small cached theme star
+beside its title. Reuse Game::favorite, preserve metadata on persistent writes,
+and update the shared Favorites view without full ROM rescans. The shortcut must
+fit the existing controller map; Y remains reserved for global search.
+
+Appearance will offer four inactivity choices: Off, 1 minute, 3 minutes (initial
+default), 5 minutes, saved across restarts. Only idle launcher screens are covered;
+never blank or terminate a running game. On sleep, stop visual effects/rendering
+and suspend unnecessary sampling, with actual backlight/display power-off where
+the hardware supports it. A black image is not equivalent to powering off the
+panel. Restore brightness/selection on wake and consume wake input safely.
+
+Prefer existing event-driven launcher/device services over adding a daemon.
+Benchmark keeping the GUI asleep in RAM against terminating/restarting it before
+choosing a deeper idle implementation. Killing it blindly would trigger the
+current Restart=always policy and lose the intended sleep state. Preserve the
+portable UI/backend boundary and measure wake latency, power and CPU on RG351MP.
+These are TODOs; no screensaver, new shortcut or power behavior is activated yet.
