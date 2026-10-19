@@ -34,7 +34,13 @@ available for the maintainer to test.
    timings. Compare matched hardware/SD/content/configuration with AmberELEC.
    Desktop access was accepted by the maintainer; record individual platforms
    when a cross-platform validation matrix is assembled.
-2. [ ] **Not implemented:** introduce shared lazy game-library caches; avoid repeated XML parsing/scans.
+2. [x] First shared lazy RAM/persistent cache increment, manually tested with
+   normal browsing and 10,000 synthetic entries plus real Tetris launch/return.
+   Mac/Linux 15 tests and native RG351MP cache tests pass. Actual return loaded
+   10,001 entries from disk in 92.54 ms; process RSS 47.18 MiB / PSS 43.07 MiB afterward.
+   First uncached stress load still uses about 60 MiB RSS and needs memory work.
+   Cold/external full-return benchmarks and base-image packaging remain separate;
+   this candidate is not in alpha6's read-only image.
 3. [ ] **Not implemented:** add lightweight catalog localization with English default and optional Italian.
 4. [ ] **Not implemented:** favorite toggle, persistent star beside titles and aggregated Favorites.
 5. [ ] Inactivity display sleep: Off / 1 / 3 / 5 minutes, saved preference, safe
@@ -44,6 +50,14 @@ available for the maintainer to test.
 7. [ ] Native theme infrastructure and gradual Art Book Water compatibility.
 8. [ ] Expand verified settings through portable backends: display/audio, Wi-Fi,
    date/time, language, controllers/hotkeys. Expose supported controls only.
+
+## Requested UI follow-ups
+
+- [ ] Left/Right from a game list switches to the previous/next nonempty system
+  using the shared library; retain L1/R1 for top-level sections.
+
+- [ ] Show a transient icon and actual volume level when volume keys change
+  launcher audio, reusing the existing audio backend without continuous polling.
 
 ## Reported issues
 
