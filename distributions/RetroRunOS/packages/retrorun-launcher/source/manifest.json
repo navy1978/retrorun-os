@@ -1,9 +1,9 @@
 {
   "project": "https://github.com/navy1978/retrorun-launcher",
-  "commit": "dd001e7116907631fa2f391fae305f46ec420e52",
-  "snapshot": "Exact git archive of committed launcher source; every regular file verified against its git blob",
-  "archive": "retrorun-launcher-0.1.0-gallery.tar.xz",
-  "sha256": "4d72befe2f682e45bd15ae59279e1c90656dc0de71aea01f3c8ecccef10c0698",
-  "files": 680,
-  "validation": "Linux 37/37 tests, final affected 2/2 tests and RG351MP SDK build passed. Maintainer accepted centered Systems/Activity/Tools logo lists. Full image rebuild with this snapshot pending."
+  "commit": "974e52bb7f1975f89874621be07cec72e5a5e665",
+  "snapshot": "Exact git archive; every regular file verified against its git blob",
+  "archive": "retrorun-launcher-0.1.0-context-tools.tar.xz",
+  "sha256": "7ef066e4b55acc1a727c34d4b48ac482cdcc2a433bf04606225ba6ea80e4ce6a",
+  "files": 694,
+  "validation": "Linux 40/40 tests, final affected 3/3 and RG351MP SDK build passed. Actual-device storage/folder and held-navigation fixtures passed. Maintainer accepted combined performance, context, details and Tools candidate. Full image rebuild pending."
 }

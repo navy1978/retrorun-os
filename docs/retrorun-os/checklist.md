@@ -270,3 +270,17 @@ Exact source archive retrorun-launcher-0.1.0-activity.tar.xz accompanies the har
 
 The current source package pins `retrorun-launcher-0.1.0-gallery.tar.xz`,
 an exact verified git archive of dd001e7. No full image rebuild is implied.
+
+## Accepted context, tools and input increment (2026-10-20)
+
+- [x] Package exact launcher 974e52b as 0.1.0-context-tools: UI-audio ownership,
+  artwork-relative metadata, themed information, held navigation/log paging, modal
+  isolation, nested-folder facts, Last Played facts and native storage tools.
+- [x] Add Scripts/File Manager theme wordmarks with matching source notices.
+- [x] Launcher Linux 40/40 checks and RG351MP SDK build passed; final affected
+  checks and device backend tests passed. Maintainer accepted the live candidate.
+- [x] OS package/storage tests: 59/59 passed. Archive contents verified against
+  the exact git commit; SHA256 recorded in the package recipe and manifest.
+- [ ] Full-image consolidation remains pending; this updates the source package only.
+
+Cover-case and Systems visual trials are subsequent, uncommitted development.
