@@ -1,9 +1,9 @@
 {
   "project": "https://github.com/navy1978/retrorun-launcher",
-  "base_commit": "8c18582becd0d2ab6d73584ba62b590de2249bf2",
-  "snapshot": "Export of committed launcher source; all archived files verified bytewise",
-  "sha256": "7fcf6938b51c4356ea2fcf468cbcc304f54d2eca9d185ce2e275f8b5bc1c1386",
-  "archive": "retrorun-launcher-0.1.0-audio-rumble.tar.xz",
-  "files": 387,
-  "validation": "Linux 25/25 tests and RG351MP SDK build passed; actual RG351MP ALSA UI effects and Credits music checks passed; maintainer accepted UI/audio before publication"
+  "commit": "172c087d581b4950c848ea0d5f3c6ccb70904085",
+  "snapshot": "Exact git archive of committed launcher source",
+  "sha256": "12428b2278da00f4224515dddca36defaed91ea1897569961f1652da02c79565",
+  "archive": "retrorun-launcher-0.1.0-disc-metadata.tar.xz",
+  "files": 452,
+  "validation": "Linux 29/29 tests passed (7.69s); RG351MP SDK build passed. Live console candidate installed; nested PlayStation launch accepted. Full image build and fresh-SD regression remain pending."
 }
