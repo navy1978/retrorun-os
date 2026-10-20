@@ -1,9 +1,9 @@
 {
   "project": "https://github.com/navy1978/retrorun-launcher",
-  "base_commit": "a7f071563eabecf63d4bfb48628a3d062ed6c21b",
-  "snapshot": "Export of committed launcher source; all files verified bytewise",
-  "sha256": "766c4345400b3f0c15587c97a48ce5d0f34a12f1542494714e3e7ac6a79104eb",
-  "archive": "retrorun-launcher-0.1.0-scraper.tar.xz",
-  "files": 320,
-  "validation": "Mac/Linux 12/12 tests passed; RG351MP SDK build and native navigation state test passed. Compact menus accepted on RG351MP by maintainer."
+  "base_commit": "8c18582becd0d2ab6d73584ba62b590de2249bf2",
+  "snapshot": "Export of committed launcher source; all archived files verified bytewise",
+  "sha256": "7fcf6938b51c4356ea2fcf468cbcc304f54d2eca9d185ce2e275f8b5bc1c1386",
+  "archive": "retrorun-launcher-0.1.0-audio-rumble.tar.xz",
+  "files": 387,
+  "validation": "Linux 25/25 tests and RG351MP SDK build passed; actual RG351MP ALSA UI effects and Credits music checks passed; maintainer accepted UI/audio before publication"
 }
