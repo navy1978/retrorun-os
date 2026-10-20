@@ -14,6 +14,7 @@
 #include <sys/un.h>
 #include <time.h>
 #include <unistd.h>
+#include "brightness-state.h"
 
 static volatile sig_atomic_t stopping;
 static snd_mixer_t *mixer;
@@ -128,8 +129,25 @@ static void battery_led(void) {
     if (f) { fputs("out\n", f); fclose(f); }
     write_number("/sys/class/gpio/gpio77/value", capacity <= 20 ? 1 : 0);
 }
+static void brightness_state(int restore) {
+    const char *state="/storage/.config/retrorun-device/brightness";
+    const char *panel="/sys/class/backlight/backlight/brightness";
+    long maximum=read_number("/sys/class/backlight/backlight/max_brightness",0);
+    if(maximum<=0 || maximum>1000000)return;
+    if(restore) {
+        int percent=brightness_load(state);
+        if(percent>0)write_number(panel,(maximum*percent+99)/100);
+    }else {
+        long raw=read_number(panel,-1);
+        if(raw<=0 || raw>maximum)return;
+        if(mkdir("/storage/.config/retrorun-device",0755)<0 && errno!=EEXIST)return;
+        if(brightness_save(state,(int)((raw*100+maximum/2)/maximum))<0)
+            fprintf(stderr,"Cannot persist backlight brightness\n");
+    }
+}
 int main(void) {
     signal(SIGTERM, stop); signal(SIGINT, stop);
+    brightness_state(1);
     init_audio();
     struct pollfd fds[9]; int count = 0; long next_led = 0;
     int hotplug = -1;
@@ -181,5 +199,6 @@ int main(void) {
     if (hotplug >= 0) close(hotplug);
     if (mixer) snd_mixer_close(mixer);
     if (volume_socket >= 0) close(volume_socket);
+    brightness_state(0);
     return 0;
 }

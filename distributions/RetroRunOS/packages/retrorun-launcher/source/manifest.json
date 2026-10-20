@@ -1,9 +1,9 @@
 {
   "project": "https://github.com/navy1978/retrorun-launcher",
-  "commit": "4cc569be6b9066ff2e58ad99c27ccc0e2d4ca7cd",
+  "commit": "acd0f104d6211d98e0f8fa18d06c85824d8109ac",
   "snapshot": "Exact git archive of committed launcher source; every regular file verified bytewise",
-  "archive": "retrorun-launcher-0.1.0-tools.tar.xz",
-  "sha256": "679d2e339eeeb23a31c0e7d0277701b6a457f34c9f1f0b5462c4599070054974",
-  "files": 466,
-  "validation": "Linux 32/32 tests and RG351MP SDK build passed; actual journal history/IANA backend probes passed. Maintainer accepted combined Tools/logging/date-time UI on RG351MP. No full image rebuilt with this snapshot."
+  "archive": "retrorun-launcher-0.1.0-activity.tar.xz",
+  "sha256": "0f9b4ae22d28861514c8932bdfe55ed4482e4c4280307bc22a47a319e95796ec",
+  "files": 476,
+  "validation": "Linux 35/35 tests, RG351MP SDK build and actual-device brightness/history/session fixtures passed. OS 59/59 checks passed. Maintainer accepted Display/Activity/standby candidate. Full image rebuild with this snapshot pending."
 }

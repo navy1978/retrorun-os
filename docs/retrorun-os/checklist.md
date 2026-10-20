@@ -242,3 +242,17 @@ measurements and the full desktop compatibility matrix remain.
 - [x] Package exact launcher 4cc569b with Logs, FE diagnostics, timezone/date/time settings, aligned Quick Info and gold favorite stars.
 - [x] Maintainer accepted the combined RG351MP candidate after physical testing.
 - [ ] Build a complete image with this new source snapshot; alpha7 factory binaries remain the previous snapshot.
+
+## Display persistence follow-up candidate
+
+- [x] Reuse retrorun-device for brightness persistence: bounded integer percentage,
+  startup restore and clean-stop capture of physical-key changes. No new service.
+- [x] Atomic state fixtures, malformed/truncated inputs and no-op write avoidance
+  pass; hardware helper compiles with RG351MP SDK and warnings treated as errors.
+- [x] Maintainer accepted physical reboot with brightness selected from Settings → Display.
+- [ ] Refresh the launcher source archive and build the complete image after
+  combined Display/Activity acceptance. The source package now pins accepted
+  launcher acd0f10; full image consolidation remains pending.
+
+Maintainer accepted Display/Activity and authorized publication on 2026-10-20.
+Exact source archive retrorun-launcher-0.1.0-activity.tar.xz accompanies the hardware brightness persistence update.
