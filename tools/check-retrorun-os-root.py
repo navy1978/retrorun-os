@@ -61,7 +61,7 @@ if args.initramfs:
     require('/splash/splash-640.png')
     actual = set()
 else:
-    for name in ('retrorun', 'retrorun-launcher', 'retrorun-launcher-session', 'retrorun-device'):
+    for name in ('retrorun', 'retrorun-launcher', 'retrorun-launcher-session', 'retrorun-scraper', 'retrorun-module-probe', 'retrorun-device'):
         require('/usr/bin/' + name)
     for name in ('mkfs.exfat', 'fsck.exfat'):
         require('/usr/sbin/' + name)
@@ -91,6 +91,19 @@ else:
     require('/usr/lib/systemd/systemd-random-seed')
     require('/usr/lib/systemd/system/sysinit.target.wants/systemd-random-seed.service')
     require('/usr/share/retrorun-launcher/credits.txt')
+    require('/usr/lib/libsystemd.so.0') # On-demand system journal reader.
+    require('/usr/share/zoneinfo/UTC')
+    require('/usr/share/zoneinfo/zone1970.tab')
+    require('/usr/lib/systemd/system/tz-data.service')
+    require('/usr/lib/libxmp-lite.so.4') # Loaded on demand; not a DT_NEEDED dependency.
+    require('/usr/share/retrorun-launcher/locale/it/LC_MESSAGES/retrorun-launcher.mo')
+    for asset in ('sounds/navigation-select-tick.wav', 'sounds/button-beep-tap.wav',
+                  'sounds/navigation-menu-select.wav', 'music/menu.mod',
+                  'sounds/README.md', 'music/README.md', 'icons/status/star.png'):
+        require('/usr/share/retrorun-launcher/themes/default/' + asset)
+    for notice in ('libchdr.txt', 'dr_flac.txt', 'lzma.txt', 'zstd.txt'):
+        require('/usr/share/licenses/retrorun-launcher-disc/' + notice)
+    require('/usr/share/licenses/libxmp-lite/README')
     require('/usr/share/retrorun-launcher/themes/default/icons/systems/gb.png')
     require('/usr/share/retrorun-launcher/themes/default/icons/systems/nes.png')
     # Font packages have used more than one subdirectory layout.

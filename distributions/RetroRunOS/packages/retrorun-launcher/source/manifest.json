@@ -1,9 +1,9 @@
 {
   "project": "https://github.com/navy1978/retrorun-launcher",
-  "commit": "172c087d581b4950c848ea0d5f3c6ccb70904085",
-  "snapshot": "Exact git archive of committed launcher source",
-  "sha256": "12428b2278da00f4224515dddca36defaed91ea1897569961f1652da02c79565",
-  "archive": "retrorun-launcher-0.1.0-disc-metadata.tar.xz",
-  "files": 452,
-  "validation": "Linux 29/29 tests passed (7.69s); RG351MP SDK build passed. Live console candidate installed; nested PlayStation launch accepted. Full image build and fresh-SD regression remain pending."
+  "commit": "4cc569be6b9066ff2e58ad99c27ccc0e2d4ca7cd",
+  "snapshot": "Exact git archive of committed launcher source; every regular file verified bytewise",
+  "archive": "retrorun-launcher-0.1.0-tools.tar.xz",
+  "sha256": "679d2e339eeeb23a31c0e7d0277701b6a457f34c9f1f0b5462c4599070054974",
+  "files": 466,
+  "validation": "Linux 32/32 tests and RG351MP SDK build passed; actual journal history/IANA backend probes passed. Maintainer accepted combined Tools/logging/date-time UI on RG351MP. No full image rebuilt with this snapshot."
 }

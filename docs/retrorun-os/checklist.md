@@ -213,3 +213,32 @@ needs a refreshed launcher source package and compiled gettext catalogs.
   adding fields. Never merge by title alone. Source also offers publisher, users,
   region/month/series/age classification and some system-specific flags; importing
   these is a separate UI/product decision.
+
+## Alpha7 image consolidation (2026-10-20)
+
+- [x] Package launcher172c087 with disc/firmware/context actions, audio and theme assets.
+- [x] Fix missing compiled Italian catalog in out-of-source package installation;
+  two regression tests exercise the actual package function.
+- [x] Build complete RG351MP alpha7 image using the compatible cached SDK.
+- [x] Linux OS56/56, root227ELF/9cores and initramfs30ELF checks pass.
+- [x] Verify the compressed image, ext4/factory markers, embedded initramfs,
+  packaged binaries/media and GAMES partition creation on a disposable image.
+- [x] Back up and verify user data before identifying an expendable SD to flash.
+- [ ] Physical fresh-SD alpha7 setup/desktop GAMES/network/launch regression.
+- [ ] Measure cold boot and current launcher/standby performance separately.
+
+The source package is current; earlier notes describing Dreamcast scraping and
+per-game metadata actions as unimplemented are historical candidate records.
+Physical tests and measurements retain their stated scope. No new image was
+flashed or installed on the running console during alpha7 preparation.
+
+Alpha7 physical follow-up: first start/GAMES creation and normal boot verified on
+RG351MP; maintainer accepted Game Boy, volume and normal game exit/return smoke.
+SSH/SFTP and absence of failed units verified. PlayStation/Dreamcast data restore completed with file hashes verified; cold-boot
+measurements and the full desktop compatibility matrix remain.
+
+## Accepted Tools source package
+
+- [x] Package exact launcher 4cc569b with Logs, FE diagnostics, timezone/date/time settings, aligned Quick Info and gold favorite stars.
+- [x] Maintainer accepted the combined RG351MP candidate after physical testing.
+- [ ] Build a complete image with this new source snapshot; alpha7 factory binaries remain the previous snapshot.

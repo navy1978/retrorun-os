@@ -181,3 +181,28 @@ was created. Observed systemd totals were 4.541 and 5.052 seconds versus alpha5'
 target. Actual device alias queries match the old database, and an isolated
 native user-rule compilation retains vendor properties. The maintainer still
 needs to accept physical navigation/volume/game return on this new image.
+
+## Alpha7 consolidated launcher candidate
+
+Alpha7 includes launcher `172c087`: cached libraries/favorites, theme controls,
+notifications, optional UI audio/credits music, 13-system scraper coverage with
+disc identification, firmware preflight and per-game metadata context actions.
+Nested disc folders are supported for PlayStation, Mega CD and Dreamcast.
+The launcher catalog is copied from the CMake output directory, fixing the
+previous package's omission of compiled Italian translations.
+
+Linux OS tests pass 56/56, including out-of-source catalog packaging. The full
+image validator checks 227 AArch64 ELF files, 9 cores and 30 initramfs ELF files.
+Offline image checks pass for factory descriptors, ext4, embedded initramfs,
+packaged binaries/assets and GAMES creation on a disposable image copy.
+These results do not establish physical alpha7 boot success or new performance
+measurements. No live console upgrade or SD flash is part of this preparation.
+A fresh-SD test must preserve user data first and validate initial setup, desktop
+GAMES access, optional networking, launch/return, audio, sleep and context actions.
+
+The alpha7 fresh-SD smoke test subsequently passed on RG351MP (first boot,
+GAMES creation, SSH/SFTP, Game Boy launch/return and volume). User data restoration
+is complete. The source package now pins launcher `4cc569b`, adding tested
+Tools logs, FE diagnostics and date/time/timezone settings. These additions were
+accepted on the console through a storage override; a complete image rebuild
+with the new snapshot remains pending.
