@@ -256,3 +256,17 @@ measurements and the full desktop compatibility matrix remain.
 
 Maintainer accepted Display/Activity and authorized publication on 2026-10-20.
 Exact source archive retrorun-launcher-0.1.0-activity.tar.xz accompanies the hardware brightness persistence update.
+
+## Accepted logo lists and Activity gallery
+
+- [x] Package exact launcher dd001e7: static centered logo rows for Systems,
+  Activity and Tools, Art Book Water PNG assets and matching Tools wordmarks.
+- [x] Activity screenshot gallery loads on request from verified RetroRun config
+  roots, with a bounded catalog and a single cached image; no startup scan.
+- [x] Preserve source attribution, font/icon notices and offline conversion provenance.
+- [x] Launcher Linux 37/37 tests, final affected 2/2 and RG351MP SDK build passed;
+  OS 59/59 package/storage checks passed. Maintainer accepted the live candidate.
+- [ ] Consolidate into the next full image; alpha7 factory binaries remain unchanged.
+
+The current source package pins `retrorun-launcher-0.1.0-gallery.tar.xz`,
+an exact verified git archive of dd001e7. No full image rebuild is implied.
