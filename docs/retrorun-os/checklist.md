@@ -284,3 +284,18 @@ an exact verified git archive of dd001e7. No full image rebuild is implied.
 - [ ] Full-image consolidation remains pending; this updates the source package only.
 
 Cover-case and Systems visual trials are subsequent, uncommitted development.
+
+## Alpha8 visual/state consolidation (2026-10-20)
+
+- [x] Pin launcher c6f9eef as exact 0.1.0-visual-state source archive; verify every
+  exported file against its git blob and record the archive SHA-256 in the recipe.
+- [x] Include supplied Systems/Activity/Tools preview assets in the packaged theme,
+  alongside Flat/Case rendering and independent focus/applied settings indicators.
+- [x] Incremental compatible-SDK full image build; OS unit tests 59/59 pass.
+- [x] Offline alpha8 verification: 227 AArch64 ELFs/9 cores, packaged theme assets,
+  ext4, embedded initramfs and disposable first-boot partition plan pass.
+- [x] Copy/check compressed artifact on host (SHA-256 5288be95036f6b61cb2b8e9186f3d0c308508c5e127da61131c9137f4025c2c0).
+- [ ] Complete physical SD validation.
+- [ ] Diagnose current black-screen report after charging; no SD fault established.
+- [ ] Fresh-card hardware regression with verified user-data backup and explicit
+  destination identification. Do not restore old development service overrides.

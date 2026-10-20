@@ -1,9 +1,10 @@
+# Launcher source commit: c6f9eefb61ed575e032cc3447343bdf0d635c5b2
 PKG_NAME="retrorun-launcher"
-PKG_VERSION="0.1.0-context-tools"
+PKG_VERSION="0.1.0-visual-state"
 PKG_LICENSE="GPL-3.0"
 PKG_SITE="https://github.com/navy1978/retrorun-launcher"
 PKG_URL="file://${PKG_DIR}/source/retrorun-launcher-${PKG_VERSION}.tar.xz"
-PKG_SHA256="7ef066e4b55acc1a727c34d4b48ac482cdcc2a433bf04606225ba6ea80e4ce6a"
+PKG_SHA256="ea197ee9dce1fa6d5d78dd8ff815af74694a934432b181458be52eca10aee7f5"
 PKG_DEPENDS_TARGET="toolchain SDL2 SDL2_ttf SDL2_image pugixml curl openssl libxmp-lite zlib"
 PKG_TOOLCHAIN="cmake"
 PKG_LONGDESC="Independent C++/SDL2 RetroRun Launcher and libc session supervisor"

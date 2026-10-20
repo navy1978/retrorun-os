@@ -206,3 +206,15 @@ is complete. The source package now pins launcher `4cc569b`, adding tested
 Tools logs, FE diagnostics and date/time/timezone settings. These additions were
 accepted on the console through a storage override; a complete image rebuild
 with the new snapshot remains pending.
+
+## Alpha8 consolidation candidate
+
+Alpha8 packages launcher c6f9eef, including aligned Systems/Activity/Tools logo
+lists and the supplied console/menu preview artwork, optional responsive
+Flat/Case cover rendering, and independent red focus/gold applied-state checks.
+Quick Info uses a compact themed panel with the existing native status data and
+battery bar. The launcher source is exported exactly from the published commit;
+its package recipe records both source commit and archive hash. No ROMs or BIOS
+files are supplied. The 13-system/core allowlist and storage/boot architecture
+are unchanged. This is an incremental compatible-SDK build; a fresh-SD hardware
+regression and matched performance benchmarks remain separate acceptance steps.
