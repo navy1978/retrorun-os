@@ -218,3 +218,13 @@ its package recipe records both source commit and archive hash. No ROMs or BIOS
 files are supplied. The 13-system/core allowlist and storage/boot architecture
 are unchanged. This is an incremental compatible-SDK build; a fresh-SD hardware
 regression and matched performance benchmarks remain separate acceptance steps.
+
+## Alpha9 asset ownership correction (candidate)
+
+The default theme now installs directly from the pinned launcher source archive.
+The redundant distribution-owned theme mirror was removed after byte comparison;
+there is no fallback to a stale OS copy. This changes packaging ownership, not
+the theme images or GUI behavior. Scraper runtime logic already runs in a separate
+on-demand executable; an independently packaged scraper and further frontend/
+backend boundary work remain future steps. Alpha9 does not claim that the entire
+launcher is free of business rules.

@@ -23,12 +23,12 @@ class LauncherPackageTests(unittest.TestCase):
         put(self.source/'resources/credits.txt', b'credits fixture')
         # The source locale directory intentionally has no compiled catalog.
         put(self.source/'resources/locale/README.md', b'generated catalogs belong in the build tree')
-        for name in ('LICENSE.txt', 'DR_FLAC_LICENSE.txt', 'deps/lzma-25.01/LICENSE', 'deps/zstd-1.5.7/LICENSE'):
-            put(self.source/'third_party/libchdr'/name, b'license fixture')
-        put(self.root/'dist/RetroRunOS/themes/default/theme.xml', b'theme fixture')
+        put(self.source/'resources/themes/default/theme.xml', b'source theme fixture')
+        put(self.source/'resources/themes/default/systems/gb/console.png', b'blueprint fixture')
+        put(self.source/'resources/themes/default/licenses/example.txt', b'attribution fixture')
         self.catalog = self.build/'resources/locale/it/LC_MESSAGES/retrorun-launcher.mo'
         put(self.catalog, b'compiled catalog fixture')
-        for name in ('retrorun-launcher', 'retrorun-launcher-session', 'retrorun-scraper', 'retrorun-module-probe'):
+        for name in ('retrorun-launcher', 'retrorun-launcher-session', 'retrorun-module-probe'):
             put(self.build/name, name.encode())
 
     def install_package(self):
@@ -42,10 +42,26 @@ class LauncherPackageTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr.decode())
         destination = self.install/'usr/share/retrorun-launcher/locale/it/LC_MESSAGES/retrorun-launcher.mo'
         self.assertEqual(destination.read_bytes(), self.catalog.read_bytes())
-        self.assertTrue((self.install/'usr/bin/retrorun-scraper').is_file())
-        self.assertTrue((self.install/'usr/share/licenses/retrorun-launcher-disc/zstd.txt').is_file())
+        self.assertFalse((self.install/'usr/bin/retrorun-scraper').exists())
+        self.assertFalse((self.install/'usr/share/licenses/retrorun-launcher-disc').exists())
 
     def test_missing_build_catalog_tree_fails_install(self):
         import shutil
         shutil.rmtree(self.build/'resources/locale')
+        self.assertNotEqual(self.install_package().returncode, 0)
+
+    def test_installs_theme_and_attribution_from_pinned_launcher_source(self):
+        result = self.install_package()
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        source = self.source/'resources/themes/default'
+        installed = self.install/'usr/share/retrorun-launcher/themes/default'
+        for original in source.rglob('*'):
+            if original.is_file():
+                self.assertEqual((installed/original.relative_to(source)).read_bytes(), original.read_bytes())
+        self.assertFalse((self.root/'dist').exists(), 'OS-owned theme tree must not be needed')
+
+    def test_missing_source_theme_fails_instead_of_using_stale_os_copy(self):
+        import shutil
+        shutil.rmtree(self.source/'resources/themes/default')
+        self.put(self.root/'dist/RetroRunOS/themes/default/theme.xml', b'stale OS theme')
         self.assertNotEqual(self.install_package().returncode, 0)

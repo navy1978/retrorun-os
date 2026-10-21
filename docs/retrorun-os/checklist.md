@@ -299,3 +299,14 @@ Cover-case and Systems visual trials are subsequent, uncommitted development.
 - [ ] Diagnose current black-screen report after charging; no SD fault established.
 - [ ] Fresh-card hardware regression with verified user-data backup and explicit
   destination identification. Do not restore old development service overrides.
+
+## Asset ownership / backend boundary follow-up (2026-10-20, uncommitted)
+
+- [x] Remove 262 byte-identical theme duplicates after comparison with launcher
+  source. Install default theme directly from the pinned launcher archive.
+- [x] Real recipe fixtures verify source theme/attribution and rejection of a
+  missing source theme even if a stale OS copy exists; OS tests61/61 pass.
+- [ ] Independently package scraper/backend; current executable is already
+  on-demand but still bundled in launcher build/package. No resident daemon.
+- [ ] Include packaging change in the next image build; published alpha8 remains
+  the previously checked immutable artifact, not silently replaced.

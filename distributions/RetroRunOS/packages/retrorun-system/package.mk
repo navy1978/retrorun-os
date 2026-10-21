@@ -4,7 +4,7 @@ PKG_LICENSE="GPL-2.0-or-later"
 PKG_TOOLCHAIN="manual"
 # Kernel exFAT support is built in. Prepare the small native format/check tools
 # without enabling the inherited EXFAT option's second, overlapping tool suite.
-PKG_DEPENDS_TARGET="toolchain retrorun retrorun-launcher retrorun-device retrorun-storage exfat ${RETRORUN_CORES}"
+PKG_DEPENDS_TARGET="toolchain retrorun retrorun-launcher retrorun-scraper retrorun-device retrorun-storage exfat ${RETRORUN_CORES}"
 PKG_LONGDESC="Minimal RetroRun OS configuration and boot integration"
 PKG_NEED_UNPACK="${DISTRO_DIR}/${DISTRO}/cores-base.conf ${DISTRO_DIR}/${DISTRO}/options ${ROOT}/tools/generate-retrorun-systems.py"
 configure_target() { :; }

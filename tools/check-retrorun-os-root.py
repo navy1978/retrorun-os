@@ -101,8 +101,8 @@ else:
                   'sounds/navigation-menu-select.wav', 'music/menu.mod',
                   'sounds/README.md', 'music/README.md', 'icons/status/star.png'):
         require('/usr/share/retrorun-launcher/themes/default/' + asset)
-    for notice in ('libchdr.txt', 'dr_flac.txt', 'lzma.txt', 'zstd.txt'):
-        require('/usr/share/licenses/retrorun-launcher-disc/' + notice)
+    for notice in ('libchdr.txt', 'dr_flac.txt', 'lzma.txt', 'zstd.txt', 'minizip.txt'):
+        require('/usr/share/licenses/retrorun-scraper/' + notice)
     require('/usr/share/licenses/libxmp-lite/README')
     require('/usr/share/retrorun-launcher/themes/default/icons/systems/gb.png')
     require('/usr/share/retrorun-launcher/themes/default/icons/systems/nes.png')
