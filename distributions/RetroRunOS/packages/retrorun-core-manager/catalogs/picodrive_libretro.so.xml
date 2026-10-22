@@ -1,0 +1,148 @@
+<?xml version="1.0"?>
+<coreOptions core="picodrive_libretro.so" bytes="1851416" modified="1792648577000000000" library="PicoDrive" version="2.05-6248b51f">
+	<option key="picodrive_region" label="System Region" default="Auto">
+		<value id="Auto" label="Auto" />
+		<value id="Japan NTSC" label="Japan NTSC" />
+		<value id="Japan PAL" label="Japan PAL" />
+		<value id="US" label="US" />
+		<value id="Europe" label="Europe" />
+	</option>
+	<option key="picodrive_smstype" label="Master System Type" default="Auto">
+		<value id="Auto" label="Auto" />
+		<value id="Game Gear" label="Game Gear" />
+		<value id="Master System" label="Master System" />
+		<value id="SG-1000" label="SG-1000" />
+		<value id="SC-3000" label="SC-3000" />
+	</option>
+	<option key="picodrive_smsmapper" label="Master System ROM Mapping" default="Auto">
+		<value id="Auto" label="Auto" />
+		<value id="Sega" label="Sega" />
+		<value id="Codemasters" label="Codemasters" />
+		<value id="Korea" label="Korea" />
+		<value id="Korea MSX" label="Korea MSX" />
+		<value id="Korea X-in-1" label="Korea X-in-1" />
+		<value id="Korea 4-Pak" label="Korea 4-Pak" />
+		<value id="Korea Janggun" label="Korea Janggun" />
+		<value id="Korea Nemesis" label="Korea Nemesis" />
+		<value id="Taiwan 8K RAM" label="Taiwan 8K RAM" />
+	</option>
+	<option key="picodrive_smstms" label="Master System Palette in TMS modes" default="SMS">
+		<value id="SMS" label="SMS" />
+		<value id="SG-1000" label="SG-1000" />
+	</option>
+	<option key="picodrive_ramcart" label="Sega CD RAM Cart" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="picodrive_aspect" label="Core-Provided Aspect Ratio" default="PAR">
+		<value id="PAR" label="PAR" />
+		<value id="4/3" label="4:3" />
+		<value id="CRT" label="CRT" />
+	</option>
+	<option key="picodrive_ggghost" label="LCD Ghosting Filter" default="off">
+		<value id="off" label="disabled" />
+		<value id="weak" label="Weak" />
+		<value id="normal" label="Normal" />
+	</option>
+	<option key="picodrive_renderer" label="Video Renderer" default="accurate">
+		<value id="accurate" label="Accurate" />
+		<value id="good" label="Good" />
+		<value id="fast" label="Fast" />
+	</option>
+	<option key="picodrive_sound_rate" label="Audio Sample Rate (Hz)" default="44100">
+		<value id="16000" label="16000" />
+		<value id="22050" label="22050" />
+		<value id="32000" label="32000" />
+		<value id="44100" label="44100" />
+		<value id="native" label="native" />
+	</option>
+	<option key="picodrive_fm_filter" label="FM filtering" default="off">
+		<value id="off" label="disabled" />
+		<value id="on" label="enabled" />
+	</option>
+	<option key="picodrive_smsfm" label="Master System FM Sound Unit" default="off">
+		<value id="off" label="disabled" />
+		<value id="on" label="enabled" />
+	</option>
+	<option key="picodrive_fmchip" label="Mega Drive FM chip type" default="off">
+		<value id="ym2612" label="YM2612" />
+		<value id="ym3438" label="YM3438" />
+	</option>
+	<option key="picodrive_audio_filter" label="Audio Filter" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="low-pass" label="Low-Pass" />
+	</option>
+	<option key="picodrive_lowpass_range" label="Low-Pass Filter %" default="60">
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+	</option>
+	<option key="picodrive_input1" label="Input Device 1" default="3 button pad">
+		<value id="3 button pad" label="3 Button Pad" />
+		<value id="6 button pad" label="6 Button Pad" />
+		<value id="team player" label="Sega 4 Player Adaptor" />
+		<value id="4way play" label="EA 4way Play Adaptor" />
+		<value id="None" label="None" />
+	</option>
+	<option key="picodrive_input2" label="Input Device 2" default="3 button pad">
+		<value id="3 button pad" label="3 Button Pad" />
+		<value id="6 button pad" label="6 Button Pad" />
+		<value id="None" label="None" />
+	</option>
+	<option key="picodrive_drc" label="Dynamic Recompilers" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="picodrive_frameskip" label="Frameskip" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="auto" label="Auto" />
+		<value id="manual" label="Manual" />
+	</option>
+	<option key="picodrive_frameskip_threshold" label="Frameskip Threshold (%)" default="33">
+		<value id="15" label="15" />
+		<value id="18" label="18" />
+		<value id="21" label="21" />
+		<value id="24" label="24" />
+		<value id="27" label="27" />
+		<value id="30" label="30" />
+		<value id="33" label="33" />
+		<value id="36" label="36" />
+		<value id="39" label="39" />
+		<value id="42" label="42" />
+		<value id="45" label="45" />
+		<value id="48" label="48" />
+		<value id="51" label="51" />
+		<value id="54" label="54" />
+		<value id="57" label="57" />
+		<value id="60" label="60" />
+	</option>
+	<option key="picodrive_sprlim" label="No Sprite Limit" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="picodrive_overclk68k" label="68K Overclock" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="+25%" label="+25%" />
+		<value id="+50%" label="+50%" />
+		<value id="+75%" label="+75%" />
+		<value id="+100%" label="+100%" />
+		<value id="+200%" label="+200%" />
+		<value id="+400%" label="+400%" />
+	</option>
+</coreOptions>

@@ -1,0 +1,688 @@
+<?xml version="1.0"?>
+<coreOptions core="genesis_plus_gx_libretro.so" bytes="12560376" modified="1792648577000000000" library="Genesis Plus GX" version="v1.7.4 363f640f">
+	<option key="genesis_plus_gx_system_hw" label="System Hardware" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="sg-1000" label="SG-1000" />
+		<value id="sg-1000 II" label="SG-1000 II" />
+		<value id="sg-1000 II + ram ext." label="SG-1000 II + RAM Ext." />
+		<value id="mark-III" label="Mark III" />
+		<value id="master system" label="Master System" />
+		<value id="master system II" label="Master System II" />
+		<value id="game gear" label="Game Gear" />
+		<value id="mega drive / genesis" label="Mega Drive/Genesis" />
+	</option>
+	<option key="genesis_plus_gx_region_detect" label="System Region" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="ntsc-u" label="NTSC-U" />
+		<value id="pal" label="PAL" />
+		<value id="ntsc-j" label="NTSC-J" />
+	</option>
+	<option key="genesis_plus_gx_vdp_mode" label="Force VDP Mode" default="auto">
+		<value id="auto" label="Disabled" />
+		<value id="60hz" label="NTSC (60Hz)" />
+		<value id="50hz" label="PAL (50Hz)" />
+	</option>
+	<option key="genesis_plus_gx_bios" label="System Boot ROM" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="genesis_plus_gx_system_bram" label="CD System BRAM (Requires Restart)" default="per bios">
+		<value id="per bios" label="Per-BIOS" />
+		<value id="per game" label="Per-Game" />
+	</option>
+	<option key="genesis_plus_gx_cart_bram" label="CD Backup Cart BRAM (Requires Restart)" default="per cart">
+		<value id="per cart" label="Per-Cart" />
+		<value id="per game" label="Per-Game" />
+	</option>
+	<option key="genesis_plus_gx_cart_size" label="CD Backup Cart BRAM Size (Requires Restart)" default="4meg">
+		<value id="disabled" label="Disabled" />
+		<value id="128k" label="128Kbit" />
+		<value id="256k" label="256Kbit" />
+		<value id="512k" label="512Kbit" />
+		<value id="1meg" label="1Mbit" />
+		<value id="2meg" label="2Mbit" />
+		<value id="4meg" label="4Mbit" />
+	</option>
+	<option key="genesis_plus_gx_add_on" label="CD add-on (MD mode) (Requires Restart)" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="sega/mega cd" label="Sega/Mega CD" />
+		<value id="megasd" label="MegaSD" />
+		<value id="none" label="None" />
+	</option>
+	<option key="genesis_plus_gx_lock_on" label="Cartridge Lock-On" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="game genie" label="Game Genie" />
+		<value id="action replay (pro)" label="Action Replay (Pro)" />
+		<value id="sonic &amp; knuckles" label="Sonic &amp; Knuckles" />
+	</option>
+	<option key="genesis_plus_gx_aspect_ratio" label="Core-Provided Aspect Ratio" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="NTSC PAR" label="NTSC PAR" />
+		<value id="PAL PAR" label="PAL PAR" />
+		<value id="4:3" label="4:3" />
+		<value id="Uncorrected" label="Uncorrected" />
+	</option>
+	<option key="genesis_plus_gx_overscan" label="Borders" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="top/bottom" label="Top/Bottom" />
+		<value id="left/right" label="Left/Right" />
+		<value id="full" label="Full" />
+	</option>
+	<option key="genesis_plus_gx_left_border" label="Hide Master System Side Borders" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="left border" label="Left Border Only" />
+		<value id="left &amp; right borders" label="Left &amp; Right Borders" />
+	</option>
+	<option key="genesis_plus_gx_gg_extra" label="Game Gear Extended Screen" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="genesis_plus_gx_blargg_ntsc_filter" label="Blargg NTSC Filter" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="monochrome" label="Monochrome" />
+		<value id="composite" label="Composite" />
+		<value id="svideo" label="S-Video" />
+		<value id="rgb" label="RGB" />
+	</option>
+	<option key="genesis_plus_gx_lcd_filter" label="LCD Ghosting Filter" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="genesis_plus_gx_render" label="Interlaced Mode 2 Output" default="single field">
+		<value id="single field" label="Single Field" />
+		<value id="double field" label="Double Field" />
+	</option>
+	<option key="genesis_plus_gx_frameskip" label="Frameskip" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="auto" label="Auto" />
+		<value id="manual" label="Manual" />
+	</option>
+	<option key="genesis_plus_gx_frameskip_threshold" label="Frameskip Threshold (%)" default="33">
+		<value id="15" label="15" />
+		<value id="18" label="18" />
+		<value id="21" label="21" />
+		<value id="24" label="24" />
+		<value id="27" label="27" />
+		<value id="30" label="30" />
+		<value id="33" label="33" />
+		<value id="36" label="36" />
+		<value id="39" label="39" />
+		<value id="42" label="42" />
+		<value id="45" label="45" />
+		<value id="48" label="48" />
+		<value id="51" label="51" />
+		<value id="54" label="54" />
+		<value id="57" label="57" />
+		<value id="60" label="60" />
+	</option>
+	<option key="genesis_plus_gx_ym2413" label="Master System FM (YM2413)" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="genesis_plus_gx_ym2413_core" label="Master System FM (YM2413) Core" default="mame">
+		<value id="mame" label="MAME" />
+		<value id="nuked" label="Nuked" />
+	</option>
+	<option key="genesis_plus_gx_ym2612" label="Mega Drive/Genesis FM" default="mame (ym2612)">
+		<value id="mame (ym2612)" label="MAME (YM2612)" />
+		<value id="mame (asic ym3438)" label="MAME (ASIC YM3438)" />
+		<value id="mame (enhanced ym3438)" label="MAME (Enhanced YM3438)" />
+		<value id="nuked (ym2612)" label="Nuked (YM2612)" />
+		<value id="nuked (ym3438)" label="Nuked (YM3438)" />
+	</option>
+	<option key="genesis_plus_gx_sound_output" label="Sound Output" default="stereo">
+		<value id="stereo" label="Stereo" />
+		<value id="mono" label="Mono" />
+	</option>
+	<option key="genesis_plus_gx_audio_filter" label="Audio Filter" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="low-pass" label="Low-Pass" />
+		<value id="EQ" label="EQ" />
+	</option>
+	<option key="genesis_plus_gx_lowpass_range" label="Low-Pass Filter %" default="60">
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+	</option>
+	<option key="genesis_plus_gx_psg_preamp" label="PSG Preamp Level" default="150">
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+		<value id="105" label="105" />
+		<value id="110" label="110" />
+		<value id="115" label="115" />
+		<value id="120" label="120" />
+		<value id="125" label="125" />
+		<value id="130" label="130" />
+		<value id="135" label="135" />
+		<value id="140" label="140" />
+		<value id="145" label="145" />
+		<value id="150" label="150" />
+		<value id="155" label="155" />
+		<value id="160" label="160" />
+		<value id="165" label="165" />
+		<value id="170" label="170" />
+		<value id="175" label="175" />
+		<value id="180" label="180" />
+		<value id="185" label="185" />
+		<value id="190" label="190" />
+		<value id="195" label="195" />
+		<value id="200" label="200" />
+	</option>
+	<option key="genesis_plus_gx_fm_preamp" label="FM Preamp Level" default="100">
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+		<value id="105" label="105" />
+		<value id="110" label="110" />
+		<value id="115" label="115" />
+		<value id="120" label="120" />
+		<value id="125" label="125" />
+		<value id="130" label="130" />
+		<value id="135" label="135" />
+		<value id="140" label="140" />
+		<value id="145" label="145" />
+		<value id="150" label="150" />
+		<value id="155" label="155" />
+		<value id="160" label="160" />
+		<value id="165" label="165" />
+		<value id="170" label="170" />
+		<value id="175" label="175" />
+		<value id="180" label="180" />
+		<value id="185" label="185" />
+		<value id="190" label="190" />
+		<value id="195" label="195" />
+		<value id="200" label="200" />
+	</option>
+	<option key="genesis_plus_gx_cdda_volume" label="CD-DA Volume" default="100">
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_pcm_volume" label="PCM Volume" default="100">
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_audio_eq_low" label="EQ Low" default="100">
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_audio_eq_mid" label="EQ Mid" default="100">
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_audio_eq_high" label="EQ High" default="100">
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_gun_input" label="Light Gun Input" default="lightgun">
+		<value id="lightgun" label="Light Gun" />
+		<value id="touchscreen" label="Touchscreen" />
+	</option>
+	<option key="genesis_plus_gx_gun_cursor" label="Show Light Gun Crosshair" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="genesis_plus_gx_invert_mouse" label="Invert Mouse Y-Axis" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="genesis_plus_gx_no_sprite_limit" label="Remove Per-Line Sprite Limit" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="genesis_plus_gx_enhanced_vscroll" label="Enhanced per-tile vertical scroll" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="genesis_plus_gx_enhanced_vscroll_limit" label="Enhanced per-tile vertical scroll limit" default="8">
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+	</option>
+	<option key="genesis_plus_gx_overclock" label="CPU Speed" default="100%">
+		<value id="100" label="100%" />
+		<value id="125" label="125%" />
+		<value id="150" label="150%" />
+		<value id="175" label="175%" />
+		<value id="200" label="200%" />
+		<value id="225" label="225%" />
+		<value id="250" label="250%" />
+		<value id="275" label="275%" />
+		<value id="300" label="300%" />
+		<value id="325" label="325%" />
+		<value id="350" label="350%" />
+		<value id="375" label="375%" />
+		<value id="400" label="400%" />
+		<value id="425" label="425%" />
+		<value id="450" label="450%" />
+		<value id="475" label="475%" />
+		<value id="500" label="500%" />
+	</option>
+	<option key="genesis_plus_gx_force_dtack" label="System Lock-Ups" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="genesis_plus_gx_addr_error" label="68K Address Error" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="genesis_plus_gx_cd_latency" label="CD Access Time" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="genesis_plus_gx_cd_precache" label="CD Image Cache" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="genesis_plus_gx_show_advanced_audio_settings" label="Show Advanced Audio Volume Settings (Reopen menu)" default="disabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="genesis_plus_gx_psg_channel_0_volume" label="PSG Tone Channel 0 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_psg_channel_1_volume" label="PSG Tone Channel 1 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_psg_channel_2_volume" label="PSG Tone Channel 2 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_psg_channel_3_volume" label="PSG Noise Channel 3 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_md_channel_0_volume" label="Mega Drive/Genesis FM Channel 0 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_md_channel_1_volume" label="Mega Drive/Genesis FM Channel 1 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_md_channel_2_volume" label="Mega Drive/Genesis FM Channel 2 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_md_channel_3_volume" label="Mega Drive/Genesis FM Channel 3 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_md_channel_4_volume" label="Mega Drive/Genesis FM Channel 4 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_md_channel_5_volume" label="Mega Drive/Genesis FM Channel 5 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_sms_fm_channel_0_volume" label="Master System FM (YM2413) Channel 0 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_sms_fm_channel_1_volume" label="Master System FM (YM2413) Channel 1 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_sms_fm_channel_2_volume" label="Master System FM (YM2413) Channel 2 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_sms_fm_channel_3_volume" label="Master System FM (YM2413) Channel 3 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_sms_fm_channel_4_volume" label="Master System FM (YM2413) Channel 4 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_sms_fm_channel_5_volume" label="Master System FM (YM2413) Channel 5 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_sms_fm_channel_6_volume" label="Master System FM (YM2413) Channel 6 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_sms_fm_channel_7_volume" label="Master System FM (YM2413) Channel 7 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="genesis_plus_gx_sms_fm_channel_8_volume" label="Master System FM (YM2413) Channel 8 Volume %" default="100">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+</coreOptions>

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "target": "RG351MP / aarch64",
+  "capture": "Trusted alpha10 system cores; libretro v1 English declarations. FCEUmm uses original synthetic mapper0, no frames.",
+  "cores": {
+    "fceumm_libretro.so": {
+      "core_sha256": "ca86c335b6a5c03fc84d3c3b2361934af60239448d1bedb5401bc8411aaf6a9d",
+      "catalog_sha256": "8ce618397b9ddf256c6d2ed925a2175d86639b4620544dddc08c2390013b3223",
+      "options": 44,
+      "library": "FCEUmm",
+      "version": "(SVN) 363f640f"
+    },
+    "flycast2022_libretro.so": {
+      "core_sha256": "6086674ab5cc8a1018128fdd6a078dda52a98eb4cb9ba679f5d672a2678a15ba",
+      "catalog_sha256": "780f9249d7403d47abaedc9bed495dcca82cf18685b9dbaa49aad8783f695464",
+      "options": 84,
+      "library": "Flycast 2022 Low-End",
+      "version": "0.1f254ccf"
+    },
+    "gambatte_libretro.so": {
+      "core_sha256": "104cb107259c93570d83f871c4a132ec85f1f5088c05d0b75778b78a08a61803",
+      "catalog_sha256": "398c2feb5b23b42e057aeece8453a440fa808a54b0e8909716e5b7d52845e08c",
+      "options": 32,
+      "library": "Gambatte",
+      "version": "v0.5.0-netlink 363f640f"
+    },
+    "genesis_plus_gx_libretro.so": {
+      "core_sha256": "93185e921106a16528d98b0fdf5607cb9fecba0c514d3c824c33b97f9405213c",
+      "catalog_sha256": "7afafa49436cd2516710de3f8430d3a5f42114f6d2141434299f130274ee6427",
+      "options": 62,
+      "library": "Genesis Plus GX",
+      "version": "v1.7.4 363f640f"
+    },
+    "mgba_libretro.so": {
+      "core_sha256": "19928e07554bc84efa6963ee3adb498ec597067e59b566cfb59ef6dd88476bdd",
+      "catalog_sha256": "745ebdd1134c0ee7e4f2aa899066296a31dc3d46521e24bf2f36440ab4104b88",
+      "options": 17,
+      "library": "mGBA",
+      "version": "0.11-main-3035-363f640f-dirty"
+    },
+    "pcsx_rearmed_libretro.so": {
+      "core_sha256": "5031459b411ca73d49fb5e39db352a2253c75118fdb36ee65e800eecd51db3d8",
+      "catalog_sha256": "247ba7b755805fd36a2075845436ace50fb52ed22f265070ad821432d35e8e66",
+      "options": 59,
+      "library": "PCSX-ReARMed",
+      "version": "r26da2cb8ecd17fd0932ab6d94774c0522beebce6e3"
+    },
+    "picodrive_libretro.so": {
+      "core_sha256": "be08038fedbd3e995ff7011cd9db8fd3b5aab461b490b868879ae168d8cc472f",
+      "catalog_sha256": "0b11bc32f6472a3503fc7648d6bcedea47fe7e84b8b7987292e2e9c984824d65",
+      "options": 21,
+      "library": "PicoDrive",
+      "version": "2.05-6248b51f"
+    },
+    "snes9x2010_libretro.so": {
+      "core_sha256": "e03284e08d4374d611d523c684456c3ce9c6b354e2ef7919cac83c82d25528bd",
+      "catalog_sha256": "440cbe7a04e7441e4acf4e952575eadfa537b2745d585f88569f367bfdb9e4c4",
+      "options": 16,
+      "library": "Snes9x 2010",
+      "version": "1.52.4 363f640f"
+    },
+    "stella_libretro.so": {
+      "core_sha256": "fbe98bfd0da8900d4a25f73a8b6f4c34750e31c611b3a4ec37e908264ba2af6f",
+      "catalog_sha256": "a4ca6e81738063f6a393368d718e30a95c2f5fa682a2f9714953fa83e9a02262",
+      "options": 26,
+      "library": "Stella",
+      "version": "8.0_pre 363f640f"
+    }
+  }
+}

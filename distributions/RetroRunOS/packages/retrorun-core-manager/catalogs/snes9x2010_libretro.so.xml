@@ -1,0 +1,107 @@
+<?xml version="1.0"?>
+<coreOptions core="snes9x2010_libretro.so" bytes="3223904" modified="1792648577000000000" library="Snes9x 2010" version="1.52.4 363f640f">
+	<option key="snes9x_2010_region" label="Console Region (Restart)" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="ntsc" label="NTSC" />
+		<value id="pal" label="PAL" />
+	</option>
+	<option key="snes9x_2010_audio_interpolation" label="Audio Interpolation (Inaccurate)" default="gaussian">
+		<value id="gaussian" label="Gaussian (Accurate)" />
+		<value id="cubic" label="Cubic (Brighter)" />
+		<value id="sinc" label="Sinc (Sharpest)" />
+	</option>
+	<option key="snes9x_2010_msu1_enhanced_audio" label="MSU-1 Enhanced Audio" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="snes9x_2010_aspect" label="Preferred Aspect Ratio" default="auto">
+		<value id="4:3" label="4:3" />
+		<value id="uncorrected" label="Uncorrected" />
+		<value id="auto" label="Auto" />
+		<value id="ntsc" label="NTSC" />
+		<value id="pal" label="PAL" />
+	</option>
+	<option key="snes9x_2010_blargg" label="Blargg NTSC Filter" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="monochrome" label="Monochrome" />
+		<value id="rf" label="RF" />
+		<value id="composite" label="Composite" />
+		<value id="s-video" label="S-Video" />
+		<value id="rgb" label="RGB" />
+	</option>
+	<option key="snes9x_2010_frameskip" label="Frameskip" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="auto" label="Auto" />
+		<value id="manual" label="Manual" />
+	</option>
+	<option key="snes9x_2010_frameskip_threshold" label="Frameskip Threshold (%)" default="33">
+		<value id="15" label="15" />
+		<value id="18" label="18" />
+		<value id="21" label="21" />
+		<value id="24" label="24" />
+		<value id="27" label="27" />
+		<value id="30" label="30" />
+		<value id="33" label="33" />
+		<value id="36" label="36" />
+		<value id="39" label="39" />
+		<value id="42" label="42" />
+		<value id="45" label="45" />
+		<value id="48" label="48" />
+		<value id="51" label="51" />
+		<value id="54" label="54" />
+		<value id="57" label="57" />
+		<value id="60" label="60" />
+	</option>
+	<option key="snes9x_2010_overclock" label="SuperFX Overclock" default="10 MHz (Default)">
+		<value id="5 MHz (Underclock)" label="5 MHz (Underclock)" />
+		<value id="8 MHz (Underclock)" label="8 MHz (Underclock)" />
+		<value id="9 MHz (Underclock)" label="9 MHz (Underclock)" />
+		<value id="10 MHz (Default)" label="10 MHz (Default)" />
+		<value id="11 MHz" label="11 MHz" />
+		<value id="12 MHz" label="12 MHz" />
+		<value id="13 MHz" label="13 MHz" />
+		<value id="14 MHz" label="14 MHz" />
+		<value id="15 MHz" label="15 MHz" />
+		<value id="20 MHz" label="20 MHz" />
+		<value id="30 MHz" label="30 MHz" />
+		<value id="40 MHz" label="40 MHz" />
+	</option>
+	<option key="snes9x_2010_overclock_cycles" label="Reduce Slowdown (Hack, Unsafe)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="light" label="Light" />
+		<value id="compatible" label="Compatible" />
+		<value id="max" label="Max" />
+	</option>
+	<option key="snes9x_2010_superfx_timing" label="SuperFX Timing Model (Experimental)" default="legacy">
+		<value id="legacy" label="Legacy" />
+		<value id="hardware" label="Hardware-derived" />
+	</option>
+	<option key="snes9x_2010_superfx_cycle_accuracy" label="SuperFX Cycle Accuracy" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="snes9x_2010_reduce_sprite_flicker" label="Reduce Flickering (Hack, Unsafe)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="snes9x_2010_block_invalid_vram_access" label="Block Invalid VRAM Access (Restart)" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="snes9x_2010_mode7_hires" label="Mode 7 - Hires" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="2x" label="2x" />
+		<value id="4x" label="4x" />
+		<value id="2x_hv" label="2x_hv" />
+		<value id="4x_hv" label="4x_hv" />
+	</option>
+	<option key="snes9x_2010_mode7_hires_bilinear" label="Mode 7 - Bilinear Filter" default="stable">
+		<value id="disabled" label="disabled" />
+		<value id="stable" label="stable" />
+		<value id="smooth" label="smooth" />
+	</option>
+	<option key="snes9x_2010_pseudo_hires_blend" label="Pseudo-Hires Blending" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+</coreOptions>

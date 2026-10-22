@@ -1,0 +1,719 @@
+<?xml version="1.0"?>
+<coreOptions core="flycast2022_libretro.so" bytes="29121032" modified="1792648578000000000" library="Flycast 2022 Low-End" version="0.1f254ccf">
+	<option key="flycast2022_sh4clock" label="SH4 CPU Under/Overclock" default="200">
+		<value id="50" label="50 MHz" />
+		<value id="75" label="75 MHz" />
+		<value id="100" label="100 MHz" />
+		<value id="120" label="120 MHz" />
+		<value id="140" label="140 MHz" />
+		<value id="160" label="160 MHz" />
+		<value id="180" label="180 MHz" />
+		<value id="200" label="200 MHz (Default)" />
+		<value id="220" label="220 MHz" />
+		<value id="240" label="240 MHz" />
+		<value id="260" label="260 MHz" />
+		<value id="280" label="280 MHz" />
+		<value id="300" label="300 MHz" />
+		<value id="350" label="350 MHz" />
+		<value id="400" label="400 MHz" />
+	</option>
+	<option key="flycast2022_boot_to_bios" label="Boot to BIOS (Restart Required)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_system" label="System Type (Restart Required)" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="dreamcast" label="Dreamcast" />
+		<value id="naomi" label="NAOMI" />
+		<value id="atomiswave" label="Atomiswave" />
+	</option>
+	<option key="flycast2022_hle_bios" label="HLE BIOS" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_internal_resolution" label="Internal Resolution (Restart Required)" default="640x480">
+		<value id="320x240" label="320x240" />
+		<value id="640x480" label="640x480" />
+		<value id="800x600" label="800x600" />
+		<value id="960x720" label="960x720" />
+		<value id="1024x768" label="1024x768" />
+		<value id="1280x960" label="1280x960" />
+		<value id="1440x1080" label="1440x1080" />
+		<value id="1600x1200" label="1600x1200" />
+		<value id="1920x1440" label="1920x1440" />
+		<value id="2560x1920" label="2560x1920" />
+		<value id="2880x2160" label="2880x2160" />
+		<value id="3200x2400" label="3200x2400" />
+		<value id="3840x2880" label="3840x2880" />
+		<value id="4480x3360" label="4480x3360" />
+		<value id="5120x3840" label="5120x3840" />
+		<value id="5760x4320" label="5760x4320" />
+		<value id="6400x4800" label="6400x4800" />
+		<value id="7040x5280" label="7040x5280" />
+		<value id="7680x5760" label="7680x5760" />
+		<value id="8320x6240" label="8320x6240" />
+		<value id="8960x6720" label="8960x6720" />
+		<value id="9600x7200" label="9600x7200" />
+		<value id="10240x7680" label="10240x7680" />
+		<value id="10880x8160" label="10880x8160" />
+		<value id="11520x8640" label="11520x8640" />
+		<value id="12160x9120" label="12160x9120" />
+		<value id="12800x9600" label="12800x9600" />
+	</option>
+	<option key="flycast2022_screen_rotation" label="Screen Orientation" default="horizontal">
+		<value id="horizontal" label="Horizontal" />
+		<value id="vertical" label="Vertical" />
+	</option>
+	<option key="flycast2022_alpha_sorting" label="Alpha Sorting" default="per-triangle (normal)">
+		<value id="per-strip (fast, least accurate)" label="Per-Strip (fast, least accurate)" />
+		<value id="per-triangle (normal)" label="Per-Triangle (normal)" />
+	</option>
+	<option key="flycast2022_gdrom_fast_loading" label="GD-ROM Fast Loading (inaccurate)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_texture_storage_reuse" label="Texture Storage Reuse" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_palette_fog_storage_reuse" label="Palette/Fog Texture Storage Reuse (Experimental)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_fast_depth" label="Fast Depth Calculation (Inaccurate)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+		<value id="vertex_log" label="Vertex Logarithmic" />
+		<value id="vertex_fast_log" label="Vertex Fast Logarithmic" />
+		<value id="menu_guarded" label="Vertex Fast Logarithmic + Menu Guard (Aggressive)" />
+		<value id="menu_guarded_shadow_safe" label="Vertex Fast Logarithmic + Menu/Shadow Guard" />
+	</option>
+	<option key="flycast2022_adjacent_state_elision" label="Adjacent Render-State Elision (Experimental)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_translucent_strip_merge" label="Translucent Strip Merge (Experimental)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="menu_guarded" label="Menu Guard" />
+		<value id="inaccurate" label="Aggressive (Inaccurate)" />
+	</option>
+	<option key="flycast2022_opaque_strip_merge" label="Opaque Strip Merge (Experimental)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_translucent_menu_guard_strategy" label="Menu Guard Strategy" default="scored">
+		<value id="scored" label="Scored Heuristic" />
+		<value id="flat" label="All Flat Short Strips" />
+		<value id="all_short" label="All Short Strips" />
+		<value id="top_hud_last" label="Top HUD Last (Experimental)" />
+		<value id="hud_last" label="Top + Vertical HUD Last (Experimental)" />
+	</option>
+	<option key="flycast2022_translucent_menu_guard_max_vertices" label="Menu Guard Maximum Vertices" default="8">
+		<value id="4" label="4" />
+		<value id="8" label="8 (Default)" />
+		<value id="16" label="16" />
+		<value id="32" label="32" />
+		<value id="64" label="64" />
+	</option>
+	<option key="flycast2022_translucent_menu_guard_risk" label="Menu Guard Risk Threshold" default="5">
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5 (Default)" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+	</option>
+	<option key="flycast2022_translucent_menu_guard_depth_tolerance" label="Menu Guard Flat-Depth Tolerance" default="0.0001">
+		<value id="0.000001" label="0.000001" />
+		<value id="0.00001" label="0.00001" />
+		<value id="0.0001" label="0.0001 (Default)" />
+		<value id="0.001" label="0.001" />
+		<value id="0.01" label="0.01" />
+	</option>
+	<option key="flycast2022_translucent_menu_guard_overlap" label="Menu Guard Overlap Protection" default="risky">
+		<value id="disabled" label="disabled" />
+		<value id="risky" label="Risky Only (Default)" />
+		<value id="all" label="All Overlaps" />
+	</option>
+	<option key="flycast2022_translucent_menu_guard_draw_sorting" label="Menu Guard Draw Sorting" default="standard">
+		<value id="standard" label="Standard (Default)" />
+		<value id="per_triangle" label="Per-Triangle Compatibility" />
+	</option>
+	<option key="flycast2022_mipmapping" label="Mipmapping" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="flycast2022_fog" label="Fog Effects" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="flycast2022_volume_modifier_enable" label="Volume Modifier" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="flycast2022_widescreen_hack" label="Widescreen Hack (Restart Required)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_widescreen_cheats" label="Widescreen Cheats (Restart Required)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_cable_type" label="Cable Type" default="TV (Composite)">
+		<value id="TV (RGB)" label="TV (RGB)" />
+		<value id="TV (Composite)" label="TV (Composite)" />
+		<value id="VGA (RGB)" label="VGA (RGB)" />
+	</option>
+	<option key="flycast2022_broadcast" label="Broadcast Standard" default="Default">
+		<value id="Default" label="Default" />
+		<value id="PAL_M" label="PAL-M (Brazil)" />
+		<value id="PAL_N" label="PAL-N (Argentina, Paraguay, Uruguay)" />
+		<value id="NTSC" label="NTSC" />
+		<value id="PAL" label="PAL (World)" />
+	</option>
+	<option key="flycast2022_framerate" label="Framerate" default="fullspeed">
+		<value id="fullspeed" label="Full Speed" />
+		<value id="normal" label="Normal" />
+	</option>
+	<option key="flycast2022_region" label="Region" default="Default">
+		<value id="Default" label="Default" />
+		<value id="Japan" label="Japan" />
+		<value id="USA" label="USA" />
+		<value id="Europe" label="Europe" />
+	</option>
+	<option key="flycast2022_language" label="Language" default="Default">
+		<value id="Default" label="Default" />
+		<value id="Japanese" label="Japanese" />
+		<value id="English" label="English" />
+		<value id="German" label="German" />
+		<value id="French" label="French" />
+		<value id="Spanish" label="Spanish" />
+		<value id="Italian" label="Italian" />
+	</option>
+	<option key="flycast2022_div_matching" label="DIV Matching" default="auto">
+		<value id="disabled" label="disabled" />
+		<value id="auto" label="Auto" />
+	</option>
+	<option key="flycast2022_force_wince" label="Force Windows CE Mode" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_analog_stick_deadzone" label="Analog Stick Deadzone" default="15%">
+		<value id="0%" label="0%" />
+		<value id="5%" label="5%" />
+		<value id="10%" label="10%" />
+		<value id="15%" label="15%" />
+		<value id="20%" label="20%" />
+		<value id="25%" label="25%" />
+		<value id="30%" label="30%" />
+	</option>
+	<option key="flycast2022_trigger_deadzone" label="Trigger Deadzone" default="0%">
+		<value id="0%" label="0%" />
+		<value id="5%" label="5%" />
+		<value id="10%" label="10%" />
+		<value id="15%" label="15%" />
+		<value id="20%" label="20%" />
+		<value id="25%" label="25%" />
+		<value id="30%" label="30%" />
+	</option>
+	<option key="flycast2022_digital_triggers" label="Digital Triggers" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_enable_dsp" label="Enable DSP" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_audio_mixer" label="Audio Mixer" default="accurate">
+		<value id="accurate" label="Accurate (Flycast)" />
+		<value id="lowend" label="Low-end Simplified (Inaccurate)" />
+	</option>
+	<option key="flycast2022_aica_arm_cycles" label="AICA ARM7 Cycles per Sample (Experimental)" default="32">
+		<value id="32" label="32 (Accurate)" />
+		<value id="24" label="24 (75%)" />
+		<value id="16" label="16 (50%)" />
+		<value id="12" label="12 (37.5%)" />
+		<value id="8" label="8 (25%)" />
+	</option>
+	<option key="flycast2022_anisotropic_filtering" label="Anisotropic Filtering" default="4">
+		<value id="disabled" label="disabled" />
+		<value id="2" label="2" />
+		<value id="4" label="4" />
+		<value id="8" label="8" />
+		<value id="16" label="16" />
+	</option>
+	<option key="flycast2022_pvr2_filtering" label="PowerVR2 Post-processing Filter" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_texupscale" label="Texture Upscaling (xBRZ)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="2x" label="2x" />
+		<value id="4x" label="4x" />
+		<value id="6x" label="6x" />
+	</option>
+	<option key="flycast2022_texupscale_max_filtered_texture_size" label="Texture Upscaling Max. Filtered Size" default="256">
+		<value id="256" label="256" />
+		<value id="512" label="512" />
+		<value id="1024" label="1024" />
+	</option>
+	<option key="flycast2022_enable_rttb" label="Enable RTT (Render To Texture) Buffer" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_render_to_texture_upscaling" label="Render To Texture Upscaling" default="1x">
+		<value id="1x" label="1x" />
+		<value id="2x" label="2x" />
+		<value id="3x" label="3x" />
+		<value id="4x" label="4x" />
+		<value id="8x" label="8x" />
+	</option>
+	<option key="flycast2022_threaded_rendering" label="Threaded Rendering (Restart Required)" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_synchronous_rendering" label="Synchronous Rendering" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_delay_frame_swapping" label="Delay Frame Swapping" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_frame_skipping" label="Frame Skipping" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="adaptive" label="adaptive" />
+		<value id="adaptive-balanced" label="Adaptive (Balanced)" />
+	</option>
+	<option key="flycast2022_enable_purupuru" label="Purupuru Pack/Vibration Pack" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_allow_service_buttons" label="Allow NAOMI Service Buttons" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_enable_naomi_15khz_dipswitch" label="Enable NAOMI 15KHz DIP switch" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_custom_textures" label="Load Custom Textures" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_dump_textures" label="Dump Textures" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_per_content_vmus" label="Per-Game Visual Memory Units/Systems (VMU)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="VMU A1" label="VMU A1" />
+		<value id="All VMUs" label="All VMUs" />
+	</option>
+	<option key="flycast2022_show_vmu_screen_settings" label="Show Visual Memory Unit/System (VMU) Display Settings" default="disabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="flycast2022_vmu1_screen_display" label="VMU Screen 1 Display" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_vmu1_screen_position" label="VMU Screen 1 Position" default="Upper Left">
+		<value id="Upper Left" label="Upper Left" />
+		<value id="Upper Right" label="Upper Right" />
+		<value id="Lower Left" label="Lower Left" />
+		<value id="Lower Right" label="Lower Right" />
+	</option>
+	<option key="flycast2022_vmu1_screen_size_mult" label="VMU Screen 1 Size" default="1x">
+		<value id="1x" label="1x" />
+		<value id="2x" label="2x" />
+		<value id="3x" label="3x" />
+		<value id="4x" label="4x" />
+		<value id="5x" label="5x" />
+	</option>
+	<option key="flycast2022_vmu1_pixel_on_color" label="VMU Screen 1 Pixel On Color" default="DEFAULT_ON 00">
+		<value id="DEFAULT_ON 00" label="Default ON" />
+		<value id="DEFAULT_OFF 01" label="Default OFF" />
+		<value id="BLACK 02" label="Black" />
+		<value id="BLUE 03" label="Blue" />
+		<value id="LIGHT_BLUE 04" label="Light Blue" />
+		<value id="GREEN 05" label="Green" />
+		<value id="CYAN 06" label="Cyan" />
+		<value id="CYAN_BLUE 07" label="Cyan Blue" />
+		<value id="LIGHT_GREEN 08" label="Light Green" />
+		<value id="CYAN_GREEN 09" label="Cyan Green" />
+		<value id="LIGHT_CYAN 10" label="Light Cyan" />
+		<value id="RED 11" label="Red" />
+		<value id="PURPLE 12" label="Purple" />
+		<value id="LIGHT_PURPLE 13" label="Light Purple" />
+		<value id="YELLOW 14" label="Yellow" />
+		<value id="GRAY 15" label="Gray" />
+		<value id="LIGHT_PURPLE_2 16" label="Light Purple (2)" />
+		<value id="LIGHT_GREEN_2 17" label="Light Green (2)" />
+		<value id="LIGHT_GREEN_3 18" label="Light Green (3)" />
+		<value id="LIGHT_CYAN_2 19" label="Light Cyan (2)" />
+		<value id="LIGHT_RED_2 20" label="Light Red (2)" />
+		<value id="MAGENTA 21" label="Magenta" />
+		<value id="LIGHT_PURPLE_3 22" label="Light Purple (3)" />
+		<value id="LIGHT_ORANGE 23" label="Light Orange" />
+		<value id="ORANGE 24" label="Orange" />
+		<value id="LIGHT_PURPLE_4 25" label="Light Purple (4)" />
+		<value id="LIGHT_YELLOW 26" label="Light Yellow" />
+		<value id="LIGHT_YELLOW_2 27" label="Light Yellow (2)" />
+		<value id="WHITE 28" label="White" />
+	</option>
+	<option key="flycast2022_vmu1_pixel_off_color" label="VMU Screen 1 Pixel Off Color" default="DEFAULT_OFF 01">
+		<value id="DEFAULT_OFF 01" label="Default OFF" />
+		<value id="DEFAULT_ON 00" label="Default ON" />
+		<value id="BLACK 02" label="Black" />
+		<value id="BLUE 03" label="Blue" />
+		<value id="LIGHT_BLUE 04" label="Light Blue" />
+		<value id="GREEN 05" label="Green" />
+		<value id="CYAN 06" label="Cyan" />
+		<value id="CYAN_BLUE 07" label="Cyan Blue" />
+		<value id="LIGHT_GREEN 08" label="Light Green" />
+		<value id="CYAN_GREEN 09" label="Cyan Green" />
+		<value id="LIGHT_CYAN 10" label="Light Cyan" />
+		<value id="RED 11" label="Red" />
+		<value id="PURPLE 12" label="Purple" />
+		<value id="LIGHT_PURPLE 13" label="Light Purple" />
+		<value id="YELLOW 14" label="Yellow" />
+		<value id="GRAY 15" label="Gray" />
+		<value id="LIGHT_PURPLE_2 16" label="Light Purple (2)" />
+		<value id="LIGHT_GREEN_2 17" label="Light Green (2)" />
+		<value id="LIGHT_GREEN_3 18" label="Light Green (3)" />
+		<value id="LIGHT_CYAN_2 19" label="Light Cyan (2)" />
+		<value id="LIGHT_RED_2 20" label="Light Red (2)" />
+		<value id="MAGENTA 21" label="Magenta" />
+		<value id="LIGHT_PURPLE_3 22" label="Light Purple (3)" />
+		<value id="LIGHT_ORANGE 23" label="Light Orange" />
+		<value id="ORANGE 24" label="Orange" />
+		<value id="LIGHT_PURPLE_4 25" label="Light Purple (4)" />
+		<value id="LIGHT_YELLOW 26" label="Light Yellow" />
+		<value id="LIGHT_YELLOW_2 27" label="Light Yellow (2)" />
+		<value id="WHITE 28" label="White" />
+	</option>
+	<option key="flycast2022_vmu1_screen_opacity" label="VMU Screen 1 Opacity" default="100%">
+		<value id="10%" label="10%" />
+		<value id="20%" label="20%" />
+		<value id="30%" label="30%" />
+		<value id="40%" label="40%" />
+		<value id="50%" label="50%" />
+		<value id="60%" label="60%" />
+		<value id="70%" label="70%" />
+		<value id="80%" label="80%" />
+		<value id="90%" label="90%" />
+		<value id="100%" label="100%" />
+	</option>
+	<option key="flycast2022_vmu2_screen_display" label="VMU Screen 2 Display" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_vmu2_screen_position" label="VMU Screen 2 Position" default="Upper Left">
+		<value id="Upper Left" label="Upper Left" />
+		<value id="Upper Right" label="Upper Right" />
+		<value id="Lower Left" label="Lower Left" />
+		<value id="Lower Right" label="Lower Right" />
+	</option>
+	<option key="flycast2022_vmu2_screen_size_mult" label="VMU Screen 2 Size" default="1x">
+		<value id="1x" label="1x" />
+		<value id="2x" label="2x" />
+		<value id="3x" label="3x" />
+		<value id="4x" label="4x" />
+		<value id="5x" label="5x" />
+	</option>
+	<option key="flycast2022_vmu2_pixel_on_color" label="VMU Screen 2 Pixel On Color" default="DEFAULT_ON 00">
+		<value id="DEFAULT_ON 00" label="Default ON" />
+		<value id="DEFAULT_OFF 01" label="Default OFF" />
+		<value id="BLACK 02" label="Black" />
+		<value id="BLUE 03" label="Blue" />
+		<value id="LIGHT_BLUE 04" label="Light Blue" />
+		<value id="GREEN 05" label="Green" />
+		<value id="CYAN 06" label="Cyan" />
+		<value id="CYAN_BLUE 07" label="Cyan Blue" />
+		<value id="LIGHT_GREEN 08" label="Light Green" />
+		<value id="CYAN_GREEN 09" label="Cyan Green" />
+		<value id="LIGHT_CYAN 10" label="Light Cyan" />
+		<value id="RED 11" label="Red" />
+		<value id="PURPLE 12" label="Purple" />
+		<value id="LIGHT_PURPLE 13" label="Light Purple" />
+		<value id="YELLOW 14" label="Yellow" />
+		<value id="GRAY 15" label="Gray" />
+		<value id="LIGHT_PURPLE_2 16" label="Light Purple (2)" />
+		<value id="LIGHT_GREEN_2 17" label="Light Green (2)" />
+		<value id="LIGHT_GREEN_3 18" label="Light Green (3)" />
+		<value id="LIGHT_CYAN_2 19" label="Light Cyan (2)" />
+		<value id="LIGHT_RED_2 20" label="Light Red (2)" />
+		<value id="MAGENTA 21" label="Magenta" />
+		<value id="LIGHT_PURPLE_3 22" label="Light Purple (3)" />
+		<value id="LIGHT_ORANGE 23" label="Light Orange" />
+		<value id="ORANGE 24" label="Orange" />
+		<value id="LIGHT_PURPLE_4 25" label="Light Purple (4)" />
+		<value id="LIGHT_YELLOW 26" label="Light Yellow" />
+		<value id="LIGHT_YELLOW_2 27" label="Light Yellow (2)" />
+		<value id="WHITE 28" label="White" />
+	</option>
+	<option key="flycast2022_vmu2_pixel_off_color" label="VMU Screen 2 Pixel Off Color" default="DEFAULT_OFF 01">
+		<value id="DEFAULT_OFF 01" label="Default OFF" />
+		<value id="DEFAULT_ON 00" label="Default ON" />
+		<value id="BLACK 02" label="Black" />
+		<value id="BLUE 03" label="Blue" />
+		<value id="LIGHT_BLUE 04" label="Light Blue" />
+		<value id="GREEN 05" label="Green" />
+		<value id="CYAN 06" label="Cyan" />
+		<value id="CYAN_BLUE 07" label="Cyan Blue" />
+		<value id="LIGHT_GREEN 08" label="Light Green" />
+		<value id="CYAN_GREEN 09" label="Cyan Green" />
+		<value id="LIGHT_CYAN 10" label="Light Cyan" />
+		<value id="RED 11" label="Red" />
+		<value id="PURPLE 12" label="Purple" />
+		<value id="LIGHT_PURPLE 13" label="Light Purple" />
+		<value id="YELLOW 14" label="Yellow" />
+		<value id="GRAY 15" label="Gray" />
+		<value id="LIGHT_PURPLE_2 16" label="Light Purple (2)" />
+		<value id="LIGHT_GREEN_2 17" label="Light Green (2)" />
+		<value id="LIGHT_GREEN_3 18" label="Light Green (3)" />
+		<value id="LIGHT_CYAN_2 19" label="Light Cyan (2)" />
+		<value id="LIGHT_RED_2 20" label="Light Red (2)" />
+		<value id="MAGENTA 21" label="Magenta" />
+		<value id="LIGHT_PURPLE_3 22" label="Light Purple (3)" />
+		<value id="LIGHT_ORANGE 23" label="Light Orange" />
+		<value id="ORANGE 24" label="Orange" />
+		<value id="LIGHT_PURPLE_4 25" label="Light Purple (4)" />
+		<value id="LIGHT_YELLOW 26" label="Light Yellow" />
+		<value id="LIGHT_YELLOW_2 27" label="Light Yellow (2)" />
+		<value id="WHITE 28" label="White" />
+	</option>
+	<option key="flycast2022_vmu2_screen_opacity" label="VMU Screen 2 Opacity" default="100%">
+		<value id="10%" label="10%" />
+		<value id="20%" label="20%" />
+		<value id="30%" label="30%" />
+		<value id="40%" label="40%" />
+		<value id="50%" label="50%" />
+		<value id="60%" label="60%" />
+		<value id="70%" label="70%" />
+		<value id="80%" label="80%" />
+		<value id="90%" label="90%" />
+		<value id="100%" label="100%" />
+	</option>
+	<option key="flycast2022_vmu3_screen_display" label="VMU Screen 3 Display" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_vmu3_screen_position" label="VMU Screen 3 Position" default="Upper Left">
+		<value id="Upper Left" label="Upper Left" />
+		<value id="Upper Right" label="Upper Right" />
+		<value id="Lower Left" label="Lower Left" />
+		<value id="Lower Right" label="Lower Right" />
+	</option>
+	<option key="flycast2022_vmu3_screen_size_mult" label="VMU Screen 3 Size" default="1x">
+		<value id="1x" label="1x" />
+		<value id="2x" label="2x" />
+		<value id="3x" label="3x" />
+		<value id="4x" label="4x" />
+		<value id="5x" label="5x" />
+	</option>
+	<option key="flycast2022_vmu3_pixel_on_color" label="VMU Screen 3 Pixel On Color" default="DEFAULT_ON 00">
+		<value id="DEFAULT_ON 00" label="Default ON" />
+		<value id="DEFAULT_OFF 01" label="Default OFF" />
+		<value id="BLACK 02" label="Black" />
+		<value id="BLUE 03" label="Blue" />
+		<value id="LIGHT_BLUE 04" label="Light Blue" />
+		<value id="GREEN 05" label="Green" />
+		<value id="CYAN 06" label="Cyan" />
+		<value id="CYAN_BLUE 07" label="Cyan Blue" />
+		<value id="LIGHT_GREEN 08" label="Light Green" />
+		<value id="CYAN_GREEN 09" label="Cyan Green" />
+		<value id="LIGHT_CYAN 10" label="Light Cyan" />
+		<value id="RED 11" label="Red" />
+		<value id="PURPLE 12" label="Purple" />
+		<value id="LIGHT_PURPLE 13" label="Light Purple" />
+		<value id="YELLOW 14" label="Yellow" />
+		<value id="GRAY 15" label="Gray" />
+		<value id="LIGHT_PURPLE_2 16" label="Light Purple (2)" />
+		<value id="LIGHT_GREEN_2 17" label="Light Green (2)" />
+		<value id="LIGHT_GREEN_3 18" label="Light Green (3)" />
+		<value id="LIGHT_CYAN_2 19" label="Light Cyan (2)" />
+		<value id="LIGHT_RED_2 20" label="Light Red (2)" />
+		<value id="MAGENTA 21" label="Magenta" />
+		<value id="LIGHT_PURPLE_3 22" label="Light Purple (3)" />
+		<value id="LIGHT_ORANGE 23" label="Light Orange" />
+		<value id="ORANGE 24" label="Orange" />
+		<value id="LIGHT_PURPLE_4 25" label="Light Purple (4)" />
+		<value id="LIGHT_YELLOW 26" label="Light Yellow" />
+		<value id="LIGHT_YELLOW_2 27" label="Light Yellow (2)" />
+		<value id="WHITE 28" label="White" />
+	</option>
+	<option key="flycast2022_vmu3_pixel_off_color" label="VMU Screen 3 Pixel Off Color" default="DEFAULT_OFF 01">
+		<value id="DEFAULT_OFF 01" label="Default OFF" />
+		<value id="DEFAULT_ON 00" label="Default ON" />
+		<value id="BLACK 02" label="Black" />
+		<value id="BLUE 03" label="Blue" />
+		<value id="LIGHT_BLUE 04" label="Light Blue" />
+		<value id="GREEN 05" label="Green" />
+		<value id="CYAN 06" label="Cyan" />
+		<value id="CYAN_BLUE 07" label="Cyan Blue" />
+		<value id="LIGHT_GREEN 08" label="Light Green" />
+		<value id="CYAN_GREEN 09" label="Cyan Green" />
+		<value id="LIGHT_CYAN 10" label="Light Cyan" />
+		<value id="RED 11" label="Red" />
+		<value id="PURPLE 12" label="Purple" />
+		<value id="LIGHT_PURPLE 13" label="Light Purple" />
+		<value id="YELLOW 14" label="Yellow" />
+		<value id="GRAY 15" label="Gray" />
+		<value id="LIGHT_PURPLE_2 16" label="Light Purple (2)" />
+		<value id="LIGHT_GREEN_2 17" label="Light Green (2)" />
+		<value id="LIGHT_GREEN_3 18" label="Light Green (3)" />
+		<value id="LIGHT_CYAN_2 19" label="Light Cyan (2)" />
+		<value id="LIGHT_RED_2 20" label="Light Red (2)" />
+		<value id="MAGENTA 21" label="Magenta" />
+		<value id="LIGHT_PURPLE_3 22" label="Light Purple (3)" />
+		<value id="LIGHT_ORANGE 23" label="Light Orange" />
+		<value id="ORANGE 24" label="Orange" />
+		<value id="LIGHT_PURPLE_4 25" label="Light Purple (4)" />
+		<value id="LIGHT_YELLOW 26" label="Light Yellow" />
+		<value id="LIGHT_YELLOW_2 27" label="Light Yellow (2)" />
+		<value id="WHITE 28" label="White" />
+	</option>
+	<option key="flycast2022_vmu3_screen_opacity" label="VMU Screen 3 Opacity" default="100%">
+		<value id="10%" label="10%" />
+		<value id="20%" label="20%" />
+		<value id="30%" label="30%" />
+		<value id="40%" label="40%" />
+		<value id="50%" label="50%" />
+		<value id="60%" label="60%" />
+		<value id="70%" label="70%" />
+		<value id="80%" label="80%" />
+		<value id="90%" label="90%" />
+		<value id="100%" label="100%" />
+	</option>
+	<option key="flycast2022_vmu4_screen_display" label="VMU Screen 4 Display" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_vmu4_screen_position" label="VMU Screen 4 Position" default="Upper Left">
+		<value id="Upper Left" label="Upper Left" />
+		<value id="Upper Right" label="Upper Right" />
+		<value id="Lower Left" label="Lower Left" />
+		<value id="Lower Right" label="Lower Right" />
+	</option>
+	<option key="flycast2022_vmu4_screen_size_mult" label="VMU Screen 4 Size" default="1x">
+		<value id="1x" label="1x" />
+		<value id="2x" label="2x" />
+		<value id="3x" label="3x" />
+		<value id="4x" label="4x" />
+		<value id="5x" label="5x" />
+	</option>
+	<option key="flycast2022_vmu4_pixel_on_color" label="VMU Screen 4 Pixel On Color" default="DEFAULT_ON 00">
+		<value id="DEFAULT_ON 00" label="Default ON" />
+		<value id="DEFAULT_OFF 01" label="Default OFF" />
+		<value id="BLACK 02" label="Black" />
+		<value id="BLUE 03" label="Blue" />
+		<value id="LIGHT_BLUE 04" label="Light Blue" />
+		<value id="GREEN 05" label="Green" />
+		<value id="CYAN 06" label="Cyan" />
+		<value id="CYAN_BLUE 07" label="Cyan Blue" />
+		<value id="LIGHT_GREEN 08" label="Light Green" />
+		<value id="CYAN_GREEN 09" label="Cyan Green" />
+		<value id="LIGHT_CYAN 10" label="Light Cyan" />
+		<value id="RED 11" label="Red" />
+		<value id="PURPLE 12" label="Purple" />
+		<value id="LIGHT_PURPLE 13" label="Light Purple" />
+		<value id="YELLOW 14" label="Yellow" />
+		<value id="GRAY 15" label="Gray" />
+		<value id="LIGHT_PURPLE_2 16" label="Light Purple (2)" />
+		<value id="LIGHT_GREEN_2 17" label="Light Green (2)" />
+		<value id="LIGHT_GREEN_3 18" label="Light Green (3)" />
+		<value id="LIGHT_CYAN_2 19" label="Light Cyan (2)" />
+		<value id="LIGHT_RED_2 20" label="Light Red (2)" />
+		<value id="MAGENTA 21" label="Magenta" />
+		<value id="LIGHT_PURPLE_3 22" label="Light Purple (3)" />
+		<value id="LIGHT_ORANGE 23" label="Light Orange" />
+		<value id="ORANGE 24" label="Orange" />
+		<value id="LIGHT_PURPLE_4 25" label="Light Purple (4)" />
+		<value id="LIGHT_YELLOW 26" label="Light Yellow" />
+		<value id="LIGHT_YELLOW_2 27" label="Light Yellow (2)" />
+		<value id="WHITE 28" label="White" />
+	</option>
+	<option key="flycast2022_vmu4_pixel_off_color" label="VMU Screen 4 Pixel Off Color" default="DEFAULT_OFF 01">
+		<value id="DEFAULT_OFF 01" label="Default OFF" />
+		<value id="DEFAULT_ON 00" label="Default ON" />
+		<value id="BLACK 02" label="Black" />
+		<value id="BLUE 03" label="Blue" />
+		<value id="LIGHT_BLUE 04" label="Light Blue" />
+		<value id="GREEN 05" label="Green" />
+		<value id="CYAN 06" label="Cyan" />
+		<value id="CYAN_BLUE 07" label="Cyan Blue" />
+		<value id="LIGHT_GREEN 08" label="Light Green" />
+		<value id="CYAN_GREEN 09" label="Cyan Green" />
+		<value id="LIGHT_CYAN 10" label="Light Cyan" />
+		<value id="RED 11" label="Red" />
+		<value id="PURPLE 12" label="Purple" />
+		<value id="LIGHT_PURPLE 13" label="Light Purple" />
+		<value id="YELLOW 14" label="Yellow" />
+		<value id="GRAY 15" label="Gray" />
+		<value id="LIGHT_PURPLE_2 16" label="Light Purple (2)" />
+		<value id="LIGHT_GREEN_2 17" label="Light Green (2)" />
+		<value id="LIGHT_GREEN_3 18" label="Light Green (3)" />
+		<value id="LIGHT_CYAN_2 19" label="Light Cyan (2)" />
+		<value id="LIGHT_RED_2 20" label="Light Red (2)" />
+		<value id="MAGENTA 21" label="Magenta" />
+		<value id="LIGHT_PURPLE_3 22" label="Light Purple (3)" />
+		<value id="LIGHT_ORANGE 23" label="Light Orange" />
+		<value id="ORANGE 24" label="Orange" />
+		<value id="LIGHT_PURPLE_4 25" label="Light Purple (4)" />
+		<value id="LIGHT_YELLOW 26" label="Light Yellow" />
+		<value id="LIGHT_YELLOW_2 27" label="Light Yellow (2)" />
+		<value id="WHITE 28" label="White" />
+	</option>
+	<option key="flycast2022_vmu4_screen_opacity" label="VMU Screen 4 Opacity" default="100%">
+		<value id="10%" label="10%" />
+		<value id="20%" label="20%" />
+		<value id="30%" label="30%" />
+		<value id="40%" label="40%" />
+		<value id="50%" label="50%" />
+		<value id="60%" label="60%" />
+		<value id="70%" label="70%" />
+		<value id="80%" label="80%" />
+		<value id="90%" label="90%" />
+		<value id="100%" label="100%" />
+	</option>
+	<option key="flycast2022_show_lightgun_settings" label="Show Light Gun Settings" default="disabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="flycast2022_lightgun1_crosshair" label="Gun Crosshair 1 Display" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="White" label="White" />
+		<value id="Red" label="Red" />
+		<value id="Green" label="Green" />
+		<value id="Blue" label="Blue" />
+	</option>
+	<option key="flycast2022_lightgun2_crosshair" label="Gun Crosshair 2 Display" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="White" label="White" />
+		<value id="Red" label="Red" />
+		<value id="Green" label="Green" />
+		<value id="Blue" label="Blue" />
+	</option>
+	<option key="flycast2022_lightgun3_crosshair" label="Gun Crosshair 3 Display" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="White" label="White" />
+		<value id="Red" label="Red" />
+		<value id="Green" label="Green" />
+		<value id="Blue" label="Blue" />
+	</option>
+	<option key="flycast2022_lightgun4_crosshair" label="Gun Crosshair 4 Display" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="White" label="White" />
+		<value id="Red" label="Red" />
+		<value id="Green" label="Green" />
+		<value id="Blue" label="Blue" />
+	</option>
+</coreOptions>

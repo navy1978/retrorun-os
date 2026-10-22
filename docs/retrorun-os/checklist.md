@@ -5,6 +5,23 @@ performance targets and future interfaces are not promises of current behavior.
 The next-phase list is a development roadmap, not a list of features already
 available for the maintainer to test.
 
+## Current consolidation — alpha10 (2026-10-22)
+
+This summary supersedes older candidate notes below; dated sections retain the
+implementation history. Alpha10 is built and verified offline, not flashed.
+
+- [x] Pin approved launcher4e69090 with accepted navigation, UI and menu artwork.
+- [x] Separate scraper package, single theme source and tested ZIP runtime patch;
+  NES/SNES ZIP discovery and archive-aware backend with verified artwork aliases.
+- [x] OS63/63 tests, compatible-SDK incremental image build and offline validation.
+- [x] Validate actual image binaries/assets,227AArch64 ELF dependencies/9cores,
+  factory descriptors/ext4/initramfs and disposable GAMES partition creation.
+- [ ] Back up user data and freshly identify the test SD before flashing.
+- [ ] Physical alpha10 first boot, desktop GAMES access, networking and game/return,
+  BIOS warning, volume/standby, UI, shutdown/reboot regression.
+- [ ] Measure boot/launch/return and idle/RAM separately from functional acceptance.
+- [ ] Add Saturn only after verified libretro core/profile/BIOS/hardware integration.
+
 ## Completed on the RG351MP prototype
 
 - [x] Independent C++/SDL2 launcher, metadata, artwork and controller navigation.
@@ -310,3 +327,70 @@ Cover-case and Systems visual trials are subsequent, uncommitted development.
   on-demand but still bundled in launcher build/package. No resident daemon.
 - [ ] Include packaging change in the next image build; published alpha8 remains
   the previously checked immutable artifact, not silently replaced.
+
+
+## Alpha11 profiles/core-options integration (2026-10-22)
+
+- [x] Package autonomous core/profile backend separately; launcher disables its
+  bundled build. No SDL/network/runtime daemon dependency in backend package.
+- [x] Include reviewed working-tree source snapshot with per-file hashes and
+  explicit uncommitted status; preserve previous source archives/images.
+- [x] Bind all nine audited core catalogs (361 declarations) to exact packaged
+  binary SHA-256s. Changed cores/catalogs fail before any catalog is replaced.
+- [x] Configure the shared backend-data path in all13 systems; account for
+  SquashFS timestamp resolution without modifying core bytes/timestamps.
+- [x] OS67/67 tests and compatible-SDK full alpha11 image build pass.
+- [x] Complete compressed-image/offline validation:228 AArch64 ELFs, actual packaged
+  ARM service queries for all13 systems, ext4/MBR/initramfs and disposable8GiB
+  partition creation pass. Mac compressed/raw hashes and803 source-file hashes
+  verified; prior alpha10 artifact preserved.
+- [ ] Fresh-SD physical validation: Advanced options system/game/inherit/reset,
+  persistence, actual game launch/return, empty-library help and first boot.
+- [ ] Resolve manual tuning precedence when optional Flycast performance catalog
+  is enabled; disabled by default, not claimed fixed.
+
+
+## Alpha12 older-config compatibility (2026-10-22)
+
+- [x] Backend-only portable/installed catalog discovery, preserving explicit
+  paths and old writable config bytes;22 native backend cases pass.
+- [x] Full alpha12 build and actual extracted ARM backend legacy-config check
+  pass, alongside all13systems/9cores and228ELF/image/storage checks.
+- [x] Final Mac raw/gzip checksum and803 source-file hashes verified. Alpha11
+  and alpha10 artifacts preserved; no SD/device mutation or commit/push.
+- [ ] Physical fresh-card validation; identify the current removable destination
+  before preparing the flash command. Do not reuse old developer overrides.
+
+## On-demand Tools/Search/Activity services — 2026-10-22
+
+- [x] Launcher candidate has independent library/platform CMake components;
+  libdbus/ALSA stay in the OS backend, no additional resident service.
+- [x] New OS recipes `retrorun-library-service` and `retrorun-system-service`;
+  GUI package explicitly disables embedded backend builds, distribution depends
+  on both independent packages, root validator requires binaries/notices.
+- [x] All five launcher-component recipes share reviewed uncommitted source
+  snapshot `0.1.0-s20261022-609742f53540` (849 hashed files).
+  Archive SHA256 `4e3698f7b8d9c2c1ecef6f2a19b1e1e06ff4d8af3aeb7c71f8c11eefb3ddea10`.
+- [x] Standalone backend configure/build/install and RG351MP SDK candidate build.
+  Read-only real ConnMan/mixer queries and isolated live GUI startup pass;
+  actual radio mutation/audio/controller UI acceptance remains pending.
+- [ ] Build/verify a new full image with these recipes after candidate acceptance.
+  Existing alpha12 image remains unchanged; its factory contents do not include
+  these two helpers. This is a storage-only candidate with factory rollback.
+- [ ] Physical search/diagnostics/Activity and launcher game-return regression.
+
+Follow-up before the next image: the installed GUI additionally restores supplied
+technical illustrations and accepts the `continue` CLI return origin. Resnapshot
+these launcher changes; the pinned609742f53540 archive intentionally remains the
+previous reviewed candidate and does not include this feedback correction.
+
+
+## Consolidated source for next image — 2026-10-22
+
+- [x] Five independent GUI/backend recipes aligned to `0.1.0-g6174275d7a01`;
+  per-file source manifest and archive SHA retained.
+- [x] Include account-token Activity/Encore, saved-state chooser, previews and
+  readable native-size scrolling text; GUI/backend packaging remains separate.
+- [x] Runtime3.2.4 version patch accompanies existing atomic preview/slot patches.
+- [ ] Build and validate a new complete image from this source; current SD factory
+  remains alpha12, with reversible development candidates installed separately.

@@ -1,0 +1,181 @@
+<?xml version="1.0"?>
+<coreOptions core="mgba_libretro.so" bytes="2536648" modified="1792648577000000000" library="mGBA" version="0.11-main-3035-363f640f-dirty">
+	<option key="mgba_gb_model" label="Game Boy Model (Restart)" default="Autodetect">
+		<value id="Autodetect" label="Autodetect" />
+		<value id="Game Boy" label="Game Boy" />
+		<value id="Super Game Boy" label="Super Game Boy" />
+		<value id="Game Boy Color" label="Game Boy Color" />
+		<value id="Super Game Boy Color" label="Super Game Boy Color" />
+		<value id="Game Boy Advance" label="Game Boy Advance" />
+	</option>
+	<option key="mgba_use_bios" label="Use BIOS File if Found (Restart)" default="ON">
+		<value id="ON" label="enabled" />
+		<value id="OFF" label="disabled" />
+	</option>
+	<option key="mgba_skip_bios" label="Skip BIOS Intro (Restart)" default="OFF">
+		<value id="OFF" label="disabled" />
+		<value id="ON" label="enabled" />
+	</option>
+	<option key="mgba_gb_colors" label="Default Game Boy Palette" default="Grayscale">
+		<value id="Grayscale" label="Grayscale" />
+		<value id="DMG Green" label="DMG Green" />
+		<value id="GB Pocket" label="GB Pocket" />
+		<value id="GB Light" label="GB Light" />
+		<value id="GBC Brown ↑" label="GBC Brown ↑" />
+		<value id="GBC Red ↑A" label="GBC Red ↑A" />
+		<value id="GBC Dark Brown ↑B" label="GBC Dark Brown ↑B" />
+		<value id="GBC Pale Yellow ↓" label="GBC Pale Yellow ↓" />
+		<value id="GBC Orange ↓A" label="GBC Orange ↓A" />
+		<value id="GBC Yellow ↓B" label="GBC Yellow ↓B" />
+		<value id="GBC Blue ←" label="GBC Blue ←" />
+		<value id="GBC Dark Blue ←A" label="GBC Dark Blue ←A" />
+		<value id="GBC Gray ←B" label="GBC Gray ←B" />
+		<value id="GBC Green →" label="GBC Green →" />
+		<value id="GBC Dark Green →A" label="GBC Dark Green →A" />
+		<value id="GBC Reverse →B" label="GBC Reverse →B" />
+		<value id="SGB 1-A" label="SGB 1-A" />
+		<value id="SGB 1-B" label="SGB 1-B" />
+		<value id="SGB 1-C" label="SGB 1-C" />
+		<value id="SGB 1-D" label="SGB 1-D" />
+		<value id="SGB 1-E" label="SGB 1-E" />
+		<value id="SGB 1-F" label="SGB 1-F" />
+		<value id="SGB 1-G" label="SGB 1-G" />
+		<value id="SGB 1-H" label="SGB 1-H" />
+		<value id="SGB 2-A" label="SGB 2-A" />
+		<value id="SGB 2-B" label="SGB 2-B" />
+		<value id="SGB 2-C" label="SGB 2-C" />
+		<value id="SGB 2-D" label="SGB 2-D" />
+		<value id="SGB 2-E" label="SGB 2-E" />
+		<value id="SGB 2-F" label="SGB 2-F" />
+		<value id="SGB 2-G" label="SGB 2-G" />
+		<value id="SGB 2-H" label="SGB 2-H" />
+		<value id="SGB 3-A" label="SGB 3-A" />
+		<value id="SGB 3-B" label="SGB 3-B" />
+		<value id="SGB 3-C" label="SGB 3-C" />
+		<value id="SGB 3-D" label="SGB 3-D" />
+		<value id="SGB 3-E" label="SGB 3-E" />
+		<value id="SGB 3-F" label="SGB 3-F" />
+		<value id="SGB 3-G" label="SGB 3-G" />
+		<value id="SGB 3-H" label="SGB 3-H" />
+		<value id="SGB 4-A" label="SGB 4-A" />
+		<value id="SGB 4-B" label="SGB 4-B" />
+		<value id="SGB 4-C" label="SGB 4-C" />
+		<value id="SGB 4-D" label="SGB 4-D" />
+		<value id="SGB 4-E" label="SGB 4-E" />
+		<value id="SGB 4-F" label="SGB 4-F" />
+		<value id="SGB 4-G" label="SGB 4-G" />
+		<value id="SGB 4-H" label="SGB 4-H" />
+	</option>
+	<option key="mgba_gb_colors_preset" label="Hardware Preset Game Boy Palettes (Restart)" default="0">
+		<value id="0" label="Default Game Boy preset" />
+		<value id="1" label="Game Boy Color presets only" />
+		<value id="2" label="Super Game Boy presets only" />
+		<value id="3" label="Any available presets" />
+	</option>
+	<option key="mgba_sgb_borders" label="Use Super Game Boy Borders (Restart)" default="ON">
+		<value id="ON" label="enabled" />
+		<value id="OFF" label="disabled" />
+	</option>
+	<option key="mgba_color_correction" label="Color Correction" default="OFF">
+		<value id="OFF" label="disabled" />
+		<value id="GBA" label="Game Boy Advance" />
+		<value id="GBC" label="Game Boy Color" />
+		<value id="Auto" label="Auto" />
+	</option>
+	<option key="mgba_interframe_blending" label="Interframe Blending" default="OFF">
+		<value id="OFF" label="disabled" />
+		<value id="mix" label="Simple" />
+		<value id="mix_smart" label="Smart" />
+		<value id="lcd_ghosting" label="LCD Ghosting (Accurate)" />
+		<value id="lcd_ghosting_fast" label="LCD Ghosting (Fast)" />
+	</option>
+	<option key="mgba_audio_low_pass_filter" label="Audio Filter" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="mgba_audio_low_pass_range" label="Audio Filter Level" default="60">
+		<value id="5" label="5%" />
+		<value id="10" label="10%" />
+		<value id="15" label="15%" />
+		<value id="20" label="20%" />
+		<value id="25" label="25%" />
+		<value id="30" label="30%" />
+		<value id="35" label="35%" />
+		<value id="40" label="40%" />
+		<value id="45" label="45%" />
+		<value id="50" label="50%" />
+		<value id="55" label="55%" />
+		<value id="60" label="60%" />
+		<value id="65" label="65%" />
+		<value id="70" label="70%" />
+		<value id="75" label="75%" />
+		<value id="80" label="80%" />
+		<value id="85" label="85%" />
+		<value id="90" label="90%" />
+		<value id="95" label="95%" />
+	</option>
+	<option key="mgba_allow_opposing_directions" label="Allow Opposing Directional Input" default="no">
+		<value id="no" label="disabled" />
+		<value id="yes" label="enabled" />
+	</option>
+	<option key="mgba_solar_sensor_level" label="Solar Sensor Level" default="0">
+		<value id="sensor" label="Use device sensor if available" />
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+	</option>
+	<option key="mgba_force_gbp" label="Game Boy Player Rumble (Restart)" default="OFF">
+		<value id="OFF" label="disabled" />
+		<value id="ON" label="enabled" />
+	</option>
+	<option key="mgba_idle_optimization" label="Idle Loop Removal" default="Remove Known">
+		<value id="Remove Known" label="Remove Known" />
+		<value id="Detect and Remove" label="Detect and Remove" />
+		<value id="Don't Remove" label="Don't Remove" />
+	</option>
+	<option key="mgba_frameskip" label="Frameskip" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="auto" label="Auto" />
+		<value id="auto_threshold" label="Auto (Threshold)" />
+		<value id="fixed_interval" label="Fixed Interval" />
+	</option>
+	<option key="mgba_frameskip_threshold" label="Frameskip Threshold (%)" default="33">
+		<value id="15" label="15" />
+		<value id="18" label="18" />
+		<value id="21" label="21" />
+		<value id="24" label="24" />
+		<value id="27" label="27" />
+		<value id="30" label="30" />
+		<value id="33" label="33" />
+		<value id="36" label="36" />
+		<value id="39" label="39" />
+		<value id="42" label="42" />
+		<value id="45" label="45" />
+		<value id="48" label="48" />
+		<value id="51" label="51" />
+		<value id="54" label="54" />
+		<value id="57" label="57" />
+		<value id="60" label="60" />
+	</option>
+	<option key="mgba_frameskip_interval" label="Frameskip Interval" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+	</option>
+</coreOptions>

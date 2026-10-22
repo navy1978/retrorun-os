@@ -52,9 +52,10 @@ wrappers remaining usable. It is not a self-contained redistributable SDK or a
 claim of clean-source reproducibility. The generated sdk-manifest records its
 compiler/libc. Default concurrency is three packages with four jobs each.
 
-The launcher source archive exports the independent launcher commit recorded in
-its package manifest, alongside its SHA-256. Every exported file is verified
-against that commit. The local source archive allows private builds without
+The component source archive records its base launcher commit and SHA-256 in
+each package recipe. Release exports are verified against that commit; reviewed
+working-tree candidates instead include SOURCE-MANIFEST.json with every file hash
+and an explicit snapshot flag, without claiming the changes are committed. The local source archive allows private builds without
 embedding GitHub credentials. The runtime is pinned independently to its public
 source commit.
 
@@ -228,3 +229,104 @@ the theme images or GUI behavior. Scraper runtime logic already runs in a separa
 on-demand executable; an independently packaged scraper and further frontend/
 backend boundary work remain future steps. Alpha9 does not claim that the entire
 launcher is free of business rules.
+
+## Alpha10 consolidation candidate (2026-10-22)
+
+Alpha10 pins published launcher `4e6909092671c3a90617f4901b38a93de892db4b`.
+It includes accepted navigation (Left/Right tabs, Up/Down lists, L1/R1 paging,
+reset on leaving a tab), consistent menus/overlays and regenerated Activity/Tools
+wordmarks. The scraper builds and installs as a separate on-demand package from
+the same exact source archive; UI code does not link its hashing/download backend.
+There is one source of truth for theme assets in the launcher source.
+
+The image also includes the verified ZIP runtime patch on the existing tested
+RetroRun base, NES/SNES ZIP extensions and hash-based archive scraping, exact
+No-Intro/TOSEC artwork aliases and separate identity/artwork result counts.
+No new system/core was added: Saturn remains outside the reviewed13-system/9-core
+profile until its libretro integration and hardware tests are complete.
+
+OS63/63 tests, the incremental compatible-SDK image build and offline image
+validation pass. Checks cover ELF dependencies, split-package ownership, exact
+binary/theme bytes, embedded initramfs, factory storage descriptors, ext4 and
+GAMES partition creation on a disposable8GiB image. This is not a clean toolchain
+rebuild, measured boot benchmark or physical alpha10 first-boot acceptance.
+The generic image contains no developer SSH key or game/console-BIOS content.
+Fresh-SD regression remains pending; back up user data and identify the actual
+removable destination before flashing. Do not restore old development service
+or executable overrides over the new factory packages.
+
+## Alpha11 profiles/core-options candidate (2026-10-22)
+
+The launcher, scraper and core/profile backend are independent packages built
+from the same reviewed working-tree snapshot, based on launcher `4e69090`.
+Source version `0.1.0-s20261022-899730157f73` includes a per-file hash manifest;
+this is an uncommitted candidate, not a published source revision.
+The GUI package disables backend compilation and installs only its own binaries,
+locale and theme. `retrorun-core-manager` uses pugixml/C++ without SDL, networking,
+UI assets or a resident service. It owns sparse game/system profile merging;
+the GUI uses its bounded structured IPC interface.
+
+Audited catalogs cover the nine installed cores (361 declarations). They are
+backend data under `/usr/share/retrorun-core-manager/core-options`, configured via
+`<retrorun><coreOptions>` in each system. During image assembly,
+`tools/prepare-retrorun-core-options.py` checks exact core and catalog SHA-256s,
+then binds size and SquashFS inode timestamp. A changed core fails the build until
+its options have been audited again. No core is executed during image assembly,
+and Python/developer probes/test ROMs are not included in the target image.
+FCEUmm's common catalog was captured using original synthetic mapper-0 content,
+without running emulated frames; game-specific DIP switches are not generalized.
+
+Advanced options use per-key game > system > unchanged base configuration >
+runtime/core defaults. Auto means inherit at the edited scope. Explicit OFF stays
+explicit. Reset only removes that scope's profile. Tested system cores remain
+read-only; user core overrides remain separate in `/storage/cores`.
+The optional Flycast performance catalog can still override manual tuning when
+separately enabled inside RetroRun; it stays disabled in this image by default.
+Core downloads/updaters, Saturn integration and deeper Activity features remain
+separate work. This does not claim all older launcher policy has been extracted.
+
+Validation: OS67/67, incremental compatible-SDK full image build and offline
+compressed-image checks pass. The extracted packaged ARM backend resolves all13
+systems with nonempty core options (NES44, Dreamcast84); all228 AArch64 ELFs have
+resolved dependencies. Exact package binary/theme bytes, ext4, embedded initramfs
+and disposable8GiB partition creation were checked. Compressed image SHA-256:
+`69e32b857805efd522e854f6b12ea0f7ae41587e56651cc20931b86cf4ca076f`.
+Physical SD boot/gameplay validation remains pending. This is not a clean-toolchain
+build or a measured boot/return performance improvement.
+
+
+## Alpha12 configuration compatibility follow-up (2026-10-22)
+
+Alpha12 keeps alpha11's independent packages and adds backward-compatible catalog
+discovery in the backend. An explicit `<coreOptions>` path still wins; otherwise
+a portable catalog directory beside the helper takes priority, then installed
+`../share/retrorun-core-manager/core-options` relative to its executable directory.
+Older writable system configurations need no rewrite to discover OS catalogs.
+Discovery happens per service request, never every UI frame, and writes no user
+configuration. Two native service regressions verify prefix discovery and
+portable/explicit path precedence (22 backend test cases total).
+Source snapshot: `0.1.0-s20261022-ffa0d9967b07`, explicitly uncommitted with its
+per-file hash manifest. Alpha11 artifacts remain unchanged.
+
+
+## Current account/Activity and readable-text candidate (2026-10-22)
+
+All five launcher/backend recipes now use source `0.1.0-g6174275d7a01`
+(894 hashed files), SHA-256 `3b7e11a9264f4d25b038fced14570bbfec77bf32e6ff0a24afed8fd6c46e6424`.
+The committed export includes per-game saved-slot selection, token-only account setup,
+Encore mode and read-only Activity trophies using the user's Connect token;
+no additional Web API Key is required. Progress is cached and queried on demand;
+Load more systems checks another four console IDs. Games with zero unlocks
+cannot be distinguished from unplayed games by this protocol and are not claimed
+as a complete historical feed. No achievement runtime is duplicated in the GUI.
+
+Trophy previews show title, image, state and wrapped description. Shared UI text
+keeps native glyph size and scrolls inside its viewport, with cached wrapping and
+scheduled redraws only for visible overflowing text. The Linux launcher suite
+passes60/60 and the RK3326 SDK build passes. Actual existing-account read-only
+checks on RG351MP retrieved progress, earned/locked trophies and a badge.
+
+The runtime remains on its tested pinned base with viewport/ZIP patches plus
+atomic state-preview and explicit-slot patches; a small version patch matches
+the published RetroRun3.2.4 release. This updates source packaging, not the already
+flashed alpha12 factory image. A new full image build/regression is still pending.

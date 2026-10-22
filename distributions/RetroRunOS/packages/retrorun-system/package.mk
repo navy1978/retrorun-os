@@ -4,9 +4,9 @@ PKG_LICENSE="GPL-2.0-or-later"
 PKG_TOOLCHAIN="manual"
 # Kernel exFAT support is built in. Prepare the small native format/check tools
 # without enabling the inherited EXFAT option's second, overlapping tool suite.
-PKG_DEPENDS_TARGET="toolchain retrorun retrorun-launcher retrorun-scraper retrorun-device retrorun-storage exfat ${RETRORUN_CORES}"
+PKG_DEPENDS_TARGET="toolchain retrorun retrorun-launcher retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ${RETRORUN_CORES}"
 PKG_LONGDESC="Minimal RetroRun OS configuration and boot integration"
-PKG_NEED_UNPACK="${DISTRO_DIR}/${DISTRO}/cores-base.conf ${DISTRO_DIR}/${DISTRO}/options ${ROOT}/tools/generate-retrorun-systems.py"
+PKG_NEED_UNPACK="${DISTRO_DIR}/${DISTRO}/cores-base.conf ${DISTRO_DIR}/${DISTRO}/options ${ROOT}/tools/generate-retrorun-systems.py ${ROOT}/tools/prepare-retrorun-core-options.py ${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs"
 configure_target() { :; }
 make_target() { :; }
 makeinstall_target() {
@@ -30,6 +30,9 @@ post_install() {
     [ ! -f "${core}" ] || mv "${core}" "${INSTALL}/system/cores/"
   done
   rmdir "${INSTALL}/usr/lib/libretro"
+  "${TOOLCHAIN}/bin/python3" "${ROOT}/tools/prepare-retrorun-core-options.py" \
+    "${INSTALL}" "${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs" \
+    || die "RetroRun core option catalogs do not match installed cores"
   ln -sfn /storage/roms "${INSTALL}/roms"
   cp "${PKG_DIR}/sources/profile" "${INSTALL}/etc/profile"
   printf 'drivers=alsa

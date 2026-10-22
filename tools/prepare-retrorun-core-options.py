@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Bind previously audited option catalogs to exact cores in a SquashFS image.
+
+Build-time only: never executes cores or ships Python in the target image.
+Changed binaries require a fresh audit; timestamps alone cannot authorize reuse.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import xml.etree.ElementTree as ET
+
+
+def prepare(root, templates):
+    root, templates = Path(root), Path(templates)
+    manifest = json.loads((templates/'manifest.json').read_text())
+    if manifest.get('version') != 1:
+        raise ValueError('Unsupported core catalog manifest')
+    cores = root/'system/cores'
+    records = manifest['cores']
+    if set(records) != {p.name for p in cores.glob('*.so')}:
+        raise ValueError('Core/catalog allowlist mismatch; audit new or removed cores')
+    pending = []
+    for name, record in sorted(records.items()):
+        if not re.fullmatch(r'[a-zA-Z0-9_.-]+\.so', name):
+            raise ValueError('Invalid catalog core filename')
+        core = cores/name
+        catalog = templates/(name+'.xml')
+        if not core.is_file() or core.is_symlink() or not catalog.is_file() or catalog.stat().st_size > 128*1024:
+            raise ValueError('Invalid core/catalog file: '+name)
+        digest = hashlib.sha256(core.read_bytes()).hexdigest()
+        if digest != record['core_sha256']:
+            raise ValueError('Core changed; regenerate option audit: '+name)
+        data = catalog.read_bytes()
+        if hashlib.sha256(data).hexdigest() != record['catalog_sha256']:
+            raise ValueError('Catalog checksum mismatch: '+name)
+        tree = ET.fromstring(data)
+        if tree.tag != 'coreOptions' or tree.get('core') != name or len(tree.findall('option')) != record['options']:
+            raise ValueError('Invalid audited catalog: '+name)
+        stamp = core.stat()
+        tree.set('bytes', str(stamp.st_size))
+        # SquashFS stores second-resolution inode times. The runtime compares
+        # against that read-only inode; assembled-root validation uses the same.
+        tree.set('modified', str(stamp.st_mtime_ns//1_000_000_000*1_000_000_000))
+        pending.append((name+'.xml', ET.tostring(tree, encoding='utf-8', xml_declaration=True)))
+    destination = root/'usr/share/retrorun-core-manager/core-options'
+    destination.mkdir(parents=True, exist_ok=True)
+    # Validate everything before replacing any installed catalog.
+    for name, data in pending:
+        temporary = destination/(name+'.pending')
+        temporary.write_bytes(data)
+        temporary.replace(destination/name)
+    for old in destination.glob('*.xml'):
+        if old.name not in {name for name, _ in pending}:
+            old.unlink()
+    (destination.parent/'manifest.json').write_text(json.dumps(manifest, indent=2)+'\n')
+    return len(pending)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('root', type=Path)
+    parser.add_argument('templates', type=Path)
+    args = parser.parse_args()
+    print('Prepared %d audited core catalogs' % prepare(args.root, args.templates))

@@ -1,0 +1,479 @@
+<?xml version="1.0"?>
+<coreOptions core="stella_libretro.so" bytes="6488128" modified="1792648577000000000" library="Stella" version="8.0_pre 363f640f">
+	<option key="stella_console" label="Console display" default="auto">
+		<value id="auto" label="auto" />
+		<value id="ntsc" label="ntsc" />
+		<value id="pal" label="pal" />
+		<value id="secam" label="secam" />
+		<value id="ntsc50" label="ntsc50" />
+		<value id="pal60" label="pal60" />
+		<value id="secam60" label="secam60" />
+	</option>
+	<option key="stella_palette" label="Palette colors" default="standard">
+		<value id="standard" label="standard" />
+		<value id="z26" label="z26" />
+		<value id="user" label="user" />
+		<value id="custom" label="custom" />
+	</option>
+	<option key="stella_filter" label="TV effects" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="composite" label="composite" />
+		<value id="s-video" label="s-video" />
+		<value id="rgb" label="rgb" />
+		<value id="badly adjusted" label="badly adjusted" />
+	</option>
+	<option key="stella_crop_hoverscan" label="Crop horizontal overscan" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="stella_crop_voverscan" label="Crop vertical overscan" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+	</option>
+	<option key="stella_ntsc_aspect" label="NTSC aspect %" default="par">
+		<value id="par" label="par" />
+		<value id="100" label="100" />
+		<value id="101" label="101" />
+		<value id="102" label="102" />
+		<value id="103" label="103" />
+		<value id="104" label="104" />
+		<value id="105" label="105" />
+		<value id="106" label="106" />
+		<value id="107" label="107" />
+		<value id="108" label="108" />
+		<value id="109" label="109" />
+		<value id="110" label="110" />
+		<value id="111" label="111" />
+		<value id="112" label="112" />
+		<value id="113" label="113" />
+		<value id="114" label="114" />
+		<value id="115" label="115" />
+		<value id="116" label="116" />
+		<value id="117" label="117" />
+		<value id="118" label="118" />
+		<value id="119" label="119" />
+		<value id="120" label="120" />
+		<value id="121" label="121" />
+		<value id="122" label="122" />
+		<value id="123" label="123" />
+		<value id="124" label="124" />
+		<value id="125" label="125" />
+		<value id="75" label="75" />
+		<value id="76" label="76" />
+		<value id="77" label="77" />
+		<value id="78" label="78" />
+		<value id="79" label="79" />
+		<value id="80" label="80" />
+		<value id="81" label="81" />
+		<value id="82" label="82" />
+		<value id="83" label="83" />
+		<value id="84" label="84" />
+		<value id="85" label="85" />
+		<value id="86" label="86" />
+		<value id="87" label="87" />
+		<value id="88" label="88" />
+		<value id="89" label="89" />
+		<value id="90" label="90" />
+		<value id="91" label="91" />
+		<value id="92" label="92" />
+		<value id="93" label="93" />
+		<value id="94" label="94" />
+		<value id="95" label="95" />
+		<value id="96" label="96" />
+		<value id="97" label="97" />
+		<value id="98" label="98" />
+		<value id="99" label="99" />
+	</option>
+	<option key="stella_pal_aspect" label="PAL aspect %" default="par">
+		<value id="par" label="par" />
+		<value id="100" label="100" />
+		<value id="101" label="101" />
+		<value id="102" label="102" />
+		<value id="103" label="103" />
+		<value id="104" label="104" />
+		<value id="105" label="105" />
+		<value id="106" label="106" />
+		<value id="107" label="107" />
+		<value id="108" label="108" />
+		<value id="109" label="109" />
+		<value id="110" label="110" />
+		<value id="111" label="111" />
+		<value id="112" label="112" />
+		<value id="113" label="113" />
+		<value id="114" label="114" />
+		<value id="115" label="115" />
+		<value id="116" label="116" />
+		<value id="117" label="117" />
+		<value id="118" label="118" />
+		<value id="119" label="119" />
+		<value id="120" label="120" />
+		<value id="121" label="121" />
+		<value id="122" label="122" />
+		<value id="123" label="123" />
+		<value id="124" label="124" />
+		<value id="125" label="125" />
+		<value id="75" label="75" />
+		<value id="76" label="76" />
+		<value id="77" label="77" />
+		<value id="78" label="78" />
+		<value id="79" label="79" />
+		<value id="80" label="80" />
+		<value id="81" label="81" />
+		<value id="82" label="82" />
+		<value id="83" label="83" />
+		<value id="84" label="84" />
+		<value id="85" label="85" />
+		<value id="86" label="86" />
+		<value id="87" label="87" />
+		<value id="88" label="88" />
+		<value id="89" label="89" />
+		<value id="90" label="90" />
+		<value id="91" label="91" />
+		<value id="92" label="92" />
+		<value id="93" label="93" />
+		<value id="94" label="94" />
+		<value id="95" label="95" />
+		<value id="96" label="96" />
+		<value id="97" label="97" />
+		<value id="98" label="98" />
+		<value id="99" label="99" />
+	</option>
+	<option key="stella_stereo" label="Stereo sound" default="auto">
+		<value id="auto" label="auto" />
+		<value id="off" label="off" />
+		<value id="on" label="on" />
+	</option>
+	<option key="stella_phosphor" label="Phosphor mode" default="auto">
+		<value id="auto" label="auto" />
+		<value id="off" label="off" />
+		<value id="on" label="on" />
+	</option>
+	<option key="stella_phosphor_blend" label="Phosphor blend %" default="60">
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+	</option>
+	<option key="stella_paddle_mouse_sensitivity" label="Paddle mouse sensitivity" default="10">
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+	</option>
+	<option key="stella_paddle_joypad_sensitivity" label="Paddle joypad sensitivity" default="3">
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+	</option>
+	<option key="stella_paddle_analog_sensitivity" label="Paddle analog sensitivity" default="20">
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+	</option>
+	<option key="stella_paddle_analog_deadzone" label="Paddle analog deadzone" default="15">
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+	</option>
+	<option key="stella_paddle_analog_absolute" label="Paddle analog absolute" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="stella_lightgun_crosshair" label="Lightgun crosshair" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="stella_reload" label="Enable reload/next game" default="off">
+		<value id="off" label="off" />
+		<value id="on" label="on" />
+	</option>
+	<option key="stella_detect_pal60" label="Auto-detect PAL-60" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="stella_detect_ntsc50" label="Auto-detect NTSC-50" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="stella_pal_contrast" label="Palette contrast" default="0">
+		<value id="0" label="0" />
+		<value id="-1" label="-1" />
+		<value id="-2" label="-2" />
+		<value id="-3" label="-3" />
+		<value id="-4" label="-4" />
+		<value id="-5" label="-5" />
+		<value id="-6" label="-6" />
+		<value id="-7" label="-7" />
+		<value id="-8" label="-8" />
+		<value id="-9" label="-9" />
+		<value id="-10" label="-10" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+	</option>
+	<option key="stella_pal_brightness" label="Palette brightness" default="0">
+		<value id="0" label="0" />
+		<value id="-1" label="-1" />
+		<value id="-2" label="-2" />
+		<value id="-3" label="-3" />
+		<value id="-4" label="-4" />
+		<value id="-5" label="-5" />
+		<value id="-6" label="-6" />
+		<value id="-7" label="-7" />
+		<value id="-8" label="-8" />
+		<value id="-9" label="-9" />
+		<value id="-10" label="-10" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+	</option>
+	<option key="stella_pal_hue" label="Palette hue" default="0">
+		<value id="0" label="0" />
+		<value id="-1" label="-1" />
+		<value id="-2" label="-2" />
+		<value id="-3" label="-3" />
+		<value id="-4" label="-4" />
+		<value id="-5" label="-5" />
+		<value id="-6" label="-6" />
+		<value id="-7" label="-7" />
+		<value id="-8" label="-8" />
+		<value id="-9" label="-9" />
+		<value id="-10" label="-10" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+	</option>
+	<option key="stella_pal_saturation" label="Palette saturation" default="0">
+		<value id="0" label="0" />
+		<value id="-1" label="-1" />
+		<value id="-2" label="-2" />
+		<value id="-3" label="-3" />
+		<value id="-4" label="-4" />
+		<value id="-5" label="-5" />
+		<value id="-6" label="-6" />
+		<value id="-7" label="-7" />
+		<value id="-8" label="-8" />
+		<value id="-9" label="-9" />
+		<value id="-10" label="-10" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+	</option>
+	<option key="stella_pal_gamma" label="Palette gamma" default="0">
+		<value id="0" label="0" />
+		<value id="-1" label="-1" />
+		<value id="-2" label="-2" />
+		<value id="-3" label="-3" />
+		<value id="-4" label="-4" />
+		<value id="-5" label="-5" />
+		<value id="-6" label="-6" />
+		<value id="-7" label="-7" />
+		<value id="-8" label="-8" />
+		<value id="-9" label="-9" />
+		<value id="-10" label="-10" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+	</option>
+	<option key="stella_dpc_pitch" label="Pitfall II music pitch" default="20000">
+		<value id="20000" label="20000" />
+		<value id="10000" label="10000" />
+		<value id="11000" label="11000" />
+		<value id="12000" label="12000" />
+		<value id="13000" label="13000" />
+		<value id="14000" label="14000" />
+		<value id="15000" label="15000" />
+		<value id="16000" label="16000" />
+		<value id="17000" label="17000" />
+		<value id="18000" label="18000" />
+		<value id="19000" label="19000" />
+		<value id="21000" label="21000" />
+		<value id="22000" label="22000" />
+		<value id="23000" label="23000" />
+		<value id="24000" label="24000" />
+		<value id="25000" label="25000" />
+		<value id="26000" label="26000" />
+		<value id="27000" label="27000" />
+		<value id="28000" label="28000" />
+		<value id="29000" label="29000" />
+		<value id="30000" label="30000" />
+	</option>
+	<option key="stella_messages" label="Info messages" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+</coreOptions>

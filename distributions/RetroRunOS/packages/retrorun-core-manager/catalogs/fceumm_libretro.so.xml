@@ -1,0 +1,433 @@
+<?xml version="1.0"?>
+<coreOptions core="fceumm_libretro.so" bytes="4742288" modified="1792648578000000000" library="FCEUmm" version="(SVN) 363f640f" capture="test-content">
+	<option key="fceumm_region" label="Region" default="Auto">
+		<value id="Auto" label="Auto" />
+		<value id="NTSC" label="NTSC" />
+		<value id="PAL" label="PAL" />
+		<value id="Dendy" label="Dendy" />
+	</option>
+	<option key="fceumm_game_genie" label="Game Genie Add-On (Restart Required)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="fceumm_show_adv_system_options" label="Show Advanced System Options" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="fceumm_show_adv_sound_options" label="Show Advanced Sound Options" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="fceumm_aspect" label="Aspect Ratio" default="8:7 PAR">
+		<value id="8:7 PAR" label="8:7 PAR" />
+		<value id="4:3" label="4:3" />
+		<value id="PP" label="Pixel Perfect" />
+	</option>
+	<option key="fceumm_overscan_h_left" label="Crop Horizontal Left Overscan" default="0">
+		<value id="0" label="0" />
+		<value id="4" label="4" />
+		<value id="8" label="8" />
+		<value id="12" label="12" />
+		<value id="16" label="16" />
+	</option>
+	<option key="fceumm_overscan_h_right" label="Crop Horizontal Right Overscan" default="0">
+		<value id="0" label="0" />
+		<value id="4" label="4" />
+		<value id="8" label="8" />
+		<value id="12" label="12" />
+		<value id="16" label="16" />
+	</option>
+	<option key="fceumm_overscan_v_top" label="Crop Vertical Top Overscan" default="8">
+		<value id="0" label="0" />
+		<value id="4" label="4" />
+		<value id="8" label="8" />
+		<value id="12" label="12" />
+		<value id="16" label="16" />
+		<value id="20" label="20" />
+		<value id="24" label="24" />
+	</option>
+	<option key="fceumm_overscan_v_bottom" label="Crop Vertical Bottom Overscan" default="8">
+		<value id="0" label="0" />
+		<value id="4" label="4" />
+		<value id="8" label="8" />
+		<value id="12" label="12" />
+		<value id="16" label="16" />
+		<value id="20" label="20" />
+		<value id="24" label="24" />
+	</option>
+	<option key="fceumm_palette" label="Color Palette" default="default">
+		<value id="default" label="Default" />
+		<value id="asqrealc" label="AspiringSquire's Real" />
+		<value id="restored-wii-vc" label="Restored Wii VC" />
+		<value id="wii-vc" label="Wii Virtual Console" />
+		<value id="rgb" label="Nintendo RGB PPU" />
+		<value id="yuv-v3" label="FBX's YUV-V3" />
+		<value id="unsaturated-final" label="FBX's Unsaturated-Final" />
+		<value id="sony-cxa2025as-us" label="Sony CXA2025AS US" />
+		<value id="pal" label="PAL" />
+		<value id="bmf-final2" label="BMF's Final 2" />
+		<value id="bmf-final3" label="BMF's Final 3" />
+		<value id="smooth-fbx" label="FBX's Smooth" />
+		<value id="composite-direct-fbx" label="FBX's Composite Direct" />
+		<value id="pvm-style-d93-fbx" label="FBX's PVM Style D93" />
+		<value id="ntsc-hardware-fbx" label="FBX's NTSC Hardware" />
+		<value id="nes-classic-fbx-fs" label="FBX's NES Classic (fixed)" />
+		<value id="nescap" label="RGBSource's NESCAP" />
+		<value id="wavebeam" label="nakedarthur's Wavebeam" />
+		<value id="digital-prime-fbx" label="FBX's Digital Prime" />
+		<value id="magnum-fbx" label="FBX's Magnum" />
+		<value id="smooth-v2-fbx" label="FBX's Smooth V2" />
+		<value id="nes-classic-fbx" label="FBX's NES Classic" />
+		<value id="royaltea" label="Royaltea (PVM-2530)" />
+		<value id="mugicha" label="Mugicha" />
+		<value id="raw" label="Raw" />
+		<value id="custom" label="Custom" />
+	</option>
+	<option key="fceumm_ntsc_filter" label="NTSC Filter" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="composite" label="Composite" />
+		<value id="svideo" label="S-Video" />
+		<value id="rgb" label="RGB" />
+		<value id="monochrome" label="Monochrome" />
+	</option>
+	<option key="fceumm_hdpacks" label="HD Texture Packs (Restart)" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="fceumm_sndrate_hint" label="Sound Samplerate (Hint)" default="Auto">
+		<value id="Auto" label="Auto" />
+		<value id="32KHz" label="32KHz" />
+		<value id="44KHz" label="44KHz" />
+		<value id="48KHz" label="48KHz" />
+		<value id="96KHz" label="96KHz" />
+	</option>
+	<option key="fceumm_sndquality" label="Sound Quality" default="Low">
+		<value id="Low" label="Low" />
+		<value id="High" label="High" />
+		<value id="Very High" label="Very High" />
+	</option>
+	<option key="fceumm_sndlowpass" label="Audio RF Filter" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="fceumm_removetrianglenoise" label="Reduce Triangle Channel Popping" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="fceumm_reducedmcpopping" label="Reduce DMC Channel Popping" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="fceumm_sndstereodelay" label="Stereo Sound Effect" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="01_ms_delay" label="1ms Delay" />
+		<value id="02_ms_delay" label="2ms Delay" />
+		<value id="03_ms_delay" label="3ms Delay" />
+		<value id="04_ms_delay" label="4ms Delay" />
+		<value id="05_ms_delay" label="5ms Delay" />
+		<value id="06_ms_delay" label="6ms Delay" />
+		<value id="07_ms_delay" label="7ms Delay" />
+		<value id="08_ms_delay" label="8ms Delay" />
+		<value id="09_ms_delay" label="9ms Delay" />
+		<value id="10_ms_delay" label="10ms Delay" />
+		<value id="11_ms_delay" label="11ms Delay" />
+		<value id="12_ms_delay" label="12ms Delay" />
+		<value id="13_ms_delay" label="13ms Delay" />
+		<value id="14_ms_delay" label="14ms Delay" />
+		<value id="15_ms_delay" label="15ms Delay (Default)" />
+		<value id="16_ms_delay" label="16ms Delay" />
+		<value id="17_ms_delay" label="17ms Delay" />
+		<value id="18_ms_delay" label="18ms Delay" />
+		<value id="19_ms_delay" label="19ms Delay" />
+		<value id="20_ms_delay" label="20ms Delay" />
+		<value id="21_ms_delay" label="21ms Delay" />
+		<value id="22_ms_delay" label="22ms Delay" />
+		<value id="23_ms_delay" label="23ms Delay" />
+		<value id="24_ms_delay" label="24ms Delay" />
+		<value id="25_ms_delay" label="25ms Delay" />
+		<value id="26_ms_delay" label="26ms Delay" />
+		<value id="27_ms_delay" label="27ms Delay" />
+		<value id="28_ms_delay" label="28ms Delay" />
+		<value id="29_ms_delay" label="29ms Delay" />
+		<value id="30_ms_delay" label="30ms Delay" />
+		<value id="31_ms_delay" label="31ms Delay" />
+		<value id="32_ms_delay" label="32ms Delay" />
+	</option>
+	<option key="fceumm_swapduty" label="Swap Audio Duty Cycles" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="fceumm_sndvolume" label="Master Volume" default="7">
+		<value id="0" label="0%" />
+		<value id="1" label="10%" />
+		<value id="2" label="20%" />
+		<value id="3" label="30%" />
+		<value id="4" label="40%" />
+		<value id="5" label="50%" />
+		<value id="6" label="60%" />
+		<value id="7" label="70%" />
+		<value id="8" label="80%" />
+		<value id="9" label="90%" />
+		<value id="10" label="100%" />
+	</option>
+	<option key="fceumm_apu_1" label="Audio Channel 1 (Square 1)" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="fceumm_apu_2" label="Audio Channel 2 (Square 2)" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="fceumm_apu_3" label="Audio Channel 3 (Triangle)" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="fceumm_apu_4" label="Audio Channel 4 (Noise)" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="fceumm_apu_5" label="Audio Channel 5 (PCM)" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="fceumm_apu_fds" label="Channel Volume (FDS)" default="100">
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+	</option>
+	<option key="fceumm_apu_s5b" label="Channel Volume (S5B)" default="100">
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+	</option>
+	<option key="fceumm_apu_n163" label="Channel Volume (N163)" default="100">
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+	</option>
+	<option key="fceumm_apu_vrc6" label="Channel Volume (VRC6)" default="100">
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+	</option>
+	<option key="fceumm_apu_vrc7" label="Channel Volume (VRC7)" default="100">
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+	</option>
+	<option key="fceumm_apu_mmc5" label="Channel Volume (MMC5)" default="100">
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="35" label="35" />
+		<value id="40" label="40" />
+		<value id="45" label="45" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+	</option>
+	<option key="fceumm_turbo_enable" label="Turbo Enable" default="None">
+		<value id="None" label="None" />
+		<value id="Player 1" label="Player 1" />
+		<value id="Player 2" label="Player 2" />
+		<value id="Both" label="Both" />
+	</option>
+	<option key="fceumm_turbo_delay" label="Turbo Delay (in frames)" default="3">
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="30" label="30" />
+		<value id="60" label="60" />
+	</option>
+	<option key="fceumm_zapper_mode" label="Zapper Mode" default="clightgun">
+		<value id="clightgun" label="Crosshair light gun" />
+		<value id="stlightgun" label="Sequential Targets light gun" />
+		<value id="touchscreen" label="Touchscreen" />
+		<value id="mouse" label="Mouse" />
+	</option>
+	<option key="fceumm_show_crosshair" label="Show Zapper Crosshair" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="fceumm_zapper_tolerance" label="Zapper Tolerance" default="6">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+	</option>
+	<option key="fceumm_zapper_trigger" label="Invert Zapper Trigger Signal" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="fceumm_zapper_sensor" label="Invert Zapper Sensor Signal" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="fceumm_arkanoid_mode" label="Arkanoid Mode" default="mouse">
+		<value id="abs_mouse" label="Absolute mouse" />
+		<value id="mouse" label="Mouse" />
+		<value id="stelladaptor" label="Stelladaptor" />
+		<value id="touchscreen" label="Touchscreen" />
+	</option>
+	<option key="fceumm_mouse_sensitivity" label="Mouse Sensitivity" default="100">
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+		<value id="110" label="110" />
+		<value id="120" label="120" />
+		<value id="130" label="130" />
+		<value id="140" label="140" />
+		<value id="150" label="150" />
+		<value id="160" label="160" />
+		<value id="170" label="170" />
+		<value id="180" label="180" />
+		<value id="190" label="190" />
+		<value id="200" label="200" />
+	</option>
+	<option key="fceumm_up_down_allowed" label="Allow Opposing Directions" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="fceumm_nospritelimit" label="No Sprite Limit" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="fceumm_overclocking" label="Overclock" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="2x-Postrender" label="2x-Postrender" />
+		<value id="2x-VBlank" label="2x-VBlank" />
+	</option>
+	<option key="fceumm_ramstate" label="RAM Power-On Fill (Restart Required)" default="fill $ff">
+		<value id="fill $ff" label="$FF" />
+		<value id="fill $00" label="$00" />
+		<value id="random" label="Random" />
+	</option>
+</coreOptions>

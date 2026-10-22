@@ -1,0 +1,912 @@
+<?xml version="1.0"?>
+<coreOptions core="pcsx_rearmed_libretro.so" bytes="1857136" modified="1792648577000000000" library="PCSX-ReARMed" version="r26da2cb8ecd17fd0932ab6d94774c0522beebce6e3">
+	<option key="pcsx_rearmed_region" label="Region" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="NTSC" label="NTSC" />
+		<value id="PAL" label="PAL" />
+	</option>
+	<option key="pcsx_rearmed_bios" label="BIOS Selection" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="HLE" label="HLE" />
+	</option>
+	<option key="pcsx_rearmed_show_bios_bootlogo" label="Show BIOS Name/Boot Logo" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+		<value id="enabled_no_pcsx" label="ON, w/o PCSXtm" />
+	</option>
+	<option key="pcsx_rearmed_memcard1" label="Memory Card 1 Type (Restart)" default="libretro">
+		<value id="libretro" label="Libretro (Default)" />
+		<value id="serial" label="Game Code (Serial)" />
+		<value id="shared" label="Shared Between All Games" />
+		<value id="none" label="No Memory Card" />
+	</option>
+	<option key="pcsx_rearmed_memcard2" label="Memory Card 2 Type" default="shared">
+		<value id="serial" label="Game Code (Serial)" />
+		<value id="shared" label="Shared Between All Games" />
+		<value id="none" label="No Memory Card" />
+	</option>
+	<option key="pcsx_rearmed_cd_readahead" label="CD read-ahead" default="12">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="32" label="32" />
+		<value id="64" label="64" />
+		<value id="128" label="128" />
+		<value id="256" label="256" />
+		<value id="512" label="512" />
+		<value id="1024" label="1024" />
+		<value id="333000" label="333000" />
+	</option>
+	<option key="pcsx_rearmed_drc" label="Dynamic Recompiler" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_drc_thread" label="DynaRec threading" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_psxclock" label="PSX CPU Clock Speed (%)" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="30" label="30" />
+		<value id="31" label="31" />
+		<value id="32" label="32" />
+		<value id="33" label="33" />
+		<value id="34" label="34" />
+		<value id="35" label="35" />
+		<value id="36" label="36" />
+		<value id="37" label="37" />
+		<value id="38" label="38" />
+		<value id="39" label="39" />
+		<value id="40" label="40" />
+		<value id="41" label="41" />
+		<value id="42" label="42" />
+		<value id="43" label="43" />
+		<value id="44" label="44" />
+		<value id="45" label="45" />
+		<value id="46" label="46" />
+		<value id="47" label="47" />
+		<value id="48" label="48" />
+		<value id="49" label="49" />
+		<value id="50" label="50" />
+		<value id="51" label="51" />
+		<value id="52" label="52" />
+		<value id="53" label="53" />
+		<value id="54" label="54" />
+		<value id="55" label="55" />
+		<value id="56" label="56" />
+		<value id="57" label="57" />
+		<value id="58" label="58" />
+		<value id="59" label="59" />
+		<value id="60" label="60" />
+		<value id="61" label="61" />
+		<value id="62" label="62" />
+		<value id="63" label="63" />
+		<value id="64" label="64" />
+		<value id="65" label="65" />
+		<value id="66" label="66" />
+		<value id="67" label="67" />
+		<value id="68" label="68" />
+		<value id="69" label="69" />
+		<value id="70" label="70" />
+		<value id="71" label="71" />
+		<value id="72" label="72" />
+		<value id="73" label="73" />
+		<value id="74" label="74" />
+		<value id="75" label="75" />
+		<value id="76" label="76" />
+		<value id="77" label="77" />
+		<value id="78" label="78" />
+		<value id="79" label="79" />
+		<value id="80" label="80" />
+		<value id="81" label="81" />
+		<value id="82" label="82" />
+		<value id="83" label="83" />
+		<value id="84" label="84" />
+		<value id="85" label="85" />
+		<value id="86" label="86" />
+		<value id="87" label="87" />
+		<value id="88" label="88" />
+		<value id="89" label="89" />
+		<value id="90" label="90" />
+		<value id="91" label="91" />
+		<value id="92" label="92" />
+		<value id="93" label="93" />
+		<value id="94" label="94" />
+		<value id="95" label="95" />
+		<value id="96" label="96" />
+		<value id="97" label="97" />
+		<value id="98" label="98" />
+		<value id="99" label="99" />
+		<value id="100" label="100" />
+	</option>
+	<option key="pcsx_rearmed_dithering" label="Dithering Pattern" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+		<value id="force" label="Force" />
+	</option>
+	<option key="pcsx_rearmed_gpu_thread_rendering" label="Threaded Rendering" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_frameskip_type" label="Frameskip" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="auto" label="Auto" />
+		<value id="auto_threshold" label="Auto (Threshold)" />
+		<value id="fixed_interval" label="Fixed Interval" />
+	</option>
+	<option key="pcsx_rearmed_frameskip_threshold" label="Frameskip Threshold (%)" default="33">
+		<value id="15" label="15" />
+		<value id="18" label="18" />
+		<value id="21" label="21" />
+		<value id="24" label="24" />
+		<value id="27" label="27" />
+		<value id="30" label="30" />
+		<value id="33" label="33" />
+		<value id="36" label="36" />
+		<value id="39" label="39" />
+		<value id="42" label="42" />
+		<value id="45" label="45" />
+		<value id="48" label="48" />
+		<value id="51" label="51" />
+		<value id="54" label="54" />
+		<value id="57" label="57" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+	</option>
+	<option key="pcsx_rearmed_frameskip_interval" label="Frameskip Interval" default="3">
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+	</option>
+	<option key="pcsx_rearmed_display_fps_v2" label="Display Internal FPS" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+		<value id="extra" label="extra" />
+	</option>
+	<option key="pcsx_rearmed_display_info" label="Display Informational Notifications" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_fractional_framerate" label="Use fractional frame rate" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_alt_flip" label="Framebuffer readout" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="early" label="Early" />
+		<value id="late" label="Late" />
+	</option>
+	<option key="pcsx_rearmed_rgb32_output" label="RGB32 output" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_scale_hires" label="Hi-Res Downscaling" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_gpu_slow_llists" label="(GPU) Slow linked list processing" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_show_overscan" label="(GPU) Horizontal overscan" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="auto" label="Auto" />
+		<value id="hack" label="Hack" />
+	</option>
+	<option key="pcsx_rearmed_screen_centering" label="(GPU) Screen centering" default="auto">
+		<value id="auto" label="Auto" />
+		<value id="game" label="Game-controlled" />
+		<value id="borderless" label="Borderless" />
+		<value id="manual" label="Manual" />
+	</option>
+	<option key="pcsx_rearmed_screen_centering_x" label="(GPU) Manual position X" default="0">
+		<value id="-16" label="-16" />
+		<value id="-14" label="-14" />
+		<value id="-12" label="-12" />
+		<value id="-10" label="-10" />
+		<value id="-8" label="-8" />
+		<value id="-6" label="-6" />
+		<value id="-4" label="-4" />
+		<value id="-2" label="-2" />
+		<value id="0" label="0" />
+		<value id="2" label="2" />
+		<value id="4" label="4" />
+		<value id="6" label="6" />
+		<value id="8" label="8" />
+		<value id="10" label="10" />
+		<value id="12" label="12" />
+		<value id="14" label="14" />
+		<value id="16" label="16" />
+	</option>
+	<option key="pcsx_rearmed_screen_centering_y" label="(GPU) Manual position Y" default="0">
+		<value id="-16" label="-16" />
+		<value id="-15" label="-15" />
+		<value id="-14" label="-14" />
+		<value id="-13" label="-13" />
+		<value id="-12" label="-12" />
+		<value id="-11" label="-11" />
+		<value id="-10" label="-10" />
+		<value id="-9" label="-9" />
+		<value id="-8" label="-8" />
+		<value id="-7" label="-7" />
+		<value id="-6" label="-6" />
+		<value id="-5" label="-5" />
+		<value id="-4" label="-4" />
+		<value id="-3" label="-3" />
+		<value id="-2" label="-2" />
+		<value id="-1" label="-1" />
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+	</option>
+	<option key="pcsx_rearmed_screen_centering_h_adj" label="(GPU) Manual height adjustment" default="0">
+		<value id="-64" label="-64" />
+		<value id="-48" label="-48" />
+		<value id="-40" label="-40" />
+		<value id="-32" label="-32" />
+		<value id="-24" label="-24" />
+		<value id="-16" label="-16" />
+		<value id="-8" label="-8" />
+		<value id="-7" label="-7" />
+		<value id="-6" label="-6" />
+		<value id="-5" label="-5" />
+		<value id="-4" label="-4" />
+		<value id="-3" label="-3" />
+		<value id="-2" label="-2" />
+		<value id="-1" label="-1" />
+		<value id="0" label="0" />
+	</option>
+	<option key="pcsx_rearmed_neon_interlace_enable_v2" label="(GPU) Show Interlaced Video" default="auto">
+		<value id="auto" label="auto" />
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_neon_enhancement_enable" label="(GPU) Enhanced Resolution" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_neon_enhancement_no_main" label="(GPU) Enhanced Resolution Speed Hack" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_neon_enhancement_tex_adj_v2" label="(GPU) Enhanced Resolution Texture Adjustment" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_spu_reverb" label="Audio Reverb Effects" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_spu_interpolation" label="Sound Interpolation" default="simple">
+		<value id="simple" label="Simple" />
+		<value id="gaussian" label="Gaussian" />
+		<value id="cubic" label="Cubic" />
+		<value id="off" label="disabled" />
+	</option>
+	<option key="pcsx_rearmed_nocdaudio" label="CD Audio" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_noxadecoding" label="XA Decoding" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_spu_thread" label="Threaded SPU" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_show_input_settings" label="Show Input Settings" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_analog_axis_modifier" label="Analog Axis Bounds" default="square">
+		<value id="circle" label="Circle" />
+		<value id="square" label="Square" />
+	</option>
+	<option key="pcsx_rearmed_vibration" label="Rumble Effects" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_analog_combo" label="DualShock Analog Mode Toggle Key Combo" default="l1+r1+select">
+		<value id="disabled" label="disabled" />
+		<value id="l1+r1+select" label="L1 + R1 + Select" />
+		<value id="l1+r1+start" label="L1 + R1 + Start" />
+		<value id="l1+r1+l3" label="L1 + R1 + L3" />
+		<value id="l1+r1+r3" label="L1 + R1 + R3" />
+		<value id="l3+r3" label="L3 + R3" />
+	</option>
+	<option key="pcsx_rearmed_multitap" label="Multitap Mode" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="port 1" label="Port 1" />
+		<value id="port 2" label="Port 2" />
+		<value id="ports 1 and 2" label="Ports 1 and 2" />
+	</option>
+	<option key="pcsx_rearmed_negcon_deadzone" label="NegCon Twist Deadzone" default="0">
+		<value id="0" label="0%" />
+		<value id="3" label="3%" />
+		<value id="5" label="5%" />
+		<value id="7" label="7%" />
+		<value id="10" label="10%" />
+		<value id="13" label="13%" />
+		<value id="15" label="15%" />
+		<value id="17" label="17%" />
+		<value id="20" label="20%" />
+		<value id="23" label="23%" />
+		<value id="25" label="25%" />
+		<value id="27" label="27%" />
+		<value id="30" label="30%" />
+	</option>
+	<option key="pcsx_rearmed_negcon_response" label="NegCon Twist Response" default="linear">
+		<value id="linear" label="Linear" />
+		<value id="quadratic" label="Quadratic" />
+		<value id="cubic" label="Cubic" />
+	</option>
+	<option key="pcsx_rearmed_input_sensitivity" label="Mouse Sensitivity" default="1.00">
+		<value id="0.05" label="0.05" />
+		<value id="0.10" label="0.10" />
+		<value id="0.15" label="0.15" />
+		<value id="0.20" label="0.20" />
+		<value id="0.25" label="0.25" />
+		<value id="0.30" label="0.30" />
+		<value id="0.35" label="0.35" />
+		<value id="0.40" label="0.40" />
+		<value id="0.45" label="0.45" />
+		<value id="0.50" label="0.50" />
+		<value id="0.55" label="0.55" />
+		<value id="0.60" label="0.60" />
+		<value id="0.65" label="0.65" />
+		<value id="0.70" label="0.70" />
+		<value id="0.75" label="0.75" />
+		<value id="0.80" label="0.80" />
+		<value id="0.85" label="0.85" />
+		<value id="0.90" label="0.90" />
+		<value id="0.95" label="0.95" />
+		<value id="1.00" label="1.00" />
+		<value id="1.05" label="1.05" />
+		<value id="1.10" label="1.10" />
+		<value id="1.15" label="1.15" />
+		<value id="1.20" label="1.20" />
+		<value id="1.25" label="1.25" />
+		<value id="1.30" label="1.30" />
+		<value id="1.35" label="1.35" />
+		<value id="1.40" label="1.40" />
+		<value id="1.45" label="1.45" />
+		<value id="1.50" label="1.50" />
+		<value id="1.55" label="1.55" />
+		<value id="1.60" label="1.60" />
+		<value id="1.65" label="1.65" />
+		<value id="1.70" label="1.70" />
+		<value id="1.75" label="1.75" />
+		<value id="1.80" label="1.80" />
+		<value id="1.85" label="1.85" />
+		<value id="1.90" label="1.90" />
+		<value id="1.95" label="1.95" />
+		<value id="2.00" label="2.00" />
+	</option>
+	<option key="pcsx_rearmed_crosshair1" label="Player 1 Lightgun Crosshair" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="blue" label="blue" />
+		<value id="green" label="green" />
+		<value id="red" label="red" />
+		<value id="white" label="white" />
+	</option>
+	<option key="pcsx_rearmed_crosshair2" label="Player 2 Lightgun Crosshair" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="blue" label="blue" />
+		<value id="green" label="green" />
+		<value id="red" label="red" />
+		<value id="white" label="white" />
+	</option>
+	<option key="pcsx_rearmed_konamigunadjustx" label="Konami Gun X Axis Offset" default="0">
+		<value id="-40" label="-40" />
+		<value id="-39" label="-39" />
+		<value id="-38" label="-38" />
+		<value id="-37" label="-37" />
+		<value id="-36" label="-36" />
+		<value id="-35" label="-35" />
+		<value id="-34" label="-34" />
+		<value id="-33" label="-33" />
+		<value id="-32" label="-32" />
+		<value id="-31" label="-31" />
+		<value id="-30" label="-30" />
+		<value id="-29" label="-29" />
+		<value id="-28" label="-28" />
+		<value id="-27" label="-27" />
+		<value id="-26" label="-26" />
+		<value id="-25" label="-25" />
+		<value id="-24" label="-24" />
+		<value id="-23" label="-23" />
+		<value id="-22" label="-22" />
+		<value id="-21" label="-21" />
+		<value id="-20" label="-20" />
+		<value id="-19" label="-19" />
+		<value id="-18" label="-18" />
+		<value id="-17" label="-17" />
+		<value id="-16" label="-16" />
+		<value id="-15" label="-15" />
+		<value id="-14" label="-14" />
+		<value id="-13" label="-13" />
+		<value id="-12" label="-12" />
+		<value id="-11" label="-11" />
+		<value id="-10" label="-10" />
+		<value id="-9" label="-9" />
+		<value id="-8" label="-8" />
+		<value id="-7" label="-7" />
+		<value id="-6" label="-6" />
+		<value id="-5" label="-5" />
+		<value id="-4" label="-4" />
+		<value id="-3" label="-3" />
+		<value id="-2" label="-2" />
+		<value id="-1" label="-1" />
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="31" label="31" />
+		<value id="32" label="32" />
+		<value id="33" label="33" />
+		<value id="34" label="34" />
+		<value id="35" label="35" />
+		<value id="36" label="36" />
+		<value id="37" label="37" />
+		<value id="38" label="38" />
+		<value id="39" label="39" />
+		<value id="40" label="40" />
+	</option>
+	<option key="pcsx_rearmed_konamigunadjusty" label="Konami Gun Y Axis Offset" default="0">
+		<value id="-40" label="-40" />
+		<value id="-39" label="-39" />
+		<value id="-38" label="-38" />
+		<value id="-37" label="-37" />
+		<value id="-36" label="-36" />
+		<value id="-35" label="-35" />
+		<value id="-34" label="-34" />
+		<value id="-33" label="-33" />
+		<value id="-32" label="-32" />
+		<value id="-31" label="-31" />
+		<value id="-30" label="-30" />
+		<value id="-29" label="-29" />
+		<value id="-28" label="-28" />
+		<value id="-27" label="-27" />
+		<value id="-26" label="-26" />
+		<value id="-25" label="-25" />
+		<value id="-24" label="-24" />
+		<value id="-23" label="-23" />
+		<value id="-22" label="-22" />
+		<value id="-21" label="-21" />
+		<value id="-20" label="-20" />
+		<value id="-19" label="-19" />
+		<value id="-18" label="-18" />
+		<value id="-17" label="-17" />
+		<value id="-16" label="-16" />
+		<value id="-15" label="-15" />
+		<value id="-14" label="-14" />
+		<value id="-13" label="-13" />
+		<value id="-12" label="-12" />
+		<value id="-11" label="-11" />
+		<value id="-10" label="-10" />
+		<value id="-9" label="-9" />
+		<value id="-8" label="-8" />
+		<value id="-7" label="-7" />
+		<value id="-6" label="-6" />
+		<value id="-5" label="-5" />
+		<value id="-4" label="-4" />
+		<value id="-3" label="-3" />
+		<value id="-2" label="-2" />
+		<value id="-1" label="-1" />
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="31" label="31" />
+		<value id="32" label="32" />
+		<value id="33" label="33" />
+		<value id="34" label="34" />
+		<value id="35" label="35" />
+		<value id="36" label="36" />
+		<value id="37" label="37" />
+		<value id="38" label="38" />
+		<value id="39" label="39" />
+		<value id="40" label="40" />
+	</option>
+	<option key="pcsx_rearmed_gunconadjustx" label="Guncon X Axis Offset" default="0">
+		<value id="-40" label="-40" />
+		<value id="-39" label="-39" />
+		<value id="-38" label="-38" />
+		<value id="-37" label="-37" />
+		<value id="-36" label="-36" />
+		<value id="-35" label="-35" />
+		<value id="-34" label="-34" />
+		<value id="-33" label="-33" />
+		<value id="-32" label="-32" />
+		<value id="-31" label="-31" />
+		<value id="-30" label="-30" />
+		<value id="-29" label="-29" />
+		<value id="-28" label="-28" />
+		<value id="-27" label="-27" />
+		<value id="-26" label="-26" />
+		<value id="-25" label="-25" />
+		<value id="-24" label="-24" />
+		<value id="-23" label="-23" />
+		<value id="-22" label="-22" />
+		<value id="-21" label="-21" />
+		<value id="-20" label="-20" />
+		<value id="-19" label="-19" />
+		<value id="-18" label="-18" />
+		<value id="-17" label="-17" />
+		<value id="-16" label="-16" />
+		<value id="-15" label="-15" />
+		<value id="-14" label="-14" />
+		<value id="-13" label="-13" />
+		<value id="-12" label="-12" />
+		<value id="-11" label="-11" />
+		<value id="-10" label="-10" />
+		<value id="-9" label="-9" />
+		<value id="-8" label="-8" />
+		<value id="-7" label="-7" />
+		<value id="-6" label="-6" />
+		<value id="-5" label="-5" />
+		<value id="-4" label="-4" />
+		<value id="-3" label="-3" />
+		<value id="-2" label="-2" />
+		<value id="-1" label="-1" />
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="31" label="31" />
+		<value id="32" label="32" />
+		<value id="33" label="33" />
+		<value id="34" label="34" />
+		<value id="35" label="35" />
+		<value id="36" label="36" />
+		<value id="37" label="37" />
+		<value id="38" label="38" />
+		<value id="39" label="39" />
+		<value id="40" label="40" />
+	</option>
+	<option key="pcsx_rearmed_gunconadjusty" label="Guncon Y Axis Offset" default="0">
+		<value id="-40" label="-40" />
+		<value id="-39" label="-39" />
+		<value id="-38" label="-38" />
+		<value id="-37" label="-37" />
+		<value id="-36" label="-36" />
+		<value id="-35" label="-35" />
+		<value id="-34" label="-34" />
+		<value id="-33" label="-33" />
+		<value id="-32" label="-32" />
+		<value id="-31" label="-31" />
+		<value id="-30" label="-30" />
+		<value id="-29" label="-29" />
+		<value id="-28" label="-28" />
+		<value id="-27" label="-27" />
+		<value id="-26" label="-26" />
+		<value id="-25" label="-25" />
+		<value id="-24" label="-24" />
+		<value id="-23" label="-23" />
+		<value id="-22" label="-22" />
+		<value id="-21" label="-21" />
+		<value id="-20" label="-20" />
+		<value id="-19" label="-19" />
+		<value id="-18" label="-18" />
+		<value id="-17" label="-17" />
+		<value id="-16" label="-16" />
+		<value id="-15" label="-15" />
+		<value id="-14" label="-14" />
+		<value id="-13" label="-13" />
+		<value id="-12" label="-12" />
+		<value id="-11" label="-11" />
+		<value id="-10" label="-10" />
+		<value id="-9" label="-9" />
+		<value id="-8" label="-8" />
+		<value id="-7" label="-7" />
+		<value id="-6" label="-6" />
+		<value id="-5" label="-5" />
+		<value id="-4" label="-4" />
+		<value id="-3" label="-3" />
+		<value id="-2" label="-2" />
+		<value id="-1" label="-1" />
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="31" label="31" />
+		<value id="32" label="32" />
+		<value id="33" label="33" />
+		<value id="34" label="34" />
+		<value id="35" label="35" />
+		<value id="36" label="36" />
+		<value id="37" label="37" />
+		<value id="38" label="38" />
+		<value id="39" label="39" />
+		<value id="40" label="40" />
+	</option>
+	<option key="pcsx_rearmed_gunconadjustratiox" label="Guncon X Axis Response" default="1.00">
+		<value id="0.75" label="0.75" />
+		<value id="0.76" label="0.76" />
+		<value id="0.77" label="0.77" />
+		<value id="0.78" label="0.78" />
+		<value id="0.79" label="0.79" />
+		<value id="0.80" label="0.80" />
+		<value id="0.81" label="0.81" />
+		<value id="0.82" label="0.82" />
+		<value id="0.83" label="0.83" />
+		<value id="0.84" label="0.84" />
+		<value id="0.85" label="0.85" />
+		<value id="0.86" label="0.86" />
+		<value id="0.87" label="0.87" />
+		<value id="0.88" label="0.88" />
+		<value id="0.89" label="0.89" />
+		<value id="0.90" label="0.90" />
+		<value id="0.91" label="0.91" />
+		<value id="0.92" label="0.92" />
+		<value id="0.93" label="0.93" />
+		<value id="0.94" label="0.94" />
+		<value id="0.95" label="0.95" />
+		<value id="0.96" label="0.96" />
+		<value id="0.97" label="0.97" />
+		<value id="0.98" label="0.98" />
+		<value id="0.99" label="0.99" />
+		<value id="1.00" label="1.00" />
+		<value id="1.01" label="1.01" />
+		<value id="1.02" label="1.02" />
+		<value id="1.03" label="1.03" />
+		<value id="1.04" label="1.04" />
+		<value id="1.05" label="1.05" />
+		<value id="1.06" label="1.06" />
+		<value id="1.07" label="1.07" />
+		<value id="1.08" label="1.08" />
+		<value id="1.09" label="1.09" />
+		<value id="1.10" label="1.10" />
+		<value id="1.11" label="1.11" />
+		<value id="1.12" label="1.12" />
+		<value id="1.13" label="1.13" />
+		<value id="1.14" label="1.14" />
+		<value id="1.15" label="1.15" />
+		<value id="1.16" label="1.16" />
+		<value id="1.17" label="1.17" />
+		<value id="1.18" label="1.18" />
+		<value id="1.19" label="1.19" />
+		<value id="1.20" label="1.20" />
+		<value id="1.21" label="1.21" />
+		<value id="1.22" label="1.22" />
+		<value id="1.23" label="1.23" />
+		<value id="1.24" label="1.24" />
+		<value id="1.25" label="1.25" />
+	</option>
+	<option key="pcsx_rearmed_gunconadjustratioy" label="Guncon Y Axis Response" default="1.00">
+		<value id="0.75" label="0.75" />
+		<value id="0.76" label="0.76" />
+		<value id="0.77" label="0.77" />
+		<value id="0.78" label="0.78" />
+		<value id="0.79" label="0.79" />
+		<value id="0.80" label="0.80" />
+		<value id="0.81" label="0.81" />
+		<value id="0.82" label="0.82" />
+		<value id="0.83" label="0.83" />
+		<value id="0.84" label="0.84" />
+		<value id="0.85" label="0.85" />
+		<value id="0.86" label="0.86" />
+		<value id="0.87" label="0.87" />
+		<value id="0.88" label="0.88" />
+		<value id="0.89" label="0.89" />
+		<value id="0.90" label="0.90" />
+		<value id="0.91" label="0.91" />
+		<value id="0.92" label="0.92" />
+		<value id="0.93" label="0.93" />
+		<value id="0.94" label="0.94" />
+		<value id="0.95" label="0.95" />
+		<value id="0.96" label="0.96" />
+		<value id="0.97" label="0.97" />
+		<value id="0.98" label="0.98" />
+		<value id="0.99" label="0.99" />
+		<value id="1.00" label="1.00" />
+		<value id="1.01" label="1.01" />
+		<value id="1.02" label="1.02" />
+		<value id="1.03" label="1.03" />
+		<value id="1.04" label="1.04" />
+		<value id="1.05" label="1.05" />
+		<value id="1.06" label="1.06" />
+		<value id="1.07" label="1.07" />
+		<value id="1.08" label="1.08" />
+		<value id="1.09" label="1.09" />
+		<value id="1.10" label="1.10" />
+		<value id="1.11" label="1.11" />
+		<value id="1.12" label="1.12" />
+		<value id="1.13" label="1.13" />
+		<value id="1.14" label="1.14" />
+		<value id="1.15" label="1.15" />
+		<value id="1.16" label="1.16" />
+		<value id="1.17" label="1.17" />
+		<value id="1.18" label="1.18" />
+		<value id="1.19" label="1.19" />
+		<value id="1.20" label="1.20" />
+		<value id="1.21" label="1.21" />
+		<value id="1.22" label="1.22" />
+		<value id="1.23" label="1.23" />
+		<value id="1.24" label="1.24" />
+		<value id="1.25" label="1.25" />
+	</option>
+	<option key="pcsx_rearmed_icache_emulation" label="Instruction Cache Emulation" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="pcsx_rearmed_exception_emulation" label="Exception and Breakpoint Emulation" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_cd_turbo" label="Turbo CD" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_nocompathacks" label="Disable Automatic Compatibility Hacks" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_nosmccheck" label="(Speed Hack) Disable SMC Checks" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_gteregsunneeded" label="(Speed Hack) Assume GTE Registers Unneeded" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_nogteflags" label="(Speed Hack) Disable GTE Flags" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="pcsx_rearmed_nostalls" label="Disable CPU/GTE Stalls" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+</coreOptions>

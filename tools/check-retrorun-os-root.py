@@ -61,7 +61,7 @@ if args.initramfs:
     require('/splash/splash-640.png')
     actual = set()
 else:
-    for name in ('retrorun', 'retrorun-launcher', 'retrorun-launcher-session', 'retrorun-scraper', 'retrorun-module-probe', 'retrorun-device'):
+    for name in ('retrorun', 'retrorun-launcher', 'retrorun-launcher-session', 'retrorun-scraper', 'retrorun-core-manager', 'retrorun-library-service', 'retrorun-system-service', 'retrorun-module-probe', 'retrorun-device'):
         require('/usr/bin/' + name)
     for name in ('mkfs.exfat', 'fsck.exfat'):
         require('/usr/sbin/' + name)
@@ -122,6 +122,31 @@ else:
     actual = {p.name for p in (root/'system/cores').glob('*.so')}
     if actual != expected:
         errors.append('Core allowlist mismatch: missing=%s unexpected=%s' % (sorted(expected-actual), sorted(actual-expected)))
+    require('/usr/share/licenses/retrorun-core-manager/COPYING')
+    require('/usr/share/licenses/retrorun-library-service/COPYING')
+    require('/usr/share/licenses/retrorun-system-service/COPYING')
+    manifest = target('/usr/share/retrorun-core-manager/manifest.json')
+    if not manifest:
+        errors.append('Missing core option audit manifest')
+    else:
+        try:
+            records = json.loads(manifest.read_text())['cores']
+            if set(records) != actual:
+                errors.append('Core option catalog allowlist mismatch')
+            for name in sorted(actual):
+                core = root/'system/cores'/name
+                catalog = target('/usr/share/retrorun-core-manager/core-options/'+name+'.xml')
+                if not catalog:
+                    errors.append('Missing core option catalog: '+name)
+                    continue
+                metadata = ET.parse(catalog).getroot()
+                if (metadata.get('core') != name or metadata.get('bytes') != str(core.stat().st_size)
+                    or metadata.get('modified') != str(core.stat().st_mtime_ns//1_000_000_000*1_000_000_000)
+                    or len(metadata.findall('option')) != records[name]['options']
+                    or hashlib.sha256(core.read_bytes()).hexdigest() != records[name]['core_sha256']):
+                    errors.append('Core option catalog identity mismatch: '+name)
+        except (ValueError, KeyError, ET.ParseError):
+            errors.append('Invalid core option audit manifest/catalog')
     config = root/'usr/config/retrorun-launcher/es_systems.cfg'
     if config.is_file():
         systems = ET.parse(config).getroot().findall('system')
@@ -143,6 +168,8 @@ else:
             for key, value in [('systemCores', '/system/cores'), ('userCores', '/storage/cores')]:
                 if launch.findtext(key) != value:
                     errors.append('Incorrect core search path: ' + key)
+            if launch.findtext('coreOptions') != '/usr/share/retrorun-core-manager/core-options':
+                errors.append('Incorrect core option catalog path')
     else:
         errors.append('Missing systems configuration')
     require('/usr/lib/systemd/system/multi-user.target.wants/retrorun-launcher.service')

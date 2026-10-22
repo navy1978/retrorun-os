@@ -1,0 +1,13 @@
+diff --git a/src/globals.cpp b/src/globals.cpp
+index 990e799..b4331ca 100755
+--- a/src/globals.cpp
++++ b/src/globals.cpp
+@@ -27,7 +27,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ #include <unistd.h>
+ 
+ 
+-std::string release = "3.2.3";
++std::string release = "3.2.4";
+ 
+ 
+ 
