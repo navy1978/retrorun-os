@@ -1,0 +1,1278 @@
+<?xml version="1.0"?>
+<coreOptions core="virtualjaguar_libretro.so" bytes="1228600" modified="1792764191000000000" extensions="j64|jag|rom|abs|cof|bin|prg|cue|cdi" needFullpath="false" blockExtract="false" library="Virtual Jaguar" version="v3.3.0 363f640f-dirty">
+	<option key="virtualjaguar_usefastblitter" label="Blitter" default="disabled">
+		<value id="disabled" label="Accurate" />
+		<value id="enabled" label="Fast" />
+	</option>
+	<option key="virtualjaguar_true_color" label="True Color (Gouraud Precision)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="virtualjaguar_internal_resolution" label="Internal Resolution (Restart Required)" default="1x">
+		<value id="1x" label="1x (native)" />
+		<value id="2x" label="2x" />
+	</option>
+	<option key="virtualjaguar_pertitle_defaults" label="Per-Title Enhancement Defaults" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="virtualjaguar_blit_memo" label="Blit Memoization (Per-Title)" default="disabled">
+		<value id="disabled" label="Disabled" />
+		<value id="enabled" label="Enabled" />
+		<value id="verify" label="Verify (debug, no speedup)" />
+	</option>
+	<option key="virtualjaguar_crash_detect" label="Crash Detect" default="enabled">
+		<value id="enabled" label="Enabled" />
+		<value id="disabled" label="Disabled" />
+		<value id="verbose" label="Enabled (verbose / heartbeat)" />
+	</option>
+	<option key="virtualjaguar_m68k_clock_scale" label="M68K Clock Scale (Overclock)" default="1x">
+		<value id="0.5x" label="0.5x" />
+		<value id="1x" label="1x (stock)" />
+		<value id="1.5x" label="1.5x" />
+		<value id="2x" label="2x" />
+		<value id="3x" label="3x" />
+	</option>
+	<option key="virtualjaguar_risc_clock_scale" label="RISC (GPU/DSP) Clock Scale (Overclock)" default="1x">
+		<value id="0.5x" label="0.5x" />
+		<value id="1x" label="1x (stock)" />
+		<value id="1.5x" label="1.5x" />
+		<value id="2x" label="2x" />
+	</option>
+	<option key="virtualjaguar_dram_timing" label="DRAM Timing (Experimental)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="virtualjaguar_gpu_pipeline_timing" label="GPU Pipeline Timing (Experimental)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="virtualjaguar_blitter_timing" label="Blitter Bus Timing (Experimental)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="virtualjaguar_netlink" label="Network Link (JagLink / CatBox)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="loopback" label="Loopback (echo to self)" />
+		<value id="tcp_server" label="TCP Host (listen)" />
+		<value id="tcp_client" label="TCP Client (connect)" />
+	</option>
+	<option key="virtualjaguar_netlink_host" label="Network Link Host (TCP Client)" default="127.0.0.1">
+		<value id="127.0.0.1" label="127.0.0.1 (localhost)" />
+		<value id="jaghub.local" label="jaghub.local (host machine named 'jaghub' on the LAN)" />
+		<value id="vj_netlink.txt" label="From file (vj_netlink.txt in system dir)" />
+	</option>
+	<option key="virtualjaguar_netlink_port" label="Network Link Port" default="42171">
+		<value id="42171" label="42171" />
+		<value id="42172" label="42172" />
+		<value id="42173" label="42173" />
+		<value id="42174" label="42174" />
+	</option>
+	<option key="virtualjaguar_netlink_wait" label="Network Link Latency Hiding" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="virtualjaguar_cd_trace" label="CD Trace (Diagnostic)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="virtualjaguar_bios" label="BIOS (Cartridges)" default="disabled">
+		<value id="disabled" label="HLE" />
+		<value id="enabled" label="Real" />
+	</option>
+	<option key="virtualjaguar_jgd" label="Jaguar GameDrive (Restart)" default="auto">
+		<value id="auto" label="Auto (images over 6 MB)" />
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="Enabled (force, for GD-locked images)" />
+	</option>
+	<option key="virtualjaguar_pal" label="PAL (Restart)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="virtualjaguar_cd_bios_type" label="CD BIOS Type (Restart)" default="retail">
+		<value id="retail" label="Retail" />
+		<value id="dev" label="Developer" />
+	</option>
+	<option key="virtualjaguar_cd_boot_mode" label="CD Boot Mode (Restart)" default="hle">
+		<value id="hle" label="HLE (Recommended)" />
+		<value id="auto" label="Auto (Real BIOS)" />
+		<value id="bios" label="Real BIOS (Included, Experimental)" />
+	</option>
+	<option key="virtualjaguar_cd_read_speed" label="CD Read Speed (HLE Boot Mode Only)" default="2x">
+		<value id="1x" label="1x (150 KB/s)" />
+		<value id="2x" label="2x (Accurate)" />
+		<value id="4x" label="4x" />
+		<value id="8x" label="8x" />
+		<value id="instant" label="Instant" />
+	</option>
+	<option key="virtualjaguar_memory_track" label="Memory Track (Restart)" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="virtualjaguar_alt_inputs" label="Enable Core Options Remapping" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="virtualjaguar_p1_numpad_to_kb" label="Port 1 > Numpad Buttons to Keyboard Keys" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="numbers" label="Number Row Keys" />
+		<value id="keypad" label="Keypad Keys" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_up" label="Port 1 > RetroPad Up" default="up">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_down" label="Port 1 > RetroPad Down" default="down">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_left" label="Port 1 > RetroPad Left" default="left">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_right" label="Port 1 > RetroPad Right" default="right">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_a" label="Port 1 > RetroPad A" default="btn_a">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_b" label="Port 1 > RetroPad B" default="btn_b">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_x" label="Port 1 > RetroPad X" default="num_0">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_y" label="Port 1 > RetroPad Y" default="btn_c">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_select" label="Port 1 > RetroPad Select" default="pause">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_start" label="Port 1 > RetroPad Start" default="option">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_l1" label="Port 1 > RetroPad L1" default="num_1">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_r1" label="Port 1 > RetroPad R1" default="num_2">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_l2" label="Port 1 > RetroPad L2" default="num_3">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_r2" label="Port 1 > RetroPad R2" default="num_4">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_l3" label="Port 1 > RetroPad L3" default="num_5">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_r3" label="Port 1 > RetroPad R3" default="num_6">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_analog_lu" label="Port 1 > RetroPad Left Analog Up" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_analog_ld" label="Port 1 > RetroPad Left Analog Down" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_analog_ll" label="Port 1 > RetroPad Left Analog Left" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_analog_lr" label="Port 1 > RetroPad Left Analog Right" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_analog_ru" label="Port 1 > RetroPad Right Analog Up" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_analog_rd" label="Port 1 > RetroPad Right Analog Down" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_analog_rl" label="Port 1 > RetroPad Right Analog Left" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p1_retropad_analog_rr" label="Port 1 > RetroPad Right Analog Right" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_numpad_to_kb" label="Port 2 > Numpad Buttons to Keyboard Keys" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="numbers" label="Number Row Keys" />
+		<value id="keypad" label="Keypad Keys" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_up" label="Port 2 > RetroPad Up" default="up">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_down" label="Port 2 > RetroPad Down" default="down">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_left" label="Port 2 > RetroPad Left" default="left">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_right" label="Port 2 > RetroPad Right" default="right">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_a" label="Port 2 > RetroPad A" default="btn_a">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_b" label="Port 2 > RetroPad B" default="btn_b">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_x" label="Port 2 > RetroPad X" default="num_0">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_y" label="Port 2 > RetroPad Y" default="btn_c">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_select" label="Port 2 > RetroPad Select" default="pause">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_start" label="Port 2 > RetroPad Start" default="option">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_l1" label="Port 2 > RetroPad L1" default="num_1">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_r1" label="Port 2 > RetroPad R1" default="num_2">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_l2" label="Port 2 > RetroPad L2" default="num_3">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_r2" label="Port 2 > RetroPad R2" default="num_4">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_l3" label="Port 2 > RetroPad L3" default="num_5">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_r3" label="Port 2 > RetroPad R3" default="num_6">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_analog_lu" label="Port 2 > RetroPad Left Analog Up" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_analog_ld" label="Port 2 > RetroPad Left Analog Down" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_analog_ll" label="Port 2 > RetroPad Left Analog Left" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_analog_lr" label="Port 2 > RetroPad Left Analog Right" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_analog_ru" label="Port 2 > RetroPad Right Analog Up" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_analog_rd" label="Port 2 > RetroPad Right Analog Down" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_analog_rl" label="Port 2 > RetroPad Right Analog Left" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+	<option key="virtualjaguar_p2_retropad_analog_rr" label="Port 2 > RetroPad Right Analog Right" default="---">
+		<value id="up" label="Up" />
+		<value id="down" label="Down" />
+		<value id="left" label="Left" />
+		<value id="right" label="Right" />
+		<value id="btn_a" label="A" />
+		<value id="btn_b" label="B" />
+		<value id="btn_c" label="C" />
+		<value id="pause" label="Pause" />
+		<value id="option" label="Option" />
+		<value id="num_0" label="Numpad 0" />
+		<value id="num_1" label="Numpad 1" />
+		<value id="num_2" label="Numpad 2" />
+		<value id="num_3" label="Numpad 3" />
+		<value id="num_4" label="Numpad 4" />
+		<value id="num_5" label="Numpad 5" />
+		<value id="num_6" label="Numpad 6" />
+		<value id="num_7" label="Numpad 7" />
+		<value id="num_8" label="Numpad 8" />
+		<value id="num_9" label="Numpad 9" />
+		<value id="star" label="Numpad *" />
+		<value id="hash" label="Numpad #" />
+		<value id="---" label="---" />
+	</option>
+</coreOptions>

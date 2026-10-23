@@ -14,6 +14,7 @@ makeinstall_target() {
   cp es_systems.cfg "${INSTALL}/usr/config/retrorun-launcher/"
   cp retrorun.cfg "${INSTALL}/usr/config/retrorun/"
   cp "${ROOT}/packages/amberelec/SDL_GameControllerDB/gamecontrollerdb.txt" "${INSTALL}/usr/config/SDL-GameControllerDB/"
+  cp system-profile-baseline.xml "${INSTALL}/usr/share/retrorun-os/"
   cp setup.sh fs-resize mount-games games-ready "${INSTALL}/usr/lib/retrorun-os/"
   cp "${DISTRO_DIR}/${DISTRO}/branding/retrorun-os-logo.png" "${INSTALL}/usr/share/retrorun-os/"
   "${TOOLCHAIN}/bin/python3" "${ROOT}/tools/generate-retrorun-systems.py" \
@@ -68,5 +69,9 @@ defaults.ctl.card 0
   mkdir -p "${INSTALL}/usr/lib/systemd/system/systemd-hwdb-update.service.d"
   cp "${PKG_DIR}/system.d/systemd-hwdb-update.service.d/10-retrorun-vendor.conf" \
     "${INSTALL}/usr/lib/systemd/system/systemd-hwdb-update.service.d/"
+  mkdir -p "${INSTALL}/usr/lib/systemd/system/systemd-timesyncd.service.d"
+  cp "${PKG_DIR}/system.d/systemd-timesyncd.service.d/20-manual-clock.conf" "${INSTALL}/usr/lib/systemd/system/systemd-timesyncd.service.d/"
+  cp "${PKG_DIR}/system.d/retrorun-manual-clock.service" "${INSTALL}/usr/lib/systemd/system/"
+  enable_service retrorun-manual-clock.service
   enable_service retrorun-launcher.service
 }

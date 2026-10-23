@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='utf-8'?>
+<systemList>
+  <system>
+    <name>gb</name>
+    <extension>.gb</extension>
+  </system>
+  <system>
+    <name>gbc</name>
+    <extension>.gbc</extension>
+  </system>
+  <system>
+    <name>gba</name>
+    <extension>.gba</extension>
+  </system>
+  <system>
+    <name>snes</name>
+    <extension>.sfc .smc .zip</extension>
+  </system>
+  <system>
+    <name>psx</name>
+    <extension>.cue .chd .pbp .m3u</extension>
+  </system>
+  <system>
+    <name>megadrive</name>
+    <extension>.md .gen .bin</extension>
+  </system>
+  <system>
+    <name>mastersystem</name>
+    <extension>.sms</extension>
+  </system>
+  <system>
+    <name>gamegear</name>
+    <extension>.gg</extension>
+  </system>
+  <system>
+    <name>segacd</name>
+    <extension>.cue .chd</extension>
+  </system>
+  <system>
+    <name>sega32x</name>
+    <extension>.32x</extension>
+  </system>
+  <system>
+    <name>atari2600</name>
+    <extension>.a26 .bin</extension>
+  </system>
+  <system>
+    <name>nes</name>
+    <extension>.nes .zip</extension>
+  </system>
+  <system>
+    <name>dreamcast</name>
+    <extension>.chd .gdi .cdi .cue .m3u</extension>
+  </system>
+</systemList>

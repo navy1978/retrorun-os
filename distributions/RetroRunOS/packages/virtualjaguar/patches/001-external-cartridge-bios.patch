@@ -1,0 +1,26 @@
+--- a/libretro.c
++++ b/libretro.c
+@@ -1917,6 +1917,23 @@
+          stage_cd_bios();
+    }
+ 
++   /* RetroRun OS ships no firmware dump. Keep cartridge HLE available;
++    * a user-selected real boot ROM must come from the user system folder. */
++   memset(jaguarBootROM, 0, 0x20000);
++   if (vjs.useJaguarBIOS)
++   {
++      const char *system_dir = NULL;
++      bool loaded = false;
++      if (environ_cb(RETRO_ENVIRONMENT_GET_SYSTEM_DIRECTORY, &system_dir) && system_dir)
++      {
++         char path[4096];
++         snprintf(path, sizeof(path), "%s/jagboot.rom", system_dir);
++         FILE *bios = fopen(path, "rb");
++         if (bios) { loaded = fread(jaguarBootROM, 1, 0x20000, bios) == 0x20000 && fgetc(bios) == EOF; fclose(bios); }
++      }
++      if (!loaded) { memset(jaguarBootROM, 0, 0x20000); vjs.useJaguarBIOS = false; LOG_WRN("External jagboot.rom unavailable; using cartridge HLE\n"); }
++   }
++
+    /* Resolve boot configuration — single source of truth for which
+     * strategy (cart / HLE / real BIOS) we will dispatch to below. */
+    ResolveBootConfig(&bootConfig, jaguar_cd_mode, cd_bios_loaded_externally,

@@ -1,0 +1,10 @@
+--- a/dosbox_pure_libretro.cpp
++++ b/dosbox_pure_libretro.cpp
+@@ -2198,6 +2198,7 @@
+ 	retro_core_option_v2_definition& def = option_defs[idx];
+ 	retro_variable var = { def.key };
+ 	const char* v = (environ_cb && environ_cb(RETRO_ENVIRONMENT_GET_VARIABLE, &var) && var.value ? var.value : def.default_value);
++	if (!v) v = (def.values[0].value ? def.values[0].value : "");
+ 	if (!was_modified) return v;
+ 	Bit32u oldhash = (Bit32u)(size_t)(void*)def.values[RETRO_NUM_CORE_OPTION_VALUES_MAX-3].label, newhash = BaseStringToPointerHashMap::Hash(v);
+ 	if (oldhash && oldhash != newhash) *was_modified = true;

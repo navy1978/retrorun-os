@@ -1,0 +1,782 @@
+<?xml version="1.0"?>
+<coreOptions core="dosbox_pure_libretro.so" bytes="5646600" modified="1792764192000000000" extensions="zip|dosz|exe|com|bat|iso|chd|cue|ins|img|ima|vhd|jrc|m3u|m3u8|conf|/" needFullpath="true" blockExtract="true" library="DOSBox-pure" version="1.0-preview6" capture="test-content">
+	<option key="dosbox_pure_force60fps" label="General > Force Output FPS" default="false">
+		<value id="false" label="Off" />
+		<value id="10" label="On (10 FPS)" />
+		<value id="15" label="On (15 FPS)" />
+		<value id="20" label="On (20 FPS)" />
+		<value id="30" label="On (30 FPS)" />
+		<value id="35" label="On (35 FPS)" />
+		<value id="50" label="On (50 FPS)" />
+		<value id="true" label="On (60 FPS)" />
+		<value id="70" label="On (70 FPS)" />
+		<value id="90" label="On (90 FPS)" />
+		<value id="120" label="On (120 FPS)" />
+		<value id="144" label="On (144 FPS)" />
+		<value id="240" label="On (240 FPS)" />
+		<value id="360" label="On (360 FPS)" />
+	</option>
+	<option key="dosbox_pure_savestate" label="General > Save States Support" default="on">
+		<value id="on" label="Enable save states" />
+		<value id="rewind" label="Enable save states with rewind" />
+		<value id="disabled" label="Disabled" />
+	</option>
+	<option key="dosbox_pure_strict_mode" label="General > Advanced > Use Strict Mode" default="false">
+		<value id="false" label="Off" />
+		<value id="true" label="On" />
+	</option>
+	<option key="dosbox_pure_conf" label="General > Advanced > Loading of dosbox.conf" default="false">
+		<value id="false" label="Disabled conf support (default)" />
+		<value id="inside" label="Try 'dosbox.conf' in the loaded content (ZIP or folder)" />
+		<value id="outside" label="Try '.conf' with same name as loaded content (next to ZIP or folder)" />
+	</option>
+	<option key="dosbox_pure_menu_time" label="General > Advanced > Start Menu" default="99">
+		<value id="99" label="Show at start, show again after game ends (default)" />
+		<value id="5" label="Show at start, exit emulator 5 seconds after auto started game ends" />
+		<value id="3" label="Show at start, exit emulator 3 seconds after auto started game ends" />
+		<value id="0" label="Show at start, exit emulator immediately after auto started game ends" />
+		<value id="-1" label="Ignore auto start setting, always show menu on startup and after game ends" />
+	</option>
+	<option key="dosbox_pure_menu_transparency" label="General > Advanced > Menu Transparency" default="70">
+		<value id="10" label="10%" />
+		<value id="20" label="20%" />
+		<value id="30" label="30%" />
+		<value id="40" label="40%" />
+		<value id="50" label="50%" />
+		<value id="60" label="60%" />
+		<value id="70" label="70%" />
+		<value id="80" label="80%" />
+		<value id="90" label="90%" />
+		<value id="100" label="100%" />
+	</option>
+	<option key="dosbox_pure_on_screen_keyboard" label="Input > Use L3 Button to Show Menu" default="true">
+		<value id="true" label="On (Default to Menu)" />
+		<value id="keyboard" label="On (Default to On-Screen Keyboard)" />
+		<value id="onlyosk" label="On (Only On-Screen Keyboard While in Game)" />
+		<value id="false" label="Off" />
+	</option>
+	<option key="dosbox_pure_mouse_input" label="Input > Mouse Input Mode" default="true">
+		<value id="true" label="Auto (default)" />
+		<value id="virtual" label="Virtual mouse movement" />
+		<value id="direct" label="Direct controlled mouse (not supported by all games)" />
+		<value id="pad" label="Touchpad mode (see description, best for touch screens)" />
+		<value id="false" label="Off (ignore mouse inputs)" />
+	</option>
+	<option key="dosbox_pure_mouse_wheel" label="Input > Bind Mouse Wheel To Key" default="67/68">
+		<value id="67/68" label="Left-Bracket/Right-Bracket" />
+		<value id="72/71" label="Comma/Period" />
+		<value id="79/82" label="Page-Up/Page-Down" />
+		<value id="78/81" label="Home/End" />
+		<value id="80/82" label="Delete/Page-Down" />
+		<value id="64/65" label="Minus/Equals" />
+		<value id="69/70" label="Semicolon/Quote" />
+		<value id="99/100" label="Numpad Minus/Plus" />
+		<value id="97/98" label="Numpad Divide/Multiply" />
+		<value id="84/85" label="Up/Down" />
+		<value id="83/86" label="Left/Right" />
+		<value id="11/13" label="Q/E" />
+		<value id="none" label="Disable" />
+	</option>
+	<option key="dosbox_pure_mouse_speed_factor" label="Input > Mouse Sensitivity" default="1.0">
+		<value id="0.2" label="20%" />
+		<value id="0.25" label="25%" />
+		<value id="0.3" label="30%" />
+		<value id="0.35" label="35%" />
+		<value id="0.4" label="40%" />
+		<value id="0.45" label="45%" />
+		<value id="0.5" label="50%" />
+		<value id="0.55" label="55%" />
+		<value id="0.6" label="60%" />
+		<value id="0.65" label="65%" />
+		<value id="0.7" label="70%" />
+		<value id="0.75" label="75%" />
+		<value id="0.8" label="80%" />
+		<value id="0.85" label="85%" />
+		<value id="0.9" label="90%" />
+		<value id="0.95" label="95%" />
+		<value id="1.0" label="100%" />
+		<value id="1.1" label="110%" />
+		<value id="1.2" label="120%" />
+		<value id="1.3" label="130%" />
+		<value id="1.4" label="140%" />
+		<value id="1.5" label="150%" />
+		<value id="1.6" label="160%" />
+		<value id="1.7" label="170%" />
+		<value id="1.8" label="180%" />
+		<value id="1.9" label="190%" />
+		<value id="2.0" label="200%" />
+		<value id="2.2" label="220%" />
+		<value id="2.4" label="240%" />
+		<value id="2.6" label="260%" />
+		<value id="2.8" label="280%" />
+		<value id="3.0" label="300%" />
+		<value id="3.2" label="320%" />
+		<value id="3.4" label="340%" />
+		<value id="3.6" label="360%" />
+		<value id="3.8" label="380%" />
+		<value id="4.0" label="400%" />
+		<value id="4.2" label="420%" />
+		<value id="4.4" label="440%" />
+		<value id="4.6" label="460%" />
+		<value id="4.8" label="480%" />
+		<value id="5.0" label="500%" />
+	</option>
+	<option key="dosbox_pure_mouse_speed_factor_x" label="Input > Advanced > Horizontal Mouse Sensitivity" default="1.0">
+		<value id="0.2" label="20%" />
+		<value id="0.25" label="25%" />
+		<value id="0.3" label="30%" />
+		<value id="0.35" label="35%" />
+		<value id="0.4" label="40%" />
+		<value id="0.45" label="45%" />
+		<value id="0.5" label="50%" />
+		<value id="0.55" label="55%" />
+		<value id="0.6" label="60%" />
+		<value id="0.65" label="65%" />
+		<value id="0.7" label="70%" />
+		<value id="0.75" label="75%" />
+		<value id="0.8" label="80%" />
+		<value id="0.85" label="85%" />
+		<value id="0.9" label="90%" />
+		<value id="0.95" label="95%" />
+		<value id="1.0" label="100%" />
+		<value id="1.1" label="110%" />
+		<value id="1.2" label="120%" />
+		<value id="1.3" label="130%" />
+		<value id="1.4" label="140%" />
+		<value id="1.5" label="150%" />
+		<value id="1.6" label="160%" />
+		<value id="1.7" label="170%" />
+		<value id="1.8" label="180%" />
+		<value id="1.9" label="190%" />
+		<value id="2.0" label="200%" />
+		<value id="2.2" label="220%" />
+		<value id="2.4" label="240%" />
+		<value id="2.6" label="260%" />
+		<value id="2.8" label="280%" />
+		<value id="3.0" label="300%" />
+		<value id="3.2" label="320%" />
+		<value id="3.4" label="340%" />
+		<value id="3.6" label="360%" />
+		<value id="3.8" label="380%" />
+		<value id="4.0" label="400%" />
+		<value id="4.2" label="420%" />
+		<value id="4.4" label="440%" />
+		<value id="4.6" label="460%" />
+		<value id="4.8" label="480%" />
+		<value id="5.0" label="500%" />
+	</option>
+	<option key="dosbox_pure_actionwheel_inputs" label="Input > Advanced > Action Wheel Inputs" default="14">
+		<value id="14" label="Right Stick, D-Pad, Mouse (Default)" />
+		<value id="6" label="Right Stick, D-Pad" />
+		<value id="10" label="Right Stick, Mouse" />
+		<value id="2" label="Right Stick" />
+		<value id="15" label="Both Sticks, D-Pad, Mouse" />
+		<value id="7" label="Both Sticks, D-Pad" />
+		<value id="11" label="Both Sticks, Mouse" />
+		<value id="3" label="Both Sticks" />
+		<value id="13" label="Left Stick, D-Pad, Mouse" />
+		<value id="5" label="Left Stick, D-Pad" />
+		<value id="9" label="Left Stick, Mouse" />
+		<value id="1" label="Left Stick" />
+		<value id="12" label="D-Pad, Mouse" />
+		<value id="4" label="D-Pad" />
+		<value id="8" label="Mouse" />
+	</option>
+	<option key="dosbox_pure_auto_mapping" label="Input > Advanced > Automatic Game Pad Mappings" default="true">
+		<value id="true" label="On (default)" />
+		<value id="notify" label="Enable with notification on game detection" />
+		<value id="false" label="Off" />
+	</option>
+	<option key="dosbox_pure_keyboard_layout" label="Input > Advanced > Keyboard Layout" default="us">
+		<value id="us" label="US (default)" />
+		<value id="uk" label="UK" />
+		<value id="be" label="Belgium" />
+		<value id="br" label="Brazil" />
+		<value id="hr" label="Croatia" />
+		<value id="cz243" label="Czech Republic" />
+		<value id="dk" label="Denmark" />
+		<value id="su" label="Finland" />
+		<value id="fr" label="France" />
+		<value id="gr" label="Germany" />
+		<value id="gk" label="Greece" />
+		<value id="hu" label="Hungary" />
+		<value id="is161" label="Iceland" />
+		<value id="it" label="Italy" />
+		<value id="nl" label="Netherlands" />
+		<value id="no" label="Norway" />
+		<value id="pl" label="Poland" />
+		<value id="po" label="Portugal" />
+		<value id="ru" label="Russia" />
+		<value id="sk" label="Slovakia" />
+		<value id="si" label="Slovenia" />
+		<value id="sp" label="Spain" />
+		<value id="sv" label="Sweden" />
+		<value id="sg" label="Switzerland (German)" />
+		<value id="sf" label="Switzerland (French)" />
+		<value id="tr" label="Turkey" />
+	</option>
+	<option key="dosbox_pure_joystick_analog_deadzone" label="Input > Advanced > Joystick Analog Deadzone" default="15">
+		<value id="0" label="0%" />
+		<value id="5" label="5%" />
+		<value id="10" label="10%" />
+		<value id="15" label="15%" />
+		<value id="20" label="20%" />
+		<value id="25" label="25%" />
+		<value id="30" label="30%" />
+		<value id="35" label="35%" />
+		<value id="40" label="40%" />
+	</option>
+	<option key="dosbox_pure_joystick_timed" label="Input > Advanced > Enable Joystick Timed Intervals" default="true">
+		<value id="true" label="On (default)" />
+		<value id="false" label="Off" />
+	</option>
+	<option key="dosbox_pure_cycles" label="Performance > Emulated Performance" default="auto">
+		<value id="auto" label="AUTO - DOSBox will try to detect performance needs (default)" />
+		<value id="max" label="MAX - Emulate as many instructions as possible" />
+		<value id="315" label="8086/8088, 4.77 MHz from 1980 (315 cps)" />
+		<value id="1320" label="286, 6 MHz from 1982 (1320 cps)" />
+		<value id="2750" label="286, 12.5 MHz from 1985 (2750 cps)" />
+		<value id="4720" label="386, 20 MHz from 1987 (4720 cps)" />
+		<value id="7800" label="386DX, 33 MHz from 1989 (7800 cps)" />
+		<value id="13400" label="486DX, 33 MHz from 1990 (13400 cps)" />
+		<value id="26800" label="486DX2, 66 MHz from 1992 (26800 cps)" />
+		<value id="77000" label="Pentium, 100 MHz from 1995 (77000 cps)" />
+		<value id="200000" label="Pentium II, 300 MHz from 1997 (200000 cps)" />
+		<value id="500000" label="Pentium III, 600 MHz from 1999 (500000 cps)" />
+		<value id="1000000" label="AMD Athlon, 1.2 GHz from 2000 (1000000 cps)" />
+	</option>
+	<option key="dosbox_pure_cycles_max" label="Performance > Detailed > Maximum Emulated Performance" default="none">
+		<value id="none" label="Unlimited" />
+		<value id="315" label="8086/8088, 4.77 MHz from 1980 (315 cps)" />
+		<value id="1320" label="286, 6 MHz from 1982 (1320 cps)" />
+		<value id="2750" label="286, 12.5 MHz from 1985 (2750 cps)" />
+		<value id="4720" label="386, 20 MHz from 1987 (4720 cps)" />
+		<value id="7800" label="386DX, 33 MHz from 1989 (7800 cps)" />
+		<value id="13400" label="486DX, 33 MHz from 1990 (13400 cps)" />
+		<value id="26800" label="486DX2, 66 MHz from 1992 (26800 cps)" />
+		<value id="77000" label="Pentium, 100 MHz from 1995 (77000 cps)" />
+		<value id="200000" label="Pentium II, 300 MHz from 1997 (200000 cps)" />
+		<value id="500000" label="Pentium III, 600 MHz from 1999 (500000 cps)" />
+		<value id="1000000" label="AMD Athlon, 1.2 GHz from 2000 (1000000 cps)" />
+	</option>
+	<option key="dosbox_pure_cycles_scale" label="Performance > Detailed > Performance Scale" default="1.0">
+		<value id="0.2" label="20%" />
+		<value id="0.25" label="25%" />
+		<value id="0.3" label="30%" />
+		<value id="0.35" label="35%" />
+		<value id="0.4" label="40%" />
+		<value id="0.45" label="45%" />
+		<value id="0.5" label="50%" />
+		<value id="0.55" label="55%" />
+		<value id="0.6" label="60%" />
+		<value id="0.65" label="65%" />
+		<value id="0.7" label="70%" />
+		<value id="0.75" label="75%" />
+		<value id="0.8" label="80%" />
+		<value id="0.85" label="85%" />
+		<value id="0.9" label="90%" />
+		<value id="0.95" label="95%" />
+		<value id="1.0" label="100%" />
+		<value id="1.05" label="105%" />
+		<value id="1.1" label="110%" />
+		<value id="1.15" label="115%" />
+		<value id="1.2" label="120%" />
+		<value id="1.25" label="125%" />
+		<value id="1.3" label="130%" />
+		<value id="1.35" label="135%" />
+		<value id="1.4" label="140%" />
+		<value id="1.45" label="145%" />
+		<value id="1.5" label="150%" />
+		<value id="1.55" label="155%" />
+		<value id="1.6" label="160%" />
+		<value id="1.65" label="165%" />
+		<value id="1.7" label="170%" />
+		<value id="1.75" label="175%" />
+		<value id="1.8" label="180%" />
+		<value id="1.85" label="185%" />
+		<value id="1.9" label="190%" />
+		<value id="1.95" label="195%" />
+		<value id="2.0" label="200%" />
+	</option>
+	<option key="dosbox_pure_cycle_limit" label="Performance > Detailed > Limit CPU Usage" default="1.0">
+		<value id="0.5" label="50%" />
+		<value id="0.51" label="51%" />
+		<value id="0.52" label="52%" />
+		<value id="0.53" label="53%" />
+		<value id="0.54" label="54%" />
+		<value id="0.55" label="55%" />
+		<value id="0.56" label="56%" />
+		<value id="0.57" label="57%" />
+		<value id="0.58" label="58%" />
+		<value id="0.59" label="59%" />
+		<value id="0.6" label="60%" />
+		<value id="0.61" label="61%" />
+		<value id="0.62" label="62%" />
+		<value id="0.63" label="63%" />
+		<value id="0.64" label="64%" />
+		<value id="0.65" label="65%" />
+		<value id="0.66" label="66%" />
+		<value id="0.67" label="67%" />
+		<value id="0.68" label="68%" />
+		<value id="0.69" label="69%" />
+		<value id="0.7" label="70%" />
+		<value id="0.71" label="71%" />
+		<value id="0.72" label="72%" />
+		<value id="0.73" label="73%" />
+		<value id="0.74" label="74%" />
+		<value id="0.75" label="75%" />
+		<value id="0.76" label="76%" />
+		<value id="0.77" label="77%" />
+		<value id="0.78" label="78%" />
+		<value id="0.79" label="79%" />
+		<value id="0.8" label="80%" />
+		<value id="0.81" label="81%" />
+		<value id="0.82" label="82%" />
+		<value id="0.83" label="83%" />
+		<value id="0.84" label="84%" />
+		<value id="0.85" label="85%" />
+		<value id="0.86" label="86%" />
+		<value id="0.87" label="87%" />
+		<value id="0.88" label="88%" />
+		<value id="0.89" label="89%" />
+		<value id="0.9" label="90%" />
+		<value id="0.91" label="91%" />
+		<value id="0.92" label="92%" />
+		<value id="0.93" label="93%" />
+		<value id="0.94" label="94%" />
+		<value id="0.95" label="95%" />
+		<value id="0.96" label="96%" />
+		<value id="0.97" label="97%" />
+		<value id="0.98" label="98%" />
+		<value id="0.99" label="99%" />
+		<value id="1.0" label="100%" />
+	</option>
+	<option key="dosbox_pure_perfstats" label="Performance > Advanced > Show Performance Statistics" default="none">
+		<value id="none" label="Disabled" />
+		<value id="simple" label="Simple" />
+		<value id="detailed" label="Detailed information" />
+	</option>
+	<option key="dosbox_pure_machine" label="Video > Emulated Graphics Chip (restart required)" default="svga">
+		<value id="svga" label="SVGA (Super Video Graphics Array) (default)" />
+		<value id="vga" label="VGA (Video Graphics Array)" />
+		<value id="ega" label="EGA (Enhanced Graphics Adapter)" />
+		<value id="cga" label="CGA (Color Graphics Adapter)" />
+		<value id="tandy" label="Tandy (Tandy Graphics Adapter)" />
+		<value id="hercules" label="Hercules (Hercules Graphics Card)" />
+		<value id="pcjr" label="PCjr" />
+	</option>
+	<option key="dosbox_pure_cga" label="Video > CGA Mode" default="early_auto">
+		<value id="early_auto" label="Early model, composite mode auto (default)" />
+		<value id="early_on" label="Early model, composite mode on" />
+		<value id="early_off" label="Early model, composite mode off" />
+		<value id="late_auto" label="Late model, composite mode auto" />
+		<value id="late_on" label="Late model, composite mode on" />
+		<value id="late_off" label="Late model, composite mode off" />
+	</option>
+	<option key="dosbox_pure_hercules" label="Video > Hercules Color Mode" default="white">
+		<value id="white" label="Black &amp; white (default)" />
+		<value id="amber" label="Black &amp; amber" />
+		<value id="green" label="Black &amp; green" />
+	</option>
+	<option key="dosbox_pure_svga" label="Video > SVGA Mode (restart required)" default="svga_s3">
+		<value id="svga_s3" label="S3 Trio64 (default)" />
+		<value id="vesa_nolfb" label="S3 Trio64 no-line buffer hack (reduces flickering in some games)" />
+		<value id="vesa_oldvbe" label="S3 Trio64 VESA 1.3" />
+		<value id="svga_et3000" label="Tseng Labs ET3000" />
+		<value id="svga_et4000" label="Tseng Labs ET4000" />
+		<value id="svga_paradise" label="Paradise PVGA1A" />
+	</option>
+	<option key="dosbox_pure_voodoo" label="Video > 3dfx Voodoo Emulation" default="8mb">
+		<value id="8mb" label="Enabled - 8MB memory (default)" />
+		<value id="12mb" label="Enabled - 12MB memory, Dual Texture" />
+		<value id="4mb" label="Enabled - 4MB memory, Low Resolution Only" />
+		<value id="off" label="Disabled" />
+	</option>
+	<option key="dosbox_pure_voodoo_perf" label="Video > 3dfx Voodoo Performance" default="auto">
+		<value id="auto" label="Auto (default)" />
+		<value id="4" label="Hardware OpenGL" />
+		<value id="1" label="Software Multi Threaded" />
+		<value id="3" label="Software Multi Threaded, low quality" />
+		<value id="2" label="Software Single Threaded, low quality" />
+		<value id="0" label="Software Single Threaded" />
+	</option>
+	<option key="dosbox_pure_voodoo_scale" label="Video > 3dfx Voodoo OpenGL Scaling" default="1">
+		<value id="1" label="1x" />
+		<value id="2" label="2x" />
+		<value id="3" label="3x" />
+		<value id="4" label="4x" />
+		<value id="5" label="5x" />
+		<value id="6" label="6x" />
+		<value id="7" label="7x" />
+		<value id="8" label="8x" />
+	</option>
+	<option key="dosbox_pure_voodoo_gamma" label="Video > 3dfx Voodoo Gamma Correction" default="-2">
+		<value id="-10" label="-10" />
+		<value id="-9" label="-9" />
+		<value id="-8" label="-8" />
+		<value id="-7" label="-7" />
+		<value id="-6" label="-6" />
+		<value id="-5" label="-5" />
+		<value id="-4" label="-4" />
+		<value id="-3" label="-3" />
+		<value id="-2" label="-2" />
+		<value id="-1" label="-1" />
+		<value id="0" label="None" />
+		<value id="1" label="+1" />
+		<value id="2" label="+2" />
+		<value id="3" label="+3" />
+		<value id="4" label="+4" />
+		<value id="5" label="+5" />
+		<value id="6" label="+6" />
+		<value id="7" label="+7" />
+		<value id="8" label="+8" />
+		<value id="9" label="+9" />
+		<value id="10" label="+10" />
+		<value id="999" label="Disable Gamma Correction" />
+	</option>
+	<option key="dosbox_pure_aspect_correction" label="Video > Aspect Ratio Correction" default="false">
+		<value id="false" label="Off (default)" />
+		<value id="true" label="On (single-scan)" />
+		<value id="doublescan" label="On (double-scan when applicable)" />
+		<value id="padded" label="Padded to 4:3 (single-scan)" />
+		<value id="padded-doublescan" label="Padded to 4:3 (double-scan when applicable)" />
+	</option>
+	<option key="dosbox_pure_overscan" label="Video > Overscan Border Size" default="0">
+		<value id="0" label="Off (default)" />
+		<value id="1" label="Small" />
+		<value id="2" label="Medium" />
+		<value id="3" label="Large" />
+	</option>
+	<option key="dosbox_pure_memory_size" label="System > Memory Size (restart required)" default="16">
+		<value id="none" label="Disable extended memory (no EMS/XMS)" />
+		<value id="4" label="4 MB" />
+		<value id="8" label="8 MB" />
+		<value id="16" label="16 MB (default)" />
+		<value id="24" label="24 MB" />
+		<value id="32" label="32 MB" />
+		<value id="48" label="48 MB" />
+		<value id="64" label="64 MB" />
+		<value id="96" label="96 MB" />
+		<value id="128" label="128 MB" />
+		<value id="224" label="224 MB" />
+		<value id="256" label="256 MB" />
+		<value id="512" label="512 MB" />
+		<value id="1024" label="1024 MB" />
+	</option>
+	<option key="dosbox_pure_modem" label="System > Modem Type" default="null">
+		<value id="null" label="Null Modem (Direct Serial)" />
+		<value id="dial" label="Dial-Up Modem (Hayes Standard)" />
+	</option>
+	<option key="dosbox_pure_cpu_type" label="System > CPU Type (restart required)" default="auto">
+		<value id="auto" label="Auto - Mixed feature set with maximum performance and compatibility" />
+		<value id="386" label="386 - 386 instruction with fast memory access" />
+		<value id="386_slow" label="386 (slow) - 386 instruction set with memory privilege checks" />
+		<value id="386_prefetch" label="386 (prefetch) - With prefetch queue emulation (only on 'auto' and 'normal' core)" />
+		<value id="486_slow" label="486 (slow) - 486 instruction set with memory privilege checks" />
+		<value id="pentium_slow" label="Pentium (slow) - 586 instruction set with memory privilege checks" />
+	</option>
+	<option key="dosbox_pure_cpu_core" label="System > Advanced > CPU Core" default="auto">
+		<value id="auto" label="Auto - Real-mode games use normal, protected-mode games use dynamic" />
+		<value id="dynamic" label="Dynamic - Dynamic recompilation (fast, using dynrec implementation)" />
+		<value id="normal" label="Normal (interpreter)" />
+		<value id="simple" label="Simple (interpreter optimized for old real-mode games)" />
+	</option>
+	<option key="dosbox_pure_bootos_ramdisk" label="System > Advanced > OS Disk Modifications (restart required)" default="false">
+		<value id="false" label="Keep (default)" />
+		<value id="true" label="Discard" />
+		<value id="diff" label="Save Difference Per Content" />
+	</option>
+	<option key="dosbox_pure_bootos_dfreespace" label="System > Advanced > Free Space on D: in OS (restart required)" default="1024">
+		<value id="1024" label="1GB (default)" />
+		<value id="2048" label="2GB" />
+		<value id="4096" label="4GB" />
+		<value id="8192" label="8GB" />
+		<value id="discard" label="Discard Changes to D:" />
+		<value id="hide" label="Disable D: Hard Disk (use only CD-ROM)" />
+	</option>
+	<option key="dosbox_pure_bootos_forcenormal" label="System > Advanced > Force Normal Core in OS" default="false">
+		<value id="false" label="Off (default)" />
+		<value id="true" label="On" />
+	</option>
+	<option key="dosbox_pure_audiorate" label="Audio > Audio Sample Rate (restart required)" default="48000">
+		<value id="48000" label="48000" />
+		<value id="44100" label="44100" />
+		<value id="32000" label="32000" />
+		<value id="22050" label="22050" />
+		<value id="16000" label="16000" />
+		<value id="11025" label="11025" />
+		<value id="8000" label="8000" />
+		<value id="49716" label="49716" />
+	</option>
+	<option key="dosbox_pure_sblaster_conf" label="Audio > SoundBlaster Settings" default="A220 I7 D1 H5">
+		<value id="A220 I7 D1 H5" label="Port 0x220, IRQ 7, 8-Bit DMA 1, 16-bit DMA 5" />
+		<value id="A220 I5 D1 H5" label="Port 0x220, IRQ 5, 8-Bit DMA 1, 16-bit DMA 5" />
+		<value id="A240 I7 D1 H5" label="Port 0x240, IRQ 7, 8-Bit DMA 1, 16-bit DMA 5" />
+		<value id="A240 I7 D3 H7" label="Port 0x240, IRQ 7, 8-Bit DMA 3, 16-bit DMA 7" />
+		<value id="A240 I2 D3 H7" label="Port 0x240, IRQ 2, 8-Bit DMA 3, 16-bit DMA 7" />
+		<value id="A240 I5 D3 H5" label="Port 0x240, IRQ 5, 8-Bit DMA 3, 16-bit DMA 5" />
+		<value id="A240 I5 D1 H5" label="Port 0x240, IRQ 5, 8-Bit DMA 1, 16-bit DMA 5" />
+		<value id="A240 I10 D3 H7" label="Port 0x240, IRQ 10, 8-Bit DMA 3, 16-bit DMA 7" />
+		<value id="A280 I10 D0 H6" label="Port 0x280, IRQ 10, 8-Bit DMA 0, 16-bit DMA 6" />
+		<value id="A280 I5 D1 H5" label="Port 0x280, IRQ 5, 8-Bit DMA 1, 16-bit DMA 5" />
+	</option>
+	<option key="dosbox_pure_midi" label="Audio > MIDI Output" default="disabled" />
+	<option key="dosbox_pure_volume_sb" label="Audio > Volume > Sound Blaster" default="frontend">
+		<value id="frontend" label="Frontend MIDI driver" />
+		<value id="disabled" label="Disabled" />
+	</option>
+	<option key="dosbox_pure_volume_midi" label="Audio > Volume > MIDI Synthesizer" default="1.0">
+		<value id="0.05" label="5%" />
+		<value id="0.1" label="10%" />
+		<value id="0.15" label="15%" />
+		<value id="0.2" label="20%" />
+		<value id="0.25" label="25%" />
+		<value id="0.3" label="30%" />
+		<value id="0.35" label="35%" />
+		<value id="0.4" label="40%" />
+		<value id="0.45" label="45%" />
+		<value id="0.5" label="50%" />
+		<value id="0.55" label="55%" />
+		<value id="0.6" label="60%" />
+		<value id="0.65" label="65%" />
+		<value id="0.7" label="70%" />
+		<value id="0.75" label="75%" />
+		<value id="0.8" label="80%" />
+		<value id="0.85" label="85%" />
+		<value id="0.9" label="90%" />
+		<value id="0.95" label="95%" />
+		<value id="1.0" label="100%" />
+		<value id="1.1" label="110%" />
+		<value id="1.2" label="120%" />
+		<value id="1.3" label="130%" />
+		<value id="1.4" label="140%" />
+		<value id="1.5" label="150%" />
+		<value id="1.6" label="160%" />
+		<value id="1.7" label="170%" />
+		<value id="1.8" label="180%" />
+		<value id="1.9" label="190%" />
+		<value id="2.0" label="200%" />
+		<value id="2.25" label="225%" />
+		<value id="2.5" label="250%" />
+		<value id="2.75" label="275%" />
+		<value id="3.0" label="300%" />
+		<value id="3.25" label="325%" />
+		<value id="3.5" label="350%" />
+		<value id="3.75" label="375%" />
+		<value id="4.0" label="400%" />
+		<value id="4.25" label="425%" />
+		<value id="4.5" label="450%" />
+		<value id="4.75" label="475%" />
+		<value id="5.0" label="500%" />
+	</option>
+	<option key="dosbox_pure_volume_adlib" label="Audio > Volume > Adlib" default="1.0">
+		<value id="0.05" label="5%" />
+		<value id="0.1" label="10%" />
+		<value id="0.15" label="15%" />
+		<value id="0.2" label="20%" />
+		<value id="0.25" label="25%" />
+		<value id="0.3" label="30%" />
+		<value id="0.35" label="35%" />
+		<value id="0.4" label="40%" />
+		<value id="0.45" label="45%" />
+		<value id="0.5" label="50%" />
+		<value id="0.55" label="55%" />
+		<value id="0.6" label="60%" />
+		<value id="0.65" label="65%" />
+		<value id="0.7" label="70%" />
+		<value id="0.75" label="75%" />
+		<value id="0.8" label="80%" />
+		<value id="0.85" label="85%" />
+		<value id="0.9" label="90%" />
+		<value id="0.95" label="95%" />
+		<value id="1.0" label="100%" />
+		<value id="1.1" label="110%" />
+		<value id="1.2" label="120%" />
+		<value id="1.3" label="130%" />
+		<value id="1.4" label="140%" />
+		<value id="1.5" label="150%" />
+		<value id="1.6" label="160%" />
+		<value id="1.7" label="170%" />
+		<value id="1.8" label="180%" />
+		<value id="1.9" label="190%" />
+		<value id="2.0" label="200%" />
+		<value id="2.25" label="225%" />
+		<value id="2.5" label="250%" />
+		<value id="2.75" label="275%" />
+		<value id="3.0" label="300%" />
+		<value id="3.25" label="325%" />
+		<value id="3.5" label="350%" />
+		<value id="3.75" label="375%" />
+		<value id="4.0" label="400%" />
+		<value id="4.25" label="425%" />
+		<value id="4.5" label="450%" />
+		<value id="4.75" label="475%" />
+		<value id="5.0" label="500%" />
+	</option>
+	<option key="dosbox_pure_volume_speaker" label="Audio > Volume > PC-Speaker" default="1.0">
+		<value id="0.05" label="5%" />
+		<value id="0.1" label="10%" />
+		<value id="0.15" label="15%" />
+		<value id="0.2" label="20%" />
+		<value id="0.25" label="25%" />
+		<value id="0.3" label="30%" />
+		<value id="0.35" label="35%" />
+		<value id="0.4" label="40%" />
+		<value id="0.45" label="45%" />
+		<value id="0.5" label="50%" />
+		<value id="0.55" label="55%" />
+		<value id="0.6" label="60%" />
+		<value id="0.65" label="65%" />
+		<value id="0.7" label="70%" />
+		<value id="0.75" label="75%" />
+		<value id="0.8" label="80%" />
+		<value id="0.85" label="85%" />
+		<value id="0.9" label="90%" />
+		<value id="0.95" label="95%" />
+		<value id="1.0" label="100%" />
+		<value id="1.1" label="110%" />
+		<value id="1.2" label="120%" />
+		<value id="1.3" label="130%" />
+		<value id="1.4" label="140%" />
+		<value id="1.5" label="150%" />
+		<value id="1.6" label="160%" />
+		<value id="1.7" label="170%" />
+		<value id="1.8" label="180%" />
+		<value id="1.9" label="190%" />
+		<value id="2.0" label="200%" />
+		<value id="2.25" label="225%" />
+		<value id="2.5" label="250%" />
+		<value id="2.75" label="275%" />
+		<value id="3.0" label="300%" />
+		<value id="3.25" label="325%" />
+		<value id="3.5" label="350%" />
+		<value id="3.75" label="375%" />
+		<value id="4.0" label="400%" />
+		<value id="4.25" label="425%" />
+		<value id="4.5" label="450%" />
+		<value id="4.75" label="475%" />
+		<value id="5.0" label="500%" />
+	</option>
+	<option key="dosbox_pure_volume_cdrom" label="Audio > Volume > CD-ROM Audio" default="1.0">
+		<value id="0.05" label="5%" />
+		<value id="0.1" label="10%" />
+		<value id="0.15" label="15%" />
+		<value id="0.2" label="20%" />
+		<value id="0.25" label="25%" />
+		<value id="0.3" label="30%" />
+		<value id="0.35" label="35%" />
+		<value id="0.4" label="40%" />
+		<value id="0.45" label="45%" />
+		<value id="0.5" label="50%" />
+		<value id="0.55" label="55%" />
+		<value id="0.6" label="60%" />
+		<value id="0.65" label="65%" />
+		<value id="0.7" label="70%" />
+		<value id="0.75" label="75%" />
+		<value id="0.8" label="80%" />
+		<value id="0.85" label="85%" />
+		<value id="0.9" label="90%" />
+		<value id="0.95" label="95%" />
+		<value id="1.0" label="100%" />
+		<value id="1.1" label="110%" />
+		<value id="1.2" label="120%" />
+		<value id="1.3" label="130%" />
+		<value id="1.4" label="140%" />
+		<value id="1.5" label="150%" />
+		<value id="1.6" label="160%" />
+		<value id="1.7" label="170%" />
+		<value id="1.8" label="180%" />
+		<value id="1.9" label="190%" />
+		<value id="2.0" label="200%" />
+		<value id="2.25" label="225%" />
+		<value id="2.5" label="250%" />
+		<value id="2.75" label="275%" />
+		<value id="3.0" label="300%" />
+		<value id="3.25" label="325%" />
+		<value id="3.5" label="350%" />
+		<value id="3.75" label="375%" />
+		<value id="4.0" label="400%" />
+		<value id="4.25" label="425%" />
+		<value id="4.5" label="450%" />
+		<value id="4.75" label="475%" />
+		<value id="5.0" label="500%" />
+	</option>
+	<option key="dosbox_pure_volume_other" label="Audio > Volume > Other Devices" default="1.0">
+		<value id="0.05" label="5%" />
+		<value id="0.1" label="10%" />
+		<value id="0.15" label="15%" />
+		<value id="0.2" label="20%" />
+		<value id="0.25" label="25%" />
+		<value id="0.3" label="30%" />
+		<value id="0.35" label="35%" />
+		<value id="0.4" label="40%" />
+		<value id="0.45" label="45%" />
+		<value id="0.5" label="50%" />
+		<value id="0.55" label="55%" />
+		<value id="0.6" label="60%" />
+		<value id="0.65" label="65%" />
+		<value id="0.7" label="70%" />
+		<value id="0.75" label="75%" />
+		<value id="0.8" label="80%" />
+		<value id="0.85" label="85%" />
+		<value id="0.9" label="90%" />
+		<value id="0.95" label="95%" />
+		<value id="1.0" label="100%" />
+		<value id="1.1" label="110%" />
+		<value id="1.2" label="120%" />
+		<value id="1.3" label="130%" />
+		<value id="1.4" label="140%" />
+		<value id="1.5" label="150%" />
+		<value id="1.6" label="160%" />
+		<value id="1.7" label="170%" />
+		<value id="1.8" label="180%" />
+		<value id="1.9" label="190%" />
+		<value id="2.0" label="200%" />
+		<value id="2.25" label="225%" />
+		<value id="2.5" label="250%" />
+		<value id="2.75" label="275%" />
+		<value id="3.0" label="300%" />
+		<value id="3.25" label="325%" />
+		<value id="3.5" label="350%" />
+		<value id="3.75" label="375%" />
+		<value id="4.0" label="400%" />
+		<value id="4.25" label="425%" />
+		<value id="4.5" label="450%" />
+		<value id="4.75" label="475%" />
+		<value id="5.0" label="500%" />
+	</option>
+	<option key="dosbox_pure_sblaster_type" label="Audio > Advanced > SoundBlaster Type" default="sb16">
+		<value id="sb16" label="SoundBlaster 16 (default)" />
+		<value id="sbpro2" label="SoundBlaster Pro 2" />
+		<value id="sbpro1" label="SoundBlaster Pro" />
+		<value id="sb2" label="SoundBlaster 2.0" />
+		<value id="sb1" label="SoundBlaster 1.0" />
+		<value id="gb" label="GameBlaster" />
+		<value id="none" label="none" />
+	</option>
+	<option key="dosbox_pure_sblaster_adlib_mode" label="Audio > Advanced > SoundBlaster Adlib/FM Mode" default="auto">
+		<value id="auto" label="Auto (select based on the SoundBlaster type) (default)" />
+		<value id="cms" label="CMS (Creative Music System / GameBlaster)" />
+		<value id="opl2" label="OPL-2 (AdLib / OPL-2 / Yamaha 3812)" />
+		<value id="dualopl2" label="Dual OPL-2 (Dual OPL-2 used by SoundBlaster Pro 1.0 for stereo sound)" />
+		<value id="opl3" label="OPL-3 (AdLib / OPL-3 / Yamaha YMF262)" />
+		<value id="opl3gold" label="OPL-3 Gold (AdLib Gold / OPL-3 / Yamaha YMF262)" />
+		<value id="none" label="Disabled" />
+	</option>
+	<option key="dosbox_pure_sblaster_adlib_emu" label="Audio > Advanced > SoundBlaster Adlib Provider" default="default">
+		<value id="default" label="Default" />
+		<value id="nuked" label="High quality Nuked OPL3" />
+	</option>
+	<option key="dosbox_pure_gus" label="Audio > Advanced > Enable Gravis Ultrasound (restart required)" default="false">
+		<value id="false" label="Off (default)" />
+		<value id="true" label="On" />
+	</option>
+	<option key="dosbox_pure_tandysound" label="Audio > Advanced > Enable Tandy Sound Device (restart required)" default="auto">
+		<value id="auto" label="Off (default)" />
+		<value id="on" label="On" />
+	</option>
+	<option key="dosbox_pure_swapstereo" label="Audio > Advanced > Swap Stereo Channels" default="false">
+		<value id="false" label="Off (default)" />
+		<value id="true" label="On" />
+	</option>
+</coreOptions>

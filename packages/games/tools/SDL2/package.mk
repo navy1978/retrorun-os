@@ -68,7 +68,8 @@ pre_configure_target(){
                          -DSDL_KMSDRM=ON \
                          -DSDL_PULSEAUDIO=ON"
   if [ "${DISTRO}" = RetroRunOS ]; then
-    PKG_CMAKE_OPTS_TARGET+=" -DSDL_PULSEAUDIO=OFF -DSDL_DBUS=OFF -DSDL_TEST=OFF"
+    # SDL ticks must not jump when ConnMan or the user sets wall-clock time.
+    PKG_CMAKE_OPTS_TARGET+=" -DSDL_PULSEAUDIO=OFF -DSDL_DBUS=OFF -DSDL_TEST=OFF -DSDL_CLOCK_GETTIME=ON"
   fi
   export LDFLAGS="${LDFLAGS} -lrga"
 }

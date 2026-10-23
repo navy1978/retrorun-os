@@ -1,0 +1,15 @@
+[Unit]
+Description=Restore the user-selected offline clock
+After=userconfig.service tz-data.service connman.service
+Requires=connman.service
+Before=retrorun-launcher.service
+ConditionPathExists=/storage/.config/retrorun/manual-clock
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/retrorun-system-service --operation clock-restore
+ExecStop=/usr/bin/retrorun-system-service --operation clock-save
+
+[Install]
+WantedBy=multi-user.target

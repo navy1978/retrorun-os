@@ -1,0 +1,792 @@
+<?xml version="1.0"?>
+<coreOptions core="ppsspp_libretro.so" bytes="18692136" modified="1792764190000000000" extensions="elf|iso|cso|prx|pbp|chd" needFullpath="true" blockExtract="false" library="PPSSPP" version="v1.20.4">
+	<option key="ppsspp_cpu_core" label="CPU Core" default="JIT">
+		<value id="JIT" label="Dynarec (JIT)" />
+		<value id="IR JIT" label="IR Interpreter" />
+		<value id="Interpreter" label="Interpreter" />
+	</option>
+	<option key="ppsspp_fast_memory" label="Fast Memory" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_ignore_bad_memory_access" label="Ignore Bad Memory Accesses" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_io_timing_method" label="I/O Timing Method" default="Fast">
+		<value id="Fast" label="Fast" />
+		<value id="Host" label="Host" />
+		<value id="Simulate UMD delays" label="Simulate UMD delays" />
+	</option>
+	<option key="ppsspp_force_lag_sync" label="Force Real Clock Sync" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_locked_cpu_speed" label="Locked CPU Speed" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="222MHz" label="222MHz" />
+		<value id="266MHz" label="266MHz" />
+		<value id="333MHz" label="333MHz" />
+		<value id="366MHz" label="366MHz" />
+		<value id="399MHz" label="399MHz" />
+		<value id="432MHz" label="432MHz" />
+		<value id="444MHz" label="444MHz" />
+		<value id="466MHz" label="466MHz" />
+		<value id="499MHz" label="499MHz" />
+		<value id="532MHz" label="532MHz" />
+		<value id="555MHz" label="555MHz" />
+		<value id="566MHz" label="566MHz" />
+		<value id="599MHz" label="599MHz" />
+		<value id="632MHz" label="632MHz" />
+		<value id="666MHz" label="666MHz" />
+		<value id="777MHz" label="777MHz" />
+		<value id="888MHz" label="888MHz" />
+		<value id="999MHz" label="999MHz" />
+	</option>
+	<option key="ppsspp_memstick_inserted" label="Memory Stick Inserted" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_cache_iso" label="Cache Full ISO in RAM" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_cheats" label="Internal Cheats Support" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_language" label="Game Language" default="Automatic">
+		<value id="Automatic" label="Automatic" />
+		<value id="English" label="English" />
+		<value id="Japanese" label="Japanese" />
+		<value id="French" label="French" />
+		<value id="Spanish" label="Spanish" />
+		<value id="German" label="German" />
+		<value id="Italian" label="Italian" />
+		<value id="Dutch" label="Dutch" />
+		<value id="Portuguese" label="Portuguese" />
+		<value id="Russian" label="Russian" />
+		<value id="Korean" label="Korean" />
+		<value id="Chinese Traditional" label="Chinese Traditional" />
+		<value id="Chinese Simplified" label="Chinese Simplified" />
+	</option>
+	<option key="ppsspp_psp_model" label="PSP Model" default="psp_2000_3000">
+		<value id="psp_1000" label="PSP-1000" />
+		<value id="psp_2000_3000" label="PSP-2000/3000" />
+	</option>
+	<option key="ppsspp_backend" label="Backend" default="auto">
+		<value id="auto" label="Automatic" />
+		<value id="opengl" label="OpenGL" />
+		<value id="vulkan" label="Vulkan" />
+		<value id="none" label="None" />
+	</option>
+	<option key="ppsspp_software_rendering" label="Software Rendering" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_internal_resolution" label="Rendering Resolution" default="480x272">
+		<value id="480x272" label="1x (480x272)" />
+		<value id="960x544" label="2x (960x544)" />
+		<value id="1440x816" label="3x (1440x816)" />
+		<value id="1920x1088" label="4x (1920x1088)" />
+		<value id="2400x1360" label="5x (2400x1360)" />
+		<value id="2880x1632" label="6x (2880x1632)" />
+		<value id="3360x1904" label="7x (3360x1904)" />
+		<value id="3840x2176" label="8x (3840x2176)" />
+		<value id="4320x2448" label="9x (4320x2448)" />
+		<value id="4800x2720" label="10x (4800x2720)" />
+	</option>
+	<option key="ppsspp_mulitsample_level" label="MSAA Antialiasing" default="Disabled">
+		<value id="Disabled" label="Disabled" />
+		<value id="x2" label="x2" />
+		<value id="x4" label="x4" />
+		<value id="x8" label="x8" />
+	</option>
+	<option key="ppsspp_cropto16x9" label="Crop to 16x9" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_frameskip" label="Frameskip" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+	</option>
+	<option key="ppsspp_frameskiptype" label="Frameskip Type" default="Number of frames">
+		<value id="Number of frames" label="Number of frames" />
+		<value id="Percent of FPS" label="Percent of FPS" />
+	</option>
+	<option key="ppsspp_auto_frameskip" label="Auto Frameskip" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_frame_duplication" label="Render Duplicate Frames to 60 Hz" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_detect_vsync_swap_interval" label="Detect Frame Rate Changes" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_inflight_frames" label="Buffer Graphics Commands" default="Up to 2">
+		<value id="No buffer" label="No buffer" />
+		<value id="Up to 1" label="Up to 1" />
+		<value id="Up to 2" label="Up to 2" />
+	</option>
+	<option key="ppsspp_button_preference" label="Confirmation Button" default="Cross">
+		<value id="Cross" label="Cross" />
+		<value id="Circle" label="Circle" />
+	</option>
+	<option key="ppsspp_analog_is_circular" label="Analog Circle vs Square Gate Compensation" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_analog_deadzone" label="Analog Deadzone" default="0.0">
+		<value id="0.0" label="0%" />
+		<value id="0.05" label="5%" />
+		<value id="0.10" label="10%" />
+		<value id="0.15" label="15%" />
+		<value id="0.20" label="20%" />
+		<value id="0.25" label="25%" />
+		<value id="0.30" label="30%" />
+		<value id="0.35" label="35%" />
+		<value id="0.40" label="40%" />
+		<value id="0.45" label="45%" />
+		<value id="0.50" label="50%" />
+	</option>
+	<option key="ppsspp_analog_sensitivity" label="Analog Axis Scale" default="1.00">
+		<value id="1.00" label="1.00" />
+		<value id="1.01" label="1.01" />
+		<value id="1.02" label="1.02" />
+		<value id="1.03" label="1.03" />
+		<value id="1.04" label="1.04" />
+		<value id="1.05" label="1.05" />
+		<value id="1.06" label="1.06" />
+		<value id="1.07" label="1.07" />
+		<value id="1.08" label="1.08" />
+		<value id="1.09" label="1.09" />
+		<value id="1.10" label="1.10" />
+		<value id="1.11" label="1.11" />
+		<value id="1.12" label="1.12" />
+		<value id="1.13" label="1.13" />
+		<value id="1.14" label="1.14" />
+		<value id="1.15" label="1.15" />
+		<value id="1.16" label="1.16" />
+		<value id="1.17" label="1.17" />
+		<value id="1.18" label="1.18" />
+		<value id="1.19" label="1.19" />
+		<value id="1.20" label="1.20" />
+		<value id="1.21" label="1.21" />
+		<value id="1.22" label="1.22" />
+		<value id="1.23" label="1.23" />
+		<value id="1.24" label="1.24" />
+		<value id="1.25" label="1.25" />
+		<value id="1.26" label="1.26" />
+		<value id="1.27" label="1.27" />
+		<value id="1.28" label="1.28" />
+		<value id="1.29" label="1.29" />
+		<value id="1.30" label="1.30" />
+		<value id="1.31" label="1.31" />
+		<value id="1.32" label="1.32" />
+		<value id="1.33" label="1.33" />
+		<value id="1.34" label="1.34" />
+		<value id="1.35" label="1.35" />
+		<value id="1.36" label="1.36" />
+		<value id="1.37" label="1.37" />
+		<value id="1.38" label="1.38" />
+		<value id="1.39" label="1.39" />
+		<value id="1.40" label="1.40" />
+		<value id="1.41" label="1.41" />
+		<value id="1.42" label="1.42" />
+		<value id="1.43" label="1.43" />
+		<value id="1.44" label="1.44" />
+		<value id="1.45" label="1.45" />
+		<value id="1.46" label="1.46" />
+		<value id="1.47" label="1.47" />
+		<value id="1.48" label="1.48" />
+		<value id="1.49" label="1.49" />
+		<value id="1.50" label="1.50" />
+	</option>
+	<option key="ppsspp_skip_buffer_effects" label="Skip Buffer Effects" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_disable_range_culling" label="Disable Culling" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_skip_gpu_readbacks" label="Skip GPU Readbacks" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_lazy_texture_caching" label="Lazy Texture Caching (Speedup)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_spline_quality" label="Spline/Bezier Curves Quality" default="High">
+		<value id="Low" label="Low" />
+		<value id="Medium" label="Medium" />
+		<value id="High" label="High" />
+	</option>
+	<option key="ppsspp_lower_resolution_for_effects" label="Lower Resolution for Effects" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="Safe" label="Safe" />
+		<value id="Balanced" label="Balanced" />
+		<value id="Aggressive" label="Aggressive" />
+	</option>
+	<option key="ppsspp_gpu_hardware_transform" label="Hardware Transform" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_software_skinning" label="Software Skinning" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_hardware_tesselation" label="Hardware Tesselation" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_texture_scaling_type" label="Texture Upscale Type" default="xbrz">
+		<value id="xbrz" label="xBRZ" />
+		<value id="hybrid" label="Hybrid" />
+		<value id="bicubic" label="Bicubic" />
+		<value id="hybrid_bicubic" label="Hybrid + Bicubic" />
+	</option>
+	<option key="ppsspp_texture_scaling_level" label="Texture Upscaling Level" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="2x" label="2x" />
+		<value id="3x" label="3x" />
+		<value id="4x" label="4x" />
+		<value id="5x" label="5x" />
+	</option>
+	<option key="ppsspp_texture_deposterize" label="Texture Deposterize" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_texture_shader" label="Texture Shader" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="2xBRZ" label="Tex2xBRZ" />
+		<value id="4xBRZ" label="Tex4xBRZ" />
+		<value id="MMPX" label="TexMMPX" />
+	</option>
+	<option key="ppsspp_texture_anisotropic_filtering" label="Anisotropic Filtering" default="16x">
+		<value id="disabled" label="disabled" />
+		<value id="2x" label="2x" />
+		<value id="4x" label="4x" />
+		<value id="8x" label="8x" />
+		<value id="16x" label="16x" />
+	</option>
+	<option key="ppsspp_texture_filtering" label="Texture Filtering" default="Auto">
+		<value id="Auto" label="Auto" />
+		<value id="Nearest" label="Nearest" />
+		<value id="Linear" label="Linear" />
+		<value id="Auto max quality" label="Auto max quality" />
+	</option>
+	<option key="ppsspp_smart_2d_texture_filtering" label="Smart 2D Texture Filtering" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_texture_replacement" label="Texture Replacement" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_enable_wlan" label="Enable Networking/WLAN (Beta, may break games)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_change_mac_address01" label="MAC Address Pt  1: x-:--:--:--:--:--" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="a" label="a" />
+		<value id="b" label="b" />
+		<value id="c" label="c" />
+		<value id="d" label="d" />
+		<value id="e" label="e" />
+		<value id="f" label="f" />
+	</option>
+	<option key="ppsspp_change_mac_address02" label="MAC Address Pt  2: -x:--:--:--:--:--" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="a" label="a" />
+		<value id="b" label="b" />
+		<value id="c" label="c" />
+		<value id="d" label="d" />
+		<value id="e" label="e" />
+		<value id="f" label="f" />
+	</option>
+	<option key="ppsspp_change_mac_address03" label="MAC Address Pt  3: --:x-:--:--:--:--" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="a" label="a" />
+		<value id="b" label="b" />
+		<value id="c" label="c" />
+		<value id="d" label="d" />
+		<value id="e" label="e" />
+		<value id="f" label="f" />
+	</option>
+	<option key="ppsspp_change_mac_address04" label="MAC Address Pt  4: --:-x:--:--:--:--" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="a" label="a" />
+		<value id="b" label="b" />
+		<value id="c" label="c" />
+		<value id="d" label="d" />
+		<value id="e" label="e" />
+		<value id="f" label="f" />
+	</option>
+	<option key="ppsspp_change_mac_address05" label="MAC Address Pt  5: --:--:x-:--:--:--" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="a" label="a" />
+		<value id="b" label="b" />
+		<value id="c" label="c" />
+		<value id="d" label="d" />
+		<value id="e" label="e" />
+		<value id="f" label="f" />
+	</option>
+	<option key="ppsspp_change_mac_address06" label="MAC Address Pt  6: --:--:-x:--:--:--" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="a" label="a" />
+		<value id="b" label="b" />
+		<value id="c" label="c" />
+		<value id="d" label="d" />
+		<value id="e" label="e" />
+		<value id="f" label="f" />
+	</option>
+	<option key="ppsspp_change_mac_address07" label="MAC Address Pt  7: --:--:--:x-:--:--" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="a" label="a" />
+		<value id="b" label="b" />
+		<value id="c" label="c" />
+		<value id="d" label="d" />
+		<value id="e" label="e" />
+		<value id="f" label="f" />
+	</option>
+	<option key="ppsspp_change_mac_address08" label="MAC Address Pt  8: --:--:--:-x:--:--" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="a" label="a" />
+		<value id="b" label="b" />
+		<value id="c" label="c" />
+		<value id="d" label="d" />
+		<value id="e" label="e" />
+		<value id="f" label="f" />
+	</option>
+	<option key="ppsspp_change_mac_address09" label="MAC Address Pt  9: --:--:--:--:x-:--" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="a" label="a" />
+		<value id="b" label="b" />
+		<value id="c" label="c" />
+		<value id="d" label="d" />
+		<value id="e" label="e" />
+		<value id="f" label="f" />
+	</option>
+	<option key="ppsspp_change_mac_address10" label="MAC Address Pt 10: --:--:--:--:-x:--" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="a" label="a" />
+		<value id="b" label="b" />
+		<value id="c" label="c" />
+		<value id="d" label="d" />
+		<value id="e" label="e" />
+		<value id="f" label="f" />
+	</option>
+	<option key="ppsspp_change_mac_address11" label="MAC Address Pt 11: --:--:--:--:--:x-" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="a" label="a" />
+		<value id="b" label="b" />
+		<value id="c" label="c" />
+		<value id="d" label="d" />
+		<value id="e" label="e" />
+		<value id="f" label="f" />
+	</option>
+	<option key="ppsspp_change_mac_address12" label="MAC Address Pt 12: --:--:--:--:--:-x" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="a" label="a" />
+		<value id="b" label="b" />
+		<value id="c" label="c" />
+		<value id="d" label="d" />
+		<value id="e" label="e" />
+		<value id="f" label="f" />
+	</option>
+	<option key="ppsspp_wlan_channel" label="WLAN Channel" default="Auto">
+		<value id="Auto" label="Auto" />
+		<value id="1" label="1" />
+		<value id="6" label="6" />
+		<value id="11" label="11" />
+	</option>
+	<option key="ppsspp_enable_builtin_pro_ad_hoc_server" label="Enable Built-in PRO Ad Hoc Server" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_change_pro_ad_hoc_server_address" label="Change PRO Ad Hoc Server IP Address ('localhost' = multiple instances)" default="socom.cc">
+		<value id="socom.cc" label="socom.cc" />
+		<value id="psp.gameplayer.club" label="psp.gameplayer.club" />
+		<value id="myneighborsushicat.com" label="myneighborsushicat.com" />
+		<value id="localhost" label="localhost" />
+		<value id="IP address" label="IP address" />
+	</option>
+	<option key="ppsspp_pro_ad_hoc_server_address01" label="PRO Ad Hoc Server IP Address Pt  1: x--.---.---.---" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+	</option>
+	<option key="ppsspp_pro_ad_hoc_server_address02" label="PRO Ad Hoc Server IP Address Pt  2: -x-.---.---.---" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+	</option>
+	<option key="ppsspp_pro_ad_hoc_server_address03" label="PRO Ad Hoc Server IP Address Pt  3: --x.---.---.---" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+	</option>
+	<option key="ppsspp_pro_ad_hoc_server_address04" label="PRO Ad Hoc Server IP Address Pt  4: ---.x--.---.---" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+	</option>
+	<option key="ppsspp_pro_ad_hoc_server_address05" label="PRO Ad Hoc Server IP Address Pt  5: ---.-x-.---.---" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+	</option>
+	<option key="ppsspp_pro_ad_hoc_server_address06" label="PRO Ad Hoc Server IP Address Pt  6: ---.--x.---.---" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+	</option>
+	<option key="ppsspp_pro_ad_hoc_server_address07" label="PRO Ad Hoc Server IP Address Pt  7: ---.---.x--.---" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+	</option>
+	<option key="ppsspp_pro_ad_hoc_server_address08" label="PRO Ad Hoc Server IP Address Pt  8: ---.---.-x-.---" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+	</option>
+	<option key="ppsspp_pro_ad_hoc_server_address09" label="PRO Ad Hoc Server IP Address Pt  9: ---.---.--x.---" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+	</option>
+	<option key="ppsspp_pro_ad_hoc_server_address10" label="PRO Ad Hoc Server IP Address Pt 10: ---.---.---.x--" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+	</option>
+	<option key="ppsspp_pro_ad_hoc_server_address11" label="PRO Ad Hoc Server IP Address Pt 11: ---.---.---.-x-" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+	</option>
+	<option key="ppsspp_pro_ad_hoc_server_address12" label="PRO Ad Hoc Server IP Address Pt 12: ---.---.---.--x" default="0">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+	</option>
+	<option key="ppsspp_enable_upnp" label="Enable UPnP (Need a few seconds to detect)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_upnp_use_original_port" label="UPnP Use Original Port ('ON' = PSP compatibility)" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="ppsspp_port_offset" label="Port Offset ('0' = PSP compatibility)" default="0">
+		<value id="0" label="0" />
+		<value id="1000" label="1000" />
+		<value id="2000" label="2000" />
+		<value id="3000" label="3000" />
+		<value id="4000" label="4000" />
+		<value id="5000" label="5000" />
+		<value id="6000" label="6000" />
+		<value id="7000" label="7000" />
+		<value id="8000" label="8000" />
+		<value id="9000" label="9000" />
+		<value id="10000" label="10000" />
+		<value id="11000" label="11000" />
+		<value id="12000" label="12000" />
+		<value id="13000" label="13000" />
+		<value id="14000" label="14000" />
+		<value id="15000" label="15000" />
+		<value id="16000" label="16000" />
+		<value id="17000" label="17000" />
+		<value id="18000" label="18000" />
+		<value id="19000" label="19000" />
+		<value id="20000" label="20000" />
+		<value id="31000" label="31000" />
+		<value id="32000" label="32000" />
+		<value id="33000" label="33000" />
+		<value id="34000" label="34000" />
+		<value id="35000" label="35000" />
+		<value id="36000" label="36000" />
+		<value id="37000" label="37000" />
+		<value id="38000" label="38000" />
+		<value id="39000" label="39000" />
+		<value id="40000" label="40000" />
+		<value id="41000" label="41000" />
+		<value id="42000" label="42000" />
+		<value id="43000" label="43000" />
+		<value id="44000" label="44000" />
+		<value id="45000" label="45000" />
+		<value id="46000" label="46000" />
+		<value id="47000" label="47000" />
+		<value id="48000" label="48000" />
+		<value id="49000" label="49000" />
+		<value id="50000" label="50000" />
+		<value id="51000" label="51000" />
+		<value id="52000" label="52000" />
+		<value id="53000" label="53000" />
+		<value id="54000" label="54000" />
+		<value id="55000" label="55000" />
+		<value id="56000" label="56000" />
+		<value id="57000" label="57000" />
+		<value id="58000" label="58000" />
+		<value id="59000" label="59000" />
+		<value id="60000" label="60000" />
+		<value id="61000" label="61000" />
+		<value id="62000" label="62000" />
+		<value id="63000" label="63000" />
+		<value id="64000" label="64000" />
+		<value id="65000" label="65000" />
+	</option>
+	<option key="ppsspp_minimum_timeout" label="Minimum Timeout (Override in ms, '0' = default)" default="0">
+		<value id="0" label="0" />
+		<value id="100" label="100" />
+		<value id="200" label="200" />
+		<value id="300" label="300" />
+		<value id="400" label="400" />
+		<value id="500" label="500" />
+		<value id="600" label="600" />
+		<value id="700" label="700" />
+		<value id="800" label="800" />
+		<value id="900" label="900" />
+		<value id="1000" label="1000" />
+		<value id="1100" label="1100" />
+		<value id="1200" label="1200" />
+		<value id="1300" label="1300" />
+		<value id="1400" label="1400" />
+		<value id="1500" label="1500" />
+		<value id="1600" label="1600" />
+		<value id="1700" label="1700" />
+		<value id="1800" label="1800" />
+		<value id="1900" label="1900" />
+		<value id="2000" label="2000" />
+		<value id="3100" label="3100" />
+		<value id="3200" label="3200" />
+		<value id="3300" label="3300" />
+		<value id="3400" label="3400" />
+		<value id="3500" label="3500" />
+		<value id="3600" label="3600" />
+		<value id="3700" label="3700" />
+		<value id="3800" label="3800" />
+		<value id="3900" label="3900" />
+		<value id="4000" label="4000" />
+		<value id="4100" label="4100" />
+		<value id="4200" label="4200" />
+		<value id="4300" label="4300" />
+		<value id="4400" label="4400" />
+		<value id="4500" label="4500" />
+		<value id="4600" label="4600" />
+		<value id="4700" label="4700" />
+		<value id="4800" label="4800" />
+		<value id="4900" label="4900" />
+		<value id="5000" label="5000" />
+	</option>
+	<option key="ppsspp_forced_first_connect" label="Forced First Connect (Faster connect)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+</coreOptions>

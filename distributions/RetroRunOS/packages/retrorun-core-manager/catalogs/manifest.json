@@ -1,7 +1,7 @@
 {
   "version": 1,
   "target": "RG351MP / aarch64",
-  "capture": "Trusted alpha10 system cores; libretro v1 English declarations. FCEUmm uses original synthetic mapper0, no frames.",
+  "capture": "Original nine audited cores plus six final tranche3 ARM64 cores inspected on RG351MP; libretro v1 English declarations. DOS uses original synthetic COM-in-ZIP; no rendered frames.",
   "cores": {
     "fceumm_libretro.so": {
       "core_sha256": "ca86c335b6a5c03fc84d3c3b2361934af60239448d1bedb5401bc8411aaf6a9d",
@@ -65,6 +65,72 @@
       "options": 26,
       "library": "Stella",
       "version": "8.0_pre 363f640f"
+    },
+    "yabasanshiro_libretro.so": {
+      "core_sha256": "01cfddd37e216aff8d05dfd434c580b80cae9737712fec8e59986c707be3e371",
+      "catalog_sha256": "b26ad75f3f1e4a6e0967a0368b26aeea163e86d8063b616f5df51fd91001a113",
+      "options": 11,
+      "library": "YabaSanshiro",
+      "version": "v3.4.2 363f640f",
+      "capture": "metadata-only",
+      "extensions": "cue|iso|mds|ccd|chd",
+      "need_fullpath": true,
+      "block_extract": true
+    },
+    "parallel_n64_libretro.so": {
+      "core_sha256": "9a7ddf9bf190d493e0f73d1a7bed7bd7b3b41c12d72ddb276bbce33c1971429c",
+      "catalog_sha256": "9cd8d5591ecb3ebc93ed50862032b332392c3ee50b76143f14b8e0985d26cc91",
+      "options": 28,
+      "library": "ParaLLEl N64",
+      "version": "2.0-rc2 363f640f",
+      "capture": "metadata-only",
+      "extensions": "n64|v64|z64|bin|u1|ndd",
+      "need_fullpath": false,
+      "block_extract": false
+    },
+    "ppsspp_libretro.so": {
+      "core_sha256": "7c2e67529018ae0d8f15809a30ee3ed8856f1776ead27c05e3028fa7055ea4fb",
+      "catalog_sha256": "4927cbdd4caa70c2814b4ef842247b3d608ef50d5140b18e52349dc8dc233f05",
+      "options": 76,
+      "library": "PPSSPP",
+      "version": "v1.20.4",
+      "capture": "metadata-only",
+      "extensions": "elf|iso|cso|prx|pbp|chd",
+      "need_fullpath": true,
+      "block_extract": false
+    },
+    "virtualjaguar_libretro.so": {
+      "core_sha256": "aff6f8de8e29d1c3fddea2250b1de2c81a926e9075e62304fa0b0c971db7e019",
+      "catalog_sha256": "df6cbc39eea4de1536ae2138423896cafbaa26335d56857b3d9c9dc897af3f6e",
+      "options": 74,
+      "library": "Virtual Jaguar",
+      "version": "v3.3.0 363f640f-dirty",
+      "capture": "metadata-only",
+      "extensions": "j64|jag|rom|abs|cof|bin|prg|cue|cdi",
+      "need_fullpath": false,
+      "block_extract": false
+    },
+    "dosbox_pure_libretro.so": {
+      "core_sha256": "b8732f475d12f79ab147a6991bb651f1fb3897131d877afc181a78cf9460873a",
+      "catalog_sha256": "9859320c037e458b2bfd396b1317742e961577cd23977034ef89f07e86a3b2ad",
+      "options": 53,
+      "library": "DOSBox-pure",
+      "version": "1.0-preview6",
+      "capture": "test-content",
+      "extensions": "zip|dosz|exe|com|bat|iso|chd|cue|ins|img|ima|vhd|jrc|m3u|m3u8|conf|/",
+      "need_fullpath": true,
+      "block_extract": true
+    },
+    "beetle_vb_libretro.so": {
+      "core_sha256": "9f8ace83f50a8fb86bbe3baab48d3b8897ab1a8c7ed62533dc37165b712e0b99",
+      "catalog_sha256": "c1b0aba2093e85851f3ede4cc2564fca95f74fd1eb864ec039f1dcb26377b56d",
+      "options": 7,
+      "library": "Beetle VB",
+      "version": "v1.31.0 363f640f",
+      "capture": "metadata-only",
+      "extensions": "vb|vboy|bin",
+      "need_fullpath": false,
+      "block_extract": false
     }
   }
 }

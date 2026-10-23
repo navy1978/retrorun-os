@@ -4,10 +4,28 @@ Updated 2026-10-23. Current status only; historical candidate descriptions remai
 in Git history. The launcher repository's `docs/checklist.md` is the complete
 product roadmap. This list covers OS packaging, hardware and image validation.
 
-## Baseline
+## Current accepted prototype
 
-- [x] RG351MP alpha12 full image built and checked offline; first boot and factory
-  launcher observed running. Newer candidates are reversible storage overrides.
+- [x] Alpha14 assembled, offline verified (240 AArch64 ELF files, 21 catalog/
+  prepare-launch queries and 15 audited cores), flashed/readback verified and
+  accepted at normal first boot on RG351MP.
+- [x] Maintainer accepts RetroAchievements login and the File Manager/clock UI
+  refinements. Recursive folder deletion requires explicit confirmation; files
+  and folders have distinct icons. Manual time uses a field-based picker.
+- [x] Post-flash fixes accepted: explicit Apply request routing and power-action
+  whitelist, actual ConnMan Clock API manual/auto policy, monotonic SDL timers.
+  Same-process ±6h probe fails against old SDL and passes with the corrected build.
+- [x] Real Soulcalibur CDI and Daytona Saturn CUE scrape/cover checks pass after
+  Sega product-code normalization and boot-region priority over data-track size.
+- [x] Final launcher76/76 and OS73/73 tests, SDK builds and targeted device probes.
+- [ ] Alpha15 consolidation image: current recipes use the committed launcher
+  export including all accepted fixes; build and offline verification are pending.
+  The original alpha14 image predates the overlays currently used on the console.
+
+## Previous alpha13 baseline
+
+- [x] RG351MP alpha13 built, flashed/readback-verified and accepted at first boot;
+  factory launcher and services run from /usr/bin without development overrides.
 - [x] Published launcher `e71715f`, runtime 3.2.4 and device service 0.1.3 source
   integrated into recipes; source archive checksums/manifests retained.
 - [x] Independent scraper/core/library/platform packages and a single launcher-owned
@@ -43,24 +61,33 @@ product roadmap. This list covers OS packaging, hardware and image validation.
   All13 ARM catalog and prepared-launch queries pass without executing cores;
   default account status and packaged HTTPS/CA checks pass.
 - [x] Freshly identify the authorized 256GB test SD and verify the GAMES backup.
-- [ ] Complete guarded boot/ext4 backup before writing; the prepared flasher
-  requires administrator authentication and refuses failed backup verification.
-- [ ] Flash with readback verification; first boot, partition expansion and recovery
-  after interruption, no stale developer overrides or unwanted inherited folders.
+- [x] Guarded boot/ext4 backup, source/backup comparison, complete image
+  readback, boot provisioning and ejection succeeded through the user-run flasher.
+- [x] Normal first boot and GAMES creation accepted; no failed units, stale
+  developer overrides or Drastic folder. All13 live core catalogs/folders pass.
+- [ ] Physical interrupted-setup recovery remains a separate test.
 - [ ] Test exFAT GAMES separately from macOS/Windows/Linux.
-- [ ] Wi-Fi/SSH/SFTP, configured credentials, timezone/brightness/preferences persistence.
+- [x] Fresh-image Wi-Fi connection, SSH and SFTP protocol checks pass.
+- [ ] Account setup and timezone/brightness/preferences persistence after reboot.
 - [ ] Scanner/scraper/BIOS/core options, ZIP/disc/subfolder launches, save-slot resume,
   normal exit/crash return, volume, display sleep/wake and reboot/shutdown.
 - [ ] Naturally occurring battery threshold notification/rumble checks.
 - [ ] Numeric cold boot, first present, launch/return, CPU/RAM/FPS and standby energy
   measurements. Match SD/hardware/configuration for any AmberELEC comparison.
 
-## Later OS work
+## Remaining OS work
 
-- [ ] Verified Saturn libretro integration, then other compatible RetroRun families.
-- [ ] Independent core update overrides, tested base fallback, provenance and rollback.
-- [ ] Automatic network-time/manual clock and controller/hotkey backend operations.
-- [ ] Compare native File Manager versus on-demand 351Files before adding write operations.
+- [x] Provision 21 systems and 15 audited core binaries, including Saturn/N64/PSP/
+  Naomi/Atomiswave/Jaguar/DOS/Virtual Boy. This does not prove actual gameplay/FPS.
+- [ ] Real game/BIOS/performance acceptance for each newly added family.
+- [x] Explicit HTTPS/SHA256 core overrides, validated base fallback, provenance
+  and rollback through the OS backend; no automatic production feed.
+- [ ] Curated public core manifest and representative hardware update acceptance.
+- [x] ConnMan automatic/manual clock and global/system/game controller/hotkey operations.
+- [x] Native File Manager selected and tested; regular-file copy/move, confirmed
+  recursive folder deletion and bounded viewers. 351Files compiles separately.
+- [ ] Quantitative 351Files comparison; recursive folder copy/move and text editing
+  remain outside the accepted scope.
 - [ ] Remaining settings/storage/activity boundaries extracted incrementally; no
   always-running generic broker, scraper or unnecessary synchronization service.
 - [ ] Safe separate automatic/manual state identity before Save & Shutdown/Instant Play.

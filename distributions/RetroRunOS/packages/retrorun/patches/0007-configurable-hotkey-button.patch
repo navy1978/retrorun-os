@@ -1,0 +1,37 @@
+--- a/src/input/input.cpp
++++ b/src/input/input.cpp
+@@ -19,6 +19,7 @@
+ */
+ 
+ #include "input.h"
++#include "button_names.h"
+ 
+ #include "globals.h"
+ #include "video.h"
+@@ -473,6 +474,13 @@
+      hotkeyButton = isMiniloongPocket1() ? RRInputButton_MENU : selectButton;
+      if (isMiniloongPocket1())
+          logger.log(Logger::INF, "Miniloong Pocket 1 hotkey: Menu (BTN_MODE).");
++     const auto hotkeySetting = conf_map.find("retrorun_mapping_button_hotkey");
++     const auto configuredHotkey = hotkeySetting==conf_map.end()?std::string():hotkeySetting->second;
++     if (!configuredHotkey.empty()) {
++         if (rr::configurableButtonName(configuredHotkey))
++             hotkeyButton = stringToGo2Button(configuredHotkey);
++         else logger.log(Logger::WARN, "Invalid configured hotkey button; keeping device default.");
++     }
+  
+ }
+ 
+--- /dev/null
++++ b/src/input/button_names.h
+@@ -0,0 +1,10 @@
++#pragma once
++#include <array>
++#include <algorithm>
++#include <string>
++namespace rr {
++inline bool configurableButtonName(const std::string& name){
++    static constexpr std::array<const char*,28> names{{"DPadUp","DPadDown","DPadLeft","DPadRight","A","B","X","Y","START","SELECT","TopLeft","TopRight","TriggerLeft","TriggerRight","THUMBL","THUMBR","F1","F2","F3","F4","F5","F6","F7","F8","F9","F10","F11","F12"}};
++    return std::any_of(names.begin(),names.end(),[&](const char* candidate){return name==candidate;});
++}
++}

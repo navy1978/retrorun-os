@@ -1,0 +1,110 @@
+<?xml version="1.0"?>
+<coreOptions core="beetle_vb_libretro.so" bytes="230368" modified="1792764192000000000" extensions="vb|vboy|bin" needFullpath="false" blockExtract="false" library="Beetle VB" version="v1.31.0 363f640f">
+	<option key="vb_3dmode" label="3D mode (requires restart)" default="anaglyph">
+		<value id="anaglyph" label="anaglyph" />
+		<value id="cyberscope" label="cyberscope" />
+		<value id="side-by-side" label="side-by-side" />
+		<value id="vli" label="vli" />
+		<value id="hli" label="hli" />
+	</option>
+	<option key="vb_anaglyph_preset" label="Anaglyph preset" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="red &amp; blue" label="red &amp; blue" />
+		<value id="red &amp; cyan" label="red &amp; cyan" />
+		<value id="red &amp; electric cyan" label="red &amp; electric cyan" />
+		<value id="green &amp; magenta" label="green &amp; magenta" />
+		<value id="yellow &amp; blue" label="yellow &amp; blue" />
+	</option>
+	<option key="vb_sidebyside_separation" label="Side-by-side separation" default="0">
+		<value id="0" label="0" />
+		<value id="4" label="4" />
+		<value id="8" label="8" />
+		<value id="12" label="12" />
+		<value id="16" label="16" />
+		<value id="20" label="20" />
+		<value id="24" label="24" />
+		<value id="28" label="28" />
+		<value id="32" label="32" />
+		<value id="36" label="36" />
+		<value id="40" label="40" />
+		<value id="44" label="44" />
+		<value id="48" label="48" />
+		<value id="52" label="52" />
+		<value id="56" label="56" />
+		<value id="60" label="60" />
+		<value id="64" label="64" />
+		<value id="68" label="68" />
+		<value id="72" label="72" />
+		<value id="76" label="76" />
+		<value id="80" label="80" />
+		<value id="84" label="84" />
+		<value id="88" label="88" />
+		<value id="92" label="92" />
+		<value id="96" label="96" />
+		<value id="100" label="100" />
+		<value id="104" label="104" />
+		<value id="108" label="108" />
+		<value id="112" label="112" />
+		<value id="116" label="116" />
+		<value id="120" label="120" />
+		<value id="124" label="124" />
+		<value id="128" label="128" />
+		<value id="132" label="132" />
+		<value id="136" label="136" />
+		<value id="140" label="140" />
+		<value id="144" label="144" />
+		<value id="148" label="148" />
+		<value id="152" label="152" />
+		<value id="156" label="156" />
+		<value id="160" label="160" />
+		<value id="164" label="164" />
+		<value id="168" label="168" />
+		<value id="172" label="172" />
+		<value id="176" label="176" />
+		<value id="180" label="180" />
+		<value id="184" label="184" />
+		<value id="188" label="188" />
+		<value id="192" label="192" />
+		<value id="196" label="196" />
+		<value id="200" label="200" />
+		<value id="204" label="204" />
+		<value id="208" label="208" />
+		<value id="212" label="212" />
+		<value id="216" label="216" />
+		<value id="220" label="220" />
+		<value id="224" label="224" />
+		<value id="228" label="228" />
+		<value id="232" label="232" />
+		<value id="236" label="236" />
+		<value id="240" label="240" />
+		<value id="244" label="244" />
+		<value id="248" label="248" />
+		<value id="252" label="252" />
+		<value id="256" label="256" />
+	</option>
+	<option key="vb_color_mode" label="Palette" default="black &amp; red">
+		<value id="black &amp; red" label="black &amp; red" />
+		<value id="black &amp; white" label="black &amp; white" />
+		<value id="black &amp; blue" label="black &amp; blue" />
+		<value id="black &amp; cyan" label="black &amp; cyan" />
+		<value id="black &amp; electric cyan" label="black &amp; electric cyan" />
+		<value id="black &amp; green" label="black &amp; green" />
+		<value id="black &amp; magenta" label="black &amp; magenta" />
+		<value id="black &amp; yellow" label="black &amp; yellow" />
+	</option>
+	<option key="vb_right_analog_to_digital" label="Right analog to digital" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+		<value id="invert x" label="invert x" />
+		<value id="invert y" label="invert y" />
+		<value id="invert both" label="invert both" />
+	</option>
+	<option key="vb_opposite_directions" label="Allow Opposite Directions" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="vb_cpu_emulation" label="CPU emulation  (Restart)" default="fast">
+		<value id="accurate" label="accurate" />
+		<value id="fast" label="fast" />
+	</option>
+</coreOptions>

@@ -117,7 +117,9 @@ else:
         'gambatte_libretro.so', 'snes9x2010_libretro.so', 'mgba_libretro.so',
         'pcsx_rearmed_libretro.so', 'genesis_plus_gx_libretro.so',
         'picodrive_libretro.so', 'stella_libretro.so', 'fceumm_libretro.so',
-        'flycast2022_libretro.so',
+        'flycast2022_libretro.so', 'yabasanshiro_libretro.so',
+        'parallel_n64_libretro.so', 'ppsspp_libretro.so',
+        'virtualjaguar_libretro.so', 'dosbox_pure_libretro.so', 'beetle_vb_libretro.so',
     }
     actual = {p.name for p in (root/'system/cores').glob('*.so')}
     if actual != expected:

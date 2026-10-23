@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<coreOptions core="yabasanshiro_libretro.so" bytes="1791616" modified="1792764190000000000" extensions="cue|iso|mds|ccd|chd" needFullpath="true" blockExtract="true" library="YabaSanshiro" version="v3.4.2 363f640f">
+	<option key="yabasanshiro_force_hle_bios" label="Force HLE BIOS (restart)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="yabasanshiro_frameskip" label="Auto-frameskip" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="yabasanshiro_addon_cart" label="Addon Cartridge (restart)" default="4M_extended_ram">
+		<value id="4M_extended_ram" label="4M_extended_ram" />
+		<value id="1M_extended_ram" label="1M_extended_ram" />
+	</option>
+	<option key="yabasanshiro_system_language" label="System Language (restart)" default="english">
+		<value id="english" label="english" />
+		<value id="deutsch" label="deutsch" />
+		<value id="french" label="french" />
+		<value id="spanish" label="spanish" />
+		<value id="italian" label="italian" />
+		<value id="japanese" label="japanese" />
+	</option>
+	<option key="yabasanshiro_multitap_port1" label="6Player Adaptor on Port 1" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="yabasanshiro_multitap_port2" label="6Player Adaptor on Port 2" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="yabasanshiro_sh2coretype" label="SH2 Core (restart)" default="dynarec">
+		<value id="dynarec" label="dynarec" />
+		<value id="interpreter" label="interpreter" />
+	</option>
+	<option key="yabasanshiro_polygon_mode" label="Polygon Mode (restart)" default="perspective_correction">
+		<value id="perspective_correction" label="perspective_correction" />
+		<value id="gpu_tesselation" label="gpu_tesselation" />
+		<value id="cpu_tesselation" label="cpu_tesselation" />
+	</option>
+	<option key="yabasanshiro_resolution_mode" label="Resolution Mode (restart)" default="original">
+		<value id="original" label="original" />
+		<value id="2x" label="2x" />
+		<value id="4x" label="4x" />
+		<value id="720p" label="720p" />
+		<value id="1080p" label="1080p" />
+		<value id="4k" label="4k" />
+	</option>
+	<option key="yabasanshiro_rbg_resolution_mode" label="RGB resolution mode" default="original">
+		<value id="original" label="original" />
+		<value id="2x" label="2x" />
+		<value id="720p" label="720p" />
+		<value id="1080p" label="1080p" />
+		<value id="Fit_to_emulation" label="Fit_to_emulation" />
+	</option>
+	<option key="yabasanshiro_rbg_use_compute_shader" label="RGB use compute shader for RGB" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+</coreOptions>

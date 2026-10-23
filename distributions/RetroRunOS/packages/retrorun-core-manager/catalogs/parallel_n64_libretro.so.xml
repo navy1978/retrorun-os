@@ -1,0 +1,221 @@
+<?xml version="1.0"?>
+<coreOptions core="parallel_n64_libretro.so" bytes="2019232" modified="1792764190000000000" extensions="n64|v64|z64|bin|u1|ndd" needFullpath="false" blockExtract="false" library="ParaLLEl N64" version="2.0-rc2 363f640f">
+	<option key="parallel-n64-cpucore" label="CPU Core" default="dynamic_recompiler">
+		<value id="dynamic_recompiler" label="dynamic_recompiler" />
+		<value id="cached_interpreter" label="cached_interpreter" />
+		<value id="pure_interpreter" label="pure_interpreter" />
+	</option>
+	<option key="parallel-n64-audio-buffer-size" label="Audio Buffer Size (restart)" default="2048">
+		<value id="2048" label="2048" />
+		<value id="1024" label="1024" />
+	</option>
+	<option key="parallel-n64-astick-deadzone" label="Analog Deadzone (percent)" default="15">
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+	</option>
+	<option key="parallel-n64-astick-sensitivity" label="Analog Sensitivity (percent)" default="100">
+		<value id="100" label="100" />
+		<value id="105" label="105" />
+		<value id="110" label="110" />
+		<value id="115" label="115" />
+		<value id="120" label="120" />
+		<value id="125" label="125" />
+		<value id="130" label="130" />
+		<value id="135" label="135" />
+		<value id="140" label="140" />
+		<value id="145" label="145" />
+		<value id="150" label="150" />
+		<value id="200" label="200" />
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+	</option>
+	<option key="parallel-n64-astick-snap-angle-active" label="Snap Controller Angle" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-astick-snap-max-angle" label="Maximum Snap Angle (value of 5 would mean 85 to 95 degrees are snapped to 90)" default="1">
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+	</option>
+	<option key="parallel-n64-astick-snap-min-displacement-percent" label="Which percentage of displacement of the stick from the center causes snap to activate (zero means always)" default="0">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+	</option>
+	<option key="parallel-n64-pak1" label="Player 1 Pak" default="memory">
+		<value id="memory" label="memory" />
+		<value id="rumble" label="rumble" />
+		<value id="none" label="none" />
+	</option>
+	<option key="parallel-n64-pak2" label="Player 2 Pak" default="none">
+		<value id="none" label="none" />
+		<value id="memory" label="memory" />
+		<value id="rumble" label="rumble" />
+	</option>
+	<option key="parallel-n64-pak3" label="Player 3 Pak" default="none">
+		<value id="none" label="none" />
+		<value id="memory" label="memory" />
+		<value id="rumble" label="rumble" />
+	</option>
+	<option key="parallel-n64-pak4" label="Player 4 Pak" default="none">
+		<value id="none" label="none" />
+		<value id="memory" label="memory" />
+		<value id="rumble" label="rumble" />
+	</option>
+	<option key="parallel-n64-disable_expmem" label="Enable Expansion Pak RAM" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="parallel-n64-gfxplugin-accuracy" label="GFX Accuracy (restart)" default="veryhigh">
+		<value id="veryhigh" label="veryhigh" />
+		<value id="high" label="high" />
+		<value id="medium" label="medium" />
+		<value id="low" label="low" />
+	</option>
+	<option key="parallel-n64-send_allist_to_hle_rsp" label="Send audio lists to HLE RSP" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-gfxplugin" label="GFX Plugin" default="auto">
+		<value id="auto" label="auto" />
+		<value id="glide64" label="glide64" />
+		<value id="gln64" label="gln64" />
+		<value id="rice" label="rice" />
+	</option>
+	<option key="parallel-n64-rspplugin" label="RSP Plugin" default="auto">
+		<value id="auto" label="auto" />
+		<value id="hle" label="hle" />
+	</option>
+	<option key="parallel-n64-screensize" label="Resolution (restart)" default="320x240">
+		<value id="320x240" label="320x240" />
+		<value id="640x480" label="640x480" />
+	</option>
+	<option key="parallel-n64-aspectratiohint" label="Aspect ratio hint (reinit)" default="normal">
+		<value id="normal" label="normal" />
+		<value id="widescreen" label="widescreen" />
+	</option>
+	<option key="parallel-n64-filtering" label="(Glide64) Texture Filtering" default="automatic">
+		<value id="automatic" label="automatic" />
+		<value id="N64 3-point" label="N64 3-point" />
+		<value id="bilinear" label="bilinear" />
+		<value id="nearest" label="nearest" />
+	</option>
+	<option key="parallel-n64-polyoffset-factor" label="(Glide64) Polygon Offset Factor" default="-3.0">
+		<value id="-3.0" label="-3.0" />
+		<value id="-2.5" label="-2.5" />
+		<value id="-2.0" label="-2.0" />
+		<value id="-1.5" label="-1.5" />
+		<value id="-1.0" label="-1.0" />
+		<value id="-0.5" label="-0.5" />
+		<value id="0.0" label="0.0" />
+		<value id="0.5" label="0.5" />
+		<value id="1.0" label="1.0" />
+		<value id="1.5" label="1.5" />
+		<value id="2.0" label="2.0" />
+		<value id="2.5" label="2.5" />
+		<value id="3.0" label="3.0" />
+		<value id="3.5" label="3.5" />
+		<value id="4.0" label="4.0" />
+		<value id="4.5" label="4.5" />
+		<value id="5.0" label="5.0" />
+		<value id="-3.5" label="-3.5" />
+		<value id="-4.0" label="-4.0" />
+		<value id="-4.5" label="-4.5" />
+		<value id="-5.0" label="-5.0" />
+	</option>
+	<option key="parallel-n64-polyoffset-units" label="(Glide64) Polygon Offset Units" default="-3.0">
+		<value id="-3.0" label="-3.0" />
+		<value id="-2.5" label="-2.5" />
+		<value id="-2.0" label="-2.0" />
+		<value id="-1.5" label="-1.5" />
+		<value id="-1.0" label="-1.0" />
+		<value id="-0.5" label="-0.5" />
+		<value id="0.0" label="0.0" />
+		<value id="0.5" label="0.5" />
+		<value id="1.0" label="1.0" />
+		<value id="1.5" label="1.5" />
+		<value id="2.0" label="2.0" />
+		<value id="2.5" label="2.5" />
+		<value id="3.0" label="3.0" />
+		<value id="3.5" label="3.5" />
+		<value id="4.0" label="4.0" />
+		<value id="4.5" label="4.5" />
+		<value id="5.0" label="5.0" />
+		<value id="-3.5" label="-3.5" />
+		<value id="-4.0" label="-4.0" />
+		<value id="-4.5" label="-4.5" />
+		<value id="-5.0" label="-5.0" />
+	</option>
+	<option key="parallel-n64-virefresh" label="VI Refresh (Overclock)" default="auto">
+		<value id="auto" label="auto" />
+		<value id="1500" label="1500" />
+		<value id="2200" label="2200" />
+	</option>
+	<option key="parallel-n64-bufferswap" label="Buffer Swap" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-framerate" label="Framerate (restart)" default="original">
+		<value id="original" label="original" />
+		<value id="fullspeed" label="fullspeed" />
+	</option>
+	<option key="parallel-n64-alt-map" label="Independent C-button Controls" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-vcache-vbo" label="(Glide64) Vertex cache VBO (restart)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-boot-device" label="Boot Device" default="Default">
+		<value id="Default" label="Default" />
+		<value id="64DD IPL" label="64DD IPL" />
+	</option>
+	<option key="parallel-n64-64dd-hardware" label="64DD Hardware" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+</coreOptions>
