@@ -6,6 +6,25 @@ README describes the upstream project. Product direction is recorded in
 [requirements](docs/retrorun-os/requirements.md). Track current work in the
 [project checklist](docs/retrorun-os/checklist.md).
 
+## Current image: alpha13
+
+Alpha13 consolidates published launcher `e71715f`, the five independently packaged
+GUI/backends, RetroRun 3.2.4 and hardware service 0.1.3. It includes the accepted
+Settings/Internet organization, structured RAM/storage information, overflow
+indicators, compact confirmations, state chooser/previews and account-based
+RetroAchievements Activity. The source archive records the exact launcher commit
+and per-file hashes; the native default theme remains launcher-owned.
+
+The complete compatible-SDK image passed the 71 OS tests and offline validation
+of 230 AArch64 ELFs, nine cores and all 13 system/catalog/launch-preparation paths.
+Factory partitions, ext4, initramfs and disposable first-boot GAMES creation were
+verified. This is not yet physical alpha13 boot/gameplay acceptance or a clean
+SDK/toolchain reproducibility claim. Preserve user data before a fresh-card test.
+
+The dated prototype descriptions below retain historical context; the
+[checklist](docs/retrorun-os/checklist.md) describes current implemented features
+and remaining work.
+
 The selected image boots the independent SDL2 RetroRun Launcher directly. A game
 replaces the UI with its small session helper, which waits for native RetroRun
 and then restores the selection. systemd handles service crashes. No additional
