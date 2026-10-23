@@ -1,5 +1,5 @@
 PKG_NAME="retrorun-device"
-PKG_VERSION="0.1.2"
+PKG_VERSION="0.1.3"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_DEPENDS_TARGET="toolchain alsa-lib"
 PKG_TOOLCHAIN="manual"

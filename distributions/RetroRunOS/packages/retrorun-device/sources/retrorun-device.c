@@ -71,11 +71,12 @@ static void init_audio(void) {
         if (!strcmp(snd_mixer_selem_get_name(e), "Playback")) volume = e;
         if (!strcmp(snd_mixer_selem_get_name(e), "Playback Path")) route = e;
     }
+    // Powering a codec path can reset its DAC gain; apply volume afterwards.
+    audio_route(headphones);
     if (volume) {
         snd_mixer_selem_get_playback_volume_range(volume, &volume_min, &volume_max);
         snd_mixer_selem_set_playback_volume_all(volume, volume_min + (volume_max-volume_min)*60/100);
     }
-    audio_route(headphones);
 }
 static void adjust(int direction) {
     if (fn_pressed) {
@@ -148,7 +149,8 @@ static void brightness_state(int restore) {
 int main(void) {
     signal(SIGTERM, stop); signal(SIGINT, stop);
     brightness_state(1);
-    init_audio();
+    // The first input enumeration below samples the jack before opening the
+    // mixer. Avoid a speculative SPK -> HP switch during every boot.
     struct pollfd fds[9]; int count = 0; long next_led = 0;
     int hotplug = -1;
     while (!stopping) {
