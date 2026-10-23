@@ -1,11 +1,11 @@
-# Published launcher/backend source commit: a34070177977 (committed export).
+# Published launcher/backend source commit: bc3efcbbe890 (committed export).
 PKG_NAME="retrorun-launcher"
-PKG_VERSION="0.1.0-ga34070177977"
+PKG_VERSION="0.1.0-gbc3efcbbe890"
 PKG_LICENSE="GPL-3.0"
 PKG_SITE="https://github.com/navy1978/retrorun-launcher"
 PKG_URL="file://${DISTRO_DIR}/${DISTRO}/sources/retrorun-components/retrorun-components-${PKG_VERSION}.tar.xz"
 PKG_SOURCE_DIR="retrorun-components-${PKG_VERSION}"
-PKG_SHA256="01e9d58f3ab586b4f100d21f09b27d8411dab9e6f0a210312248454cfd69388b"
+PKG_SHA256="bdcef6b69f17c4490aa4226f1dcf6c5b9e6d7b4f8c5e976823c15aaaab926e1c"
 PKG_DEPENDS_TARGET="toolchain SDL2 SDL2_ttf SDL2_image pugixml libxmp-lite"
 PKG_TOOLCHAIN="cmake"
 PKG_LONGDESC="Independent C++/SDL2 RetroRun Launcher and libc session supervisor"
