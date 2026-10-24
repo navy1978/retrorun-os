@@ -1,12 +1,25 @@
-# Keep the existing, pinned Flycast Low-End package and its core identity.
+# Same low-end project historically packaged under multiple names.
+# Resolve upstream master before a release; pin the reviewed commit for reproducibility.
 . "${ROOT}/packages/games/libretro/flycast2022/package.mk"
+PKG_VERSION="408ee72169d30040adbb7ef579ac93cc1e28ac54"
+PKG_URL="${PKG_SITE}/archive/${PKG_VERSION}.tar.gz"
+PKG_SHA256="48a7adc40d373c11f725d792a314c11850f60020cb242270b82f92be8449af1a"
 PKG_NEED_UNPACK="${ROOT}/packages/games/libretro/flycast2022/package.mk"
-
-# The core's arm64 Makefile replaces environment LDFLAGS. Preserve the SDK's
-# explicit sysroot/library paths, including when building with a seeded SDK.
+PKG_LONGDESC="Flycast 2022 LE for low-power ARM handhelds"
+pre_configure_target() {
+  sed -i 's/^CFLAGS[[:space:]]*:=[[:space:]]*//' "${PKG_BUILD}/Makefile"
+  sed -i 's/^CXXFLAGS[[:space:]]*:=[[:space:]]*//' "${PKG_BUILD}/Makefile"
+  sed -i 's/^LDFLAGS[[:space:]]*:=[[:space:]]*//' "${PKG_BUILD}/Makefile"
+  sed -i 's/define CORE_OPTION_NAME "reicast"/define CORE_OPTION_NAME "flycast2022"/' core/libretro/libretro_core_option_defines.h
+  sed -i 's/"Flycast"/"Flycast 2022 LE"/g; s/RETRO_PIXEL_FORMAT_XRGB8888/RETRO_PIXEL_FORMAT_RGB565/g' core/libretro/libretro.cpp
+}
 make_target() {
-  # OpenMP serves optional texture upscaling/software rendering, not this
-  # profile's native GLES renderer. Avoid a libgomp dependency/thread pool.
-  make ${PKG_MAKE_OPTS_TARGET} HAVE_OPENMP=0 CC="${CC}" CXX="${CXX}" \
-       LDFLAGS="${LDFLAGS}" ${MAKEFLAGS}
+  make ARCH=arm platform=arm64 HAVE_OPENMP=0 FORCE_GLES=1 HAVE_LTCG=0 \
+    GIT_VERSION="${PKG_VERSION:0:7}" CC="${CC}" CXX="${CXX}" SHARED="-shared" \
+    LDFLAGS="${LDFLAGS}" ${MAKEFLAGS}
+}
+makeinstall_target() {
+  mkdir -p "${INSTALL}/usr/lib/libretro" "${INSTALL}/usr/share/licenses/flycast2022"
+  cp flycast_libretro.so "${INSTALL}/usr/lib/libretro/flycast2022_libretro.so"
+  cp LICENSE "${INSTALL}/usr/share/licenses/flycast2022/COPYING"
 }

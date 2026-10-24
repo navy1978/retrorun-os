@@ -1,7 +1,7 @@
 {
   "version": 1,
   "target": "RG351MP / aarch64",
-  "capture": "Original nine audited cores plus six final tranche3 ARM64 cores inspected on RG351MP; libretro v1 English declarations. DOS uses original synthetic COM-in-ZIP; no rendered frames.",
+  "capture": "18 factory cores; Flycast 2022 LE is the single low-end fork, pinned to the upstream HEAD verified for this build. Legacy aliases are upgrade-only state compatibility.",
   "cores": {
     "fceumm_libretro.so": {
       "core_sha256": "ca86c335b6a5c03fc84d3c3b2361934af60239448d1bedb5401bc8411aaf6a9d",
@@ -11,11 +11,15 @@
       "version": "(SVN) 363f640f"
     },
     "flycast2022_libretro.so": {
-      "core_sha256": "6086674ab5cc8a1018128fdd6a078dda52a98eb4cb9ba679f5d672a2678a15ba",
-      "catalog_sha256": "780f9249d7403d47abaedc9bed495dcca82cf18685b9dbaa49aad8783f695464",
-      "options": 84,
-      "library": "Flycast 2022 Low-End",
-      "version": "0.1f254ccf"
+      "core_sha256": "ad626c9786052b82aa682070c0d6832398948d4101308c401a1731191fe66b18",
+      "catalog_sha256": "063f26e76a34f1536b96a8cb43c11fd7e671d5c8e13bafc115f8291365bcc409",
+      "options": 92,
+      "library": "Flycast 2022 LE",
+      "version": "0.1408ee72",
+      "capture": "metadata-only, target SDK loader on AArch64 Linux VM; no game/frames",
+      "state_identity": "b1be8fb04e6d7c82",
+      "source_commit": "408ee72169d30040adbb7ef579ac93cc1e28ac54",
+      "source_repository": "https://github.com/navy1978/flycast2022-lowend"
     },
     "gambatte_libretro.so": {
       "core_sha256": "104cb107259c93570d83f871c4a132ec85f1f5088c05d0b75778b78a08a61803",
@@ -131,6 +135,33 @@
       "extensions": "vb|vboy|bin",
       "need_fullpath": false,
       "block_extract": false
+    },
+    "flycast2021_libretro.so": {
+      "core_sha256": "b04d7756bb2cc4e36d2bd20b8235d3bbb6ebb8f0975363b2134a94186be50596",
+      "catalog_sha256": "f144c7b1827c9ec47c052fc716bfa6e873f6bf134fa75070dca6b25ab2e6e748",
+      "options": 70,
+      "library": "Flycast 2021",
+      "version": "0.145bd2f4",
+      "capture": "metadata-only, trusted AArch64 core loaded with target SDK loader on Linux VM; no game or frames",
+      "state_identity": "f9db8451d251634d"
+    },
+    "flycast_libretro.so": {
+      "core_sha256": "fd76b4c19347f267336d8eeae6c192bc7d5ca402691dc67c718c6373606fa807",
+      "catalog_sha256": "a946764ba90d71f492f4eccb1ea4c92c848a628d317651bee05d6a5639e35997",
+      "options": 87,
+      "library": "Flycast",
+      "version": "5aa091f",
+      "capture": "metadata-only, trusted AArch64 core loaded with target SDK loader on Linux VM; no game or frames",
+      "state_identity": "f1dc88a5d6292a25"
+    },
+    "yabadabadoo_libretro.so": {
+      "core_sha256": "81a40d0fa4ff458a0479f272fe9870cf9b5b19061db8f4d144819f5ccbc1f03b",
+      "catalog_sha256": "d439a19bd600279c1bed3eb89491652230c6db4352bddc194e25ff9b7372c737",
+      "options": 16,
+      "library": "Yabadabadoo",
+      "version": "0.2 (Yabause 0.9.15) 5970309",
+      "capture": "metadata-only, trusted AArch64 core loaded with target SDK loader on Linux VM; no game or frames",
+      "state_identity": "1ceb8d27309f4d5a"
     }
   }
 }

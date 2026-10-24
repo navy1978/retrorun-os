@@ -627,6 +627,34 @@ else
 	fi
 fi
 
+### YABADABADOO (SATURN) ###
+# Core options only. Missing/Auto ES preferences use the audited upstream
+# defaults (59703097); never write these keys for another Saturn core.
+if [[ "${CORE}" == "yabadabadoo" ]]; then
+  function yabadabadoo_setting() {
+    local preference="$1" key="$2" fallback="$3" allowed="$4" value
+    get_setting "$preference"
+    case "|${allowed}|" in
+      *"|${EES}|"*) value="$EES" ;;
+      *) value="$fallback" ;;
+    esac
+    sed -i "/^${key}[[:space:]]*=/d" "$RRCONF"
+    printf '%s = %s\n' "$key" "$value" >> "$RRCONF"
+  }
+  yabadabadoo_setting "frameskip_mode" yabadabadoo_frameskip auto "disabled|auto|auto_threshold|fixed_interval"
+  yabadabadoo_setting "frameskip_interval" yabadabadoo_frameskip_interval 2 "1|2|3|4|5"
+  yabadabadoo_setting "frameskip_threshold" yabadabadoo_frameskip_threshold 33 "15|18|21|24|27|30|33|36|39|42|45|48|51|54|57|60"
+  yabadabadoo_setting "skip_polygon_drawing" yabadabadoo_frameskip_sprites disabled "disabled|enabled"
+  yabadabadoo_setting "vdp1_draw_timing" yabadabadoo_vdp1_draw_timing frame_change "frame_change|every_frame"
+  yabadabadoo_setting "sound_cpu_idle_skipping" yabadabadoo_m68k_idle_skip enabled "enabled|disabled"
+  yabadabadoo_setting "sound_cpu_on_second_core" yabadabadoo_sound_thread enabled "enabled|disabled"
+  yabadabadoo_setting "rotation_line_colour" yabadabadoo_rotation_line_color enabled "enabled|disabled"
+  yabadabadoo_setting "sh2_time_slice" yabadabadoo_sh2_timeslice line "deciline|line"
+  yabadabadoo_setting "number_of_threads" yabadabadoo_numthreads 4 "1|2|4|8|16|32"
+  yabadabadoo_setting "render_thread_priority" yabadabadoo_worker_priority low "low|normal"
+  yabadabadoo_setting "video_standard" yabadabadoo_video_standard auto "auto|ntsc|pal"
+fi
+
 ### BEETLE VB SETTINGS ###
 echo 'Beetle-vb settings.'
 # Beetle VB - Palette
@@ -654,5 +682,9 @@ then
     FPS="-f"
 fi
 EMU="/tmp/cores/$1_libretro.so"
-/usr/bin/retrorun --triggers $FPS -s /storage/roms/"$3" -d /roms/bios "$EMU" "$2"
+CORE_CONFIG=()
+if [[ "${CORE}" == "yabadabadoo" ]]; then
+  CORE_CONFIG=(-c "$RRCONF")
+fi
+/usr/bin/retrorun --triggers $FPS "${CORE_CONFIG[@]}" -s /storage/roms/"$3" -d /roms/bios "$EMU" "$2"
 echo 'end!'

@@ -1,5 +1,17 @@
-<?xml version="1.0"?>
-<coreOptions core="flycast2022_libretro.so" bytes="29121032" modified="1792648578000000000" library="Flycast 2022 Low-End" version="0.1f254ccf">
+<?xml version='1.0' encoding='utf-8'?>
+<coreOptions core="flycast2022_libretro.so" bytes="29482344" modified="1792870974000000000" extensions="chd|cdi|elf|cue|gdi|lst|bin|dat|zip|7z|m3u" needFullpath="true" blockExtract="true" library="Flycast 2022 LE" version="0.1408ee72" identity="b1be8fb04e6d7c82">
+	<option key="flycast2022_shared_block_checks" label="AArch64 Shared Block Checks (Restart Required)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_mmu_address_lut" label="AArch64 WinCE MMU Address LUT (Restart Required)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_fmov_fpr64" label="Compile FPU Transfers with PR=1 (Restart Required)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
 	<option key="flycast2022_sh4clock" label="SH4 CPU Under/Overclock" default="200">
 		<value id="50" label="50 MHz" />
 		<value id="75" label="75 MHz" />
@@ -16,6 +28,10 @@
 		<value id="300" label="300 MHz" />
 		<value id="350" label="350 MHz" />
 		<value id="400" label="400 MHz" />
+	</option>
+	<option key="flycast2022_sh4_cycle_mode" label="SH4 Cycle Model (Restart Required)" default="legacy">
+		<value id="legacy" label="Legacy (Default)" />
+		<value id="accurate" label="Accurate (Experimental)" />
 	</option>
 	<option key="flycast2022_boot_to_bios" label="Boot to BIOS (Restart Required)" default="disabled">
 		<value id="disabled" label="disabled" />
@@ -72,7 +88,11 @@
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="flycast2022_texture_storage_reuse" label="Texture Storage Reuse" default="enabled">
+	<option key="flycast2022_texture_storage_reuse" label="Texture Storage Reuse" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_gles_multi_draw" label="GLES Multi-Draw (Experimental)" default="disabled">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
@@ -228,12 +248,20 @@
 		<value id="accurate" label="Accurate (Flycast)" />
 		<value id="lowend" label="Low-end Simplified (Inaccurate)" />
 	</option>
+	<option key="flycast2022_aica_better_lpf" label="Corrected AICA Low-Pass Filter (Restart Required)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
 	<option key="flycast2022_aica_arm_cycles" label="AICA ARM7 Cycles per Sample (Experimental)" default="32">
 		<value id="32" label="32 (Accurate)" />
 		<value id="24" label="24 (75%)" />
 		<value id="16" label="16 (50%)" />
 		<value id="12" label="12 (37.5%)" />
 		<value id="8" label="8 (25%)" />
+	</option>
+	<option key="flycast2022_accurate_aica_batch" label="Accurate AICA Batch Fast Path (Experimental)" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
 	</option>
 	<option key="flycast2022_anisotropic_filtering" label="Anisotropic Filtering" default="4">
 		<value id="disabled" label="disabled" />
@@ -273,6 +301,10 @@
 		<value id="enabled" label="enabled" />
 	</option>
 	<option key="flycast2022_synchronous_rendering" label="Synchronous Rendering" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="flycast2022_render_queue_no_drop" label="Render Queue No-Drop" default="disabled">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>

@@ -3,53 +3,113 @@
   <system>
     <name>gb</name>
     <extension>.gb</extension>
+    <retrorun>
+      <core>gambatte_libretro.so</core>
+    </retrorun>
   </system>
   <system>
     <name>gbc</name>
     <extension>.gbc</extension>
+    <retrorun>
+      <core>gambatte_libretro.so</core>
+    </retrorun>
   </system>
   <system>
     <name>gba</name>
     <extension>.gba</extension>
+    <retrorun>
+      <core>mgba_libretro.so</core>
+    </retrorun>
   </system>
   <system>
     <name>snes</name>
     <extension>.sfc .smc .zip</extension>
+    <retrorun>
+      <core>snes9x2010_libretro.so</core>
+    </retrorun>
   </system>
   <system>
     <name>psx</name>
     <extension>.cue .chd .pbp .m3u</extension>
+    <retrorun>
+      <core>pcsx_rearmed_libretro.so</core>
+    </retrorun>
   </system>
   <system>
     <name>megadrive</name>
     <extension>.md .gen .bin</extension>
+    <retrorun>
+      <core>genesis_plus_gx_libretro.so</core>
+    </retrorun>
   </system>
   <system>
     <name>mastersystem</name>
     <extension>.sms</extension>
+    <retrorun>
+      <core>genesis_plus_gx_libretro.so</core>
+    </retrorun>
   </system>
   <system>
     <name>gamegear</name>
     <extension>.gg</extension>
+    <retrorun>
+      <core>genesis_plus_gx_libretro.so</core>
+    </retrorun>
   </system>
   <system>
     <name>segacd</name>
     <extension>.cue .chd</extension>
+    <retrorun>
+      <core>genesis_plus_gx_libretro.so</core>
+    </retrorun>
   </system>
   <system>
     <name>sega32x</name>
     <extension>.32x</extension>
+    <retrorun>
+      <core>picodrive_libretro.so</core>
+    </retrorun>
   </system>
   <system>
     <name>atari2600</name>
     <extension>.a26 .bin</extension>
+    <retrorun>
+      <core>stella_libretro.so</core>
+    </retrorun>
   </system>
   <system>
     <name>nes</name>
     <extension>.nes .zip</extension>
+    <retrorun>
+      <core>fceumm_libretro.so</core>
+    </retrorun>
   </system>
   <system>
     <name>dreamcast</name>
     <extension>.chd .gdi .cdi .cue .m3u</extension>
+    <retrorun>
+      <core>flycast2022_libretro.so</core>
+      <cores>
+        <core>flycast2021le_libretro.so</core>
+      </cores>
+    </retrorun>
+  </system>
+  <system>
+    <name>naomi</name>
+    <retrorun>
+      <core>flycast2022_libretro.so</core>
+      <cores>
+        <core>flycast2021le_libretro.so</core>
+      </cores>
+    </retrorun>
+  </system>
+  <system>
+    <name>atomiswave</name>
+    <retrorun>
+      <core>flycast2022_libretro.so</core>
+      <cores>
+        <core>flycast2021le_libretro.so</core>
+      </cores>
+    </retrorun>
   </system>
 </systemList>

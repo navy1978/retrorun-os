@@ -1,0 +1,25 @@
+#!/bin/sh
+# Append missing factory core defaults. Preserve all existing user keys/comments.
+set -eu
+[ "$#" -eq 2 ] || exit 2
+factory=$1
+current=$2
+[ -f "$factory" ] && [ -f "$current" ] && [ ! -L "$current" ] || exit 1
+umask 077
+extra=$(mktemp "${current}.missing.XXXXXX")
+staged=$(mktemp "${current}.defaults.XXXXXX")
+trap 'rm -f "$extra" "$staged"' 0
+awk '
+function key(line, parts, name) {
+  if (line ~ /^[[:space:]]*#/ || index(line,"=")==0) return ""
+  split(line,parts,"=");name=parts[1];gsub(/^[[:space:]]+|[[:space:]]+$/,"",name)
+  return name ~ /^[A-Za-z0-9_.-]+$/ ? name : ""
+}
+FILENAME==ARGV[1] { k=key($0);if(k!="")seen[k]=1;next }
+{ k=key($0);if(k!="" && k !~ /^retrorun_/ && !seen[k]){print;seen[k]=1} }
+' "$current" "$factory" > "$extra"
+[ -s "$extra" ] || exit 0
+cat "$current" > "$staged"
+printf '\n# Added missing factory core defaults. Existing values take precedence.\n' >> "$staged"
+cat "$extra" >> "$staged"
+mv -f "$staged" "$current"

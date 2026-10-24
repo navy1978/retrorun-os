@@ -92,10 +92,27 @@ product roadmap. This list covers OS packaging, hardware and image validation.
   always-running generic broker, scraper or unnecessary synchronization service.
 - [ ] Safe separate automatic/manual state identity before Save & Shutdown/Instant Play.
 - [ ] User-directed Backup & Restore, optional save sync and licensed test content.
-- [ ] BIOS import/hash validation without proprietary download sources.
+- [ ] BIOS import/hash validation; optional externally imported installer bundle
+  in GAMES/scripts, with name/version, controller-based system selection,
+  per-core selective Abdess/retrobios downloads, size preview, checksum checks,
+  cancellation and preservation of valid existing files. No BIOS payloads or
+  automatic BIOS downloads in the factory image. Scripts runner/backend pending.
 - [ ] Measured kernel/service/boot optimization; legacy/mainline evaluation later.
 - [ ] Additional hardware uses separate identified images after RG351MP stability.
 
 Performance targets are experimental goals, not guarantees. A source export,
 local GUI installation or successful build does not establish full-image or
 physical hardware acceptance.
+
+## Seconda scheda SD — analisi richiesta (RG351MP come riferimento)
+
+- [ ] Prima di progettare modifiche, analizzare come AmberELEC gestisce la seconda SD: script di boot/mount, identificazione dispositivi/partizioni, filesystem supportati, priorità e percorsi per ROM/BIOS/salvataggi.
+- [ ] Riutilizzare/adattare quel meccanismo dove compatibile con RetroRun OS, mantenendo separato il backend dal launcher; non creare una soluzione parallela senza necessità.
+- [ ] Verificare avvio con/senza SD2, scelta dello storage giochi, recupero in caso di scheda assente/errore e comportamento alla rimozione. Nessuna formattazione automatica né modifica distruttiva dei dati.
+
+## Preparazione versione 1 — pulizia e cronologia
+
+- [ ] Inventariare dipendenze e componenti AmberELEC effettivamente usati; rimuovere quelli non necessari da codice, pacchetti, documentazione, nomi e percorsi senza rompere build, aggiornamenti o recupero.
+- [ ] Conservare licenze, avvisi di copyright e attribuzioni richiesti per il codice e gli asset riutilizzati; distinguere questi avvisi dai riferimenti operativi/branding superflui.
+- [ ] Alla preparazione di v1, valutare una storia Git nuova basata su uno snapshot verificato, preservando backup privato/riferimenti di provenienza e tracciabilità di sorgenti, patch e licenze. Preparare il risultato e il piano prima di qualsiasi riscrittura pubblica.
+- [ ] Documentare che la nuova storia non elimina cloni, fork, release o oggetti già distribuiti. Nessuna riscrittura effettuata durante lo sviluppo alpha.
