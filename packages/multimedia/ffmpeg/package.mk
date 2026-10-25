@@ -20,6 +20,12 @@ post_unpack() {
 get_graphicdrivers
 
 PKG_FFMPEG_HWACCEL="--enable-hwaccels"
+# RG351MP's vendor 4.4 kernel exposes the legacy Rockchip VPU service,
+# supported by the existing MPP package rather than mainline V4L2 request.
+if [ "${DEVICE}" = "RG351MP" ]; then
+  PKG_DEPENDS_TARGET+=" rkmpp libdrm"
+  PKG_FFMPEG_RKMPP="--enable-rkmpp --enable-libdrm"
+fi
 
 if [ "${V4L2_SUPPORT}" = "yes" ]; then
   PKG_DEPENDS_TARGET+=" libdrm"
@@ -159,6 +165,7 @@ configure_target() {
               --enable-mdct \
               --enable-rdft \
               --disable-crystalhd \
+              ${PKG_FFMPEG_RKMPP} \
               ${PKG_FFMPEG_V4L2} \
               ${PKG_FFMPEG_VAAPI} \
               ${PKG_FFMPEG_VDPAU} \

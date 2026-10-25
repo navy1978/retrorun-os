@@ -27,7 +27,7 @@ configure_target() {
   fi
   LINKFLAGS="${LDFLAGS} -Wl,-rpath-link,${SYSROOT_PREFIX}/usr/lib" \
     ${PKG_BUILD}/waf configure --enable-sdl2 --disable-sdl2-gamepad --disable-pulse \
-    --enable-drm --disable-gl --disable-libplacebo --disable-libbluray \
+    --enable-drm --enable-gl --enable-egl --enable-egl-drm --disable-libplacebo --disable-libbluray \
     --disable-lua --disable-javascript --disable-lcms2 \
     --disable-libavdevice --disable-libarchive --disable-manpage-build
 }
