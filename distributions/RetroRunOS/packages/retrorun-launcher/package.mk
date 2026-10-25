@@ -1,16 +1,16 @@
-# Published launcher/backend source commit: bc3efcbbe890 (committed export).
+# Published launcher/backend source commit: eab766fde721 (committed export).
 PKG_NAME="retrorun-launcher"
-PKG_VERSION="0.1.0-gbc3efcbbe890"
+PKG_VERSION="0.1.0-geab766fde721"
 PKG_LICENSE="GPL-3.0"
 PKG_SITE="https://github.com/navy1978/retrorun-launcher"
 PKG_URL="file://${DISTRO_DIR}/${DISTRO}/sources/retrorun-components/retrorun-components-${PKG_VERSION}.tar.xz"
 PKG_SOURCE_DIR="retrorun-components-${PKG_VERSION}"
-PKG_SHA256="bdcef6b69f17c4490aa4226f1dcf6c5b9e6d7b4f8c5e976823c15aaaab926e1c"
+PKG_SHA256="ad730fd2d57c8d427c1c46dda665985fc44f8a7fff87d69898d63ecf80b5dac2"
 PKG_DEPENDS_TARGET="toolchain SDL2 SDL2_ttf SDL2_image pugixml libxmp-lite"
 PKG_TOOLCHAIN="cmake"
 PKG_LONGDESC="Independent C++/SDL2 RetroRun Launcher and libc session supervisor"
 PKG_NEED_UNPACK="${DISTRO_DIR}/${DISTRO}/sources/retrorun-components"
-PKG_CMAKE_OPTS_TARGET="-DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DRETRORUN_BUILD_MODULE_AUDIO=ON -DRETRORUN_BUILD_SCRAPER=OFF -DRETRORUN_BUILD_CORE_MANAGER=OFF -DRETRORUN_BUILD_LIBRARY_SERVICE=OFF -DRETRORUN_BUILD_SYSTEM_SERVICE=OFF -DRETRORUN_LAUNCHER_VERSION=0.1.0-ge71715f9e0bd"
+PKG_CMAKE_OPTS_TARGET="-DBUILD_TESTING=OFF -DCMAKE_BUILD_TYPE=Release -DRETRORUN_BUILD_MODULE_AUDIO=ON -DRETRORUN_BUILD_SCRAPER=OFF -DRETRORUN_BUILD_CORE_MANAGER=OFF -DRETRORUN_BUILD_LIBRARY_SERVICE=OFF -DRETRORUN_BUILD_SYSTEM_SERVICE=OFF -DRETRORUN_LAUNCHER_VERSION=0.1.0-geab766fde721"
 pre_configure_target() {
   # Keep transitive SDL dependencies inside the active target sysroot at link
   # time; do not embed development library paths into the installed binary.

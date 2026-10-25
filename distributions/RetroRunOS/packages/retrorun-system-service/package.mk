@@ -1,12 +1,12 @@
 # Independent backend: no SDL, UI assets or resident systemd service.
 PKG_NAME="retrorun-system-service"
-PKG_VERSION="0.1.0-gbc3efcbbe890"
+PKG_VERSION="0.1.0-geab766fde721"
 PKG_LICENSE="GPL-3.0"
 PKG_SITE="https://github.com/navy1978/retrorun-launcher"
 PKG_URL="file://${DISTRO_DIR}/${DISTRO}/sources/retrorun-components/retrorun-components-${PKG_VERSION}.tar.xz"
 PKG_SOURCE_DIR="retrorun-components-${PKG_VERSION}"
-PKG_SHA256="bdcef6b69f17c4490aa4226f1dcf6c5b9e6d7b4f8c5e976823c15aaaab926e1c"
-PKG_DEPENDS_TARGET="toolchain pugixml dbus alsa-lib curl openssl poppler"
+PKG_SHA256="ad730fd2d57c8d427c1c46dda665985fc44f8a7fff87d69898d63ecf80b5dac2"
+PKG_DEPENDS_TARGET="toolchain pugixml dbus alsa-lib curl openssl poppler libarchive expat zlib"
 PKG_TOOLCHAIN="cmake"
 PKG_LONGDESC="On-demand network, audio and RetroAchievements account/activity backend"
 PKG_NEED_UNPACK="${DISTRO_DIR}/${DISTRO}/sources/retrorun-components"
@@ -24,5 +24,6 @@ makeinstall_target() {
   mkdir -p "${INSTALL}/usr/bin" "${INSTALL}/usr/share/licenses/retrorun-system-service"
   cp retrorun-system-service "${INSTALL}/usr/bin/"
   cp "${PKG_BUILD}/components/system-service/rcheevos-auth/LICENSE" "${INSTALL}/usr/share/licenses/retrorun-system-service/rcheevos-MIT"
+  cp "${PKG_BUILD}/components/system-service/licenses/libarchive-COPYING" "${INSTALL}/usr/share/licenses/retrorun-system-service/libarchive-COPYING"
   cp "${PKG_BUILD}/LICENSE" "${INSTALL}/usr/share/licenses/retrorun-system-service/COPYING"
 }
