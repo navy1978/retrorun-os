@@ -75,5 +75,9 @@ while IFS= read -r system; do
 done < /usr/share/retrorun-os/systems.list
 [ "$#" -gt 0 ] || exit 1
 mkdir -p "$@"
+# User-imported utility bundles; no external scripts are shipped by the OS.
+if [ ! -e /storage/roms/scripts ] && [ ! -L /storage/roms/scripts ]; then
+  mkdir -p /storage/roms/scripts
+fi
 report 100 "Setup complete" "Starting RetroRun Launcher"
 rm -f /storage/.retrorun-firstboot-pending

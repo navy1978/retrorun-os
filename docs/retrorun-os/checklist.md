@@ -1,6 +1,6 @@
 # RetroRun OS checklist
 
-Updated 2026-10-23. Current status only; historical candidate descriptions remain
+Updated 2026-10-25. Current status only; historical candidate descriptions remain
 in Git history. The launcher repository's `docs/checklist.md` is the complete
 product roadmap. This list covers OS packaging, hardware and image validation.
 
@@ -90,19 +90,40 @@ product roadmap. This list covers OS packaging, hardware and image validation.
   remain outside the accepted scope.
 - [ ] Remaining settings/storage/activity boundaries extracted incrementally; no
   always-running generic broker, scraper or unnecessary synchronization service.
-- [ ] Safe separate automatic/manual state identity before Save & Shutdown/Instant Play.
-- [ ] User-directed Backup & Restore, optional save sync and licensed test content.
+- [x] Separate automatic/manual state and original-core compatibility evidence in
+  the core backend; Save & Shutdown/Instant Play remain future work.
+- [x] Explicit local/HTTPS Backup & Restore implemented and accepted.
+- [ ] rclone remotes, optional save sync and separately licensed test content.
 - [ ] BIOS import/hash validation; optional externally imported installer bundle
   in GAMES/scripts, with name/version, controller-based system selection,
   per-core selective Abdess/retrobios downloads, size preview, checksum checks,
   cancellation and preservation of valid existing files. No BIOS payloads or
-  automatic BIOS downloads in the factory image. Scripts runner/backend pending.
+  automatic BIOS downloads in the factory image. Generic POSIX-shell runner is a
+  candidate; external bundle and interactive selection remain pending.
 - [ ] Measured kernel/service/boot optimization; legacy/mainline evaluation later.
 - [ ] Additional hardware uses separate identified images after RG351MP stability.
 
 Performance targets are experimental goals, not guarantees. A source export,
 local GUI installation or successful build does not establish full-image or
 physical hardware acceptance.
+
+## Nuove funzioni pianificate — 25 ottobre 2026
+
+- [x] Client Internet Archive generico candidato nel servizio OS, con UI Tools nel launcher:
+  query manuale, API JSON paginata, metadata/file e download espliciti in storage
+  generico; nessun catalogo specifico, installazione o estrazione automatica.
+  Build/test locali disponibili; installazione e QA sul dispositivo ancora da fare.
+- [x] Media V1 candidate: inherited mpv 0.35/FFmpeg4 build corrected for GCC15,
+  disabled mpv gamepad/Lua/JS, explicit minimal dependencies and virtual OS dependency.
+  OS media modules provide private catalog/source persistence and curl fetches;
+  launcher uses external mpv JSON IPC. Actual RG351MP DRM release/restore with retained
+  SDL resources and generated HTTP/HLS decode pass. Physical playback QA, maintenance/
+  decoder audit and factory-image source consolidation remain; current output is software.
+
+- [ ] Preservare backend/GUI separati e log senza credenziali/token per entrambi.
+  Specifiche dettagliate e ordine di implementazione sono nei documenti
+  `docs/internet-archive-browser.md`, `docs/media-v1.md` e
+  `docs/roadmap-ordered.md` del repository launcher.
 
 ## Seconda scheda SD — analisi richiesta (RG351MP come riferimento)
 

@@ -49,7 +49,7 @@ class StorageSetupTests(unittest.TestCase):
 
     def test_mounted_layout_has_only_reviewed_roms_and_shared_data(self):
         self.new_layout(); self.run_setup()
-        self.assertEqual({p.name for p in (self.storage/'roms').iterdir()},set(self.names)|{'bios','saves','screenshots'})
+        self.assertEqual({p.name for p in (self.storage/'roms').iterdir()},set(self.names)|{'bios','saves','screenshots','scripts'})
         for name in ('bios','saves','screenshots'):
             self.assertTrue((self.storage/name).is_symlink())
             self.assertEqual(os.readlink(self.storage/name),'roms/'+name)
@@ -58,6 +58,16 @@ class StorageSetupTests(unittest.TestCase):
         self.run_setup()
         self.assertEqual((self.storage/'.ssh/authorized_keys').stat().st_mode&0o777,0o600)
         self.assertEqual((self.storage/'.ssh').stat().st_mode&0o777,0o700)
+
+    def test_existing_scripts_file_is_preserved_without_blocking_boot(self):
+        self.new_layout();scripts=self.storage/'roms/scripts';scripts.parent.mkdir();scripts.write_bytes(b'user file')
+        self.run_setup();self.assertEqual(scripts.read_bytes(),b'user file')
+        self.assertTrue((self.storage/'roms/gb').is_dir())
+
+    def test_existing_scripts_symlink_is_preserved_without_writing_outside_games(self):
+        self.new_layout();outside=self.root/'outside';outside.mkdir()
+        scripts=self.storage/'roms/scripts';scripts.parent.mkdir();scripts.symlink_to(outside,target_is_directory=True)
+        self.run_setup();self.assertTrue(scripts.is_symlink());self.assertEqual(list(outside.iterdir()),[])
 
     def test_missing_games_keeps_ssh_network_but_no_hidden_library(self):
         self.new_layout(mounted=False); self.run_setup()
