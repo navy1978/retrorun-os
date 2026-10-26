@@ -1,7 +1,7 @@
 {
   "version": 1,
   "target": "RG351MP / aarch64",
-  "capture": "18 factory cores; Flycast 2022 LE is the single low-end fork, pinned to the upstream HEAD verified for this build. Legacy aliases are upgrade-only state compatibility.",
+  "capture": "17 factory cores, Saturn YabaSanshiro only; rebuilt binaries audited via metadata-only probes.",
   "cores": {
     "fceumm_libretro.so": {
       "core_sha256": "ca86c335b6a5c03fc84d3c3b2361934af60239448d1bedb5401bc8411aaf6a9d",
@@ -11,12 +11,12 @@
       "version": "(SVN) 363f640f"
     },
     "flycast2022_libretro.so": {
-      "core_sha256": "ad626c9786052b82aa682070c0d6832398948d4101308c401a1731191fe66b18",
-      "catalog_sha256": "063f26e76a34f1536b96a8cb43c11fd7e671d5c8e13bafc115f8291365bcc409",
+      "core_sha256": "6b3fb8b354d03ae962e2e9bafade505054e5651aa1a71f6a42e36a8c0ca25e9b",
+      "catalog_sha256": "085d72d5995cd81cbb4d0a8d081d9e2147fe8ae471cfcbbdcf3226a6b37a26da",
       "options": 92,
       "library": "Flycast 2022 LE",
       "version": "0.1408ee72",
-      "capture": "metadata-only, target SDK loader on AArch64 Linux VM; no game/frames",
+      "capture": "RC1 metadata-only re-audit of rebuilt core; option definitions match previous audit",
       "state_identity": "b1be8fb04e6d7c82",
       "source_commit": "408ee72169d30040adbb7ef579ac93cc1e28ac54",
       "source_repository": "https://github.com/navy1978/flycast2022-lowend"
@@ -137,31 +137,22 @@
       "block_extract": false
     },
     "flycast2021_libretro.so": {
-      "core_sha256": "b04d7756bb2cc4e36d2bd20b8235d3bbb6ebb8f0975363b2134a94186be50596",
-      "catalog_sha256": "f144c7b1827c9ec47c052fc716bfa6e873f6bf134fa75070dca6b25ab2e6e748",
+      "core_sha256": "b85a776c4290a1832a3249461649dc183c245ea2a5f35038540efff7ebbca0e9",
+      "catalog_sha256": "ae18b7d3616d4660c36f1a2b1bc3cf7934a0533bc7243d4e34f44c217d4d8956",
       "options": 70,
       "library": "Flycast 2021",
       "version": "0.145bd2f4",
-      "capture": "metadata-only, trusted AArch64 core loaded with target SDK loader on Linux VM; no game or frames",
+      "capture": "RC1 metadata-only re-audit of rebuilt core; option definitions match previous audit",
       "state_identity": "f9db8451d251634d"
     },
     "flycast_libretro.so": {
-      "core_sha256": "fd76b4c19347f267336d8eeae6c192bc7d5ca402691dc67c718c6373606fa807",
-      "catalog_sha256": "a946764ba90d71f492f4eccb1ea4c92c848a628d317651bee05d6a5639e35997",
+      "core_sha256": "35aea68b3b371532bb92f56d7f8e6cd51cd74b53e871a3083555992ba88e7fcd",
+      "catalog_sha256": "e9ba4cf8da5c95fd2420621830204adeb75cbd1e4e790ed3ff81d62dd9218914",
       "options": 87,
       "library": "Flycast",
       "version": "5aa091f",
-      "capture": "metadata-only, trusted AArch64 core loaded with target SDK loader on Linux VM; no game or frames",
+      "capture": "RC1 metadata-only re-audit of rebuilt core; option definitions match previous audit",
       "state_identity": "f1dc88a5d6292a25"
-    },
-    "yabadabadoo_libretro.so": {
-      "core_sha256": "81a40d0fa4ff458a0479f272fe9870cf9b5b19061db8f4d144819f5ccbc1f03b",
-      "catalog_sha256": "d439a19bd600279c1bed3eb89491652230c6db4352bddc194e25ff9b7372c737",
-      "options": 16,
-      "library": "Yabadabadoo",
-      "version": "0.2 (Yabause 0.9.15) 5970309",
-      "capture": "metadata-only, trusted AArch64 core loaded with target SDK loader on Linux VM; no game or frames",
-      "state_identity": "1ceb8d27309f4d5a"
     }
   }
 }

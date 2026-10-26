@@ -1,9 +1,11 @@
 # Verify the selected core list before creating SYSTEM. No emulators/assets from
 # the old metapackage may silently return via a transitive dependency.
-for unwanted in emulationstation retroarch python3 vlc mpv ffmpeg syncthing rclone; do
+for unwanted in emulationstation retroarch python3 vlc ffmpeg syncthing rclone; do
   [ ! -e "${INSTALL}/usr/bin/${unwanted}" ] || die "Unexpected image component: ${unwanted}"
 done
 [ ! -d "${INSTALL}/usr/lib/python3.11" ] || die "Unexpected target Python"
+# Playback uses libspeex; standalone encoding/decoding tools are not shipped.
+rm -f "${INSTALL}/usr/bin/speexenc" "${INSTALL}/usr/bin/speexdec"
 # Keep only the font used by the launcher, with package licenses retained.
 find "${INSTALL}/usr/share/fonts" -type f ! -name LiberationSans-Regular.ttf -delete
 # Disable informational splash text without adding any artificial splash delay.

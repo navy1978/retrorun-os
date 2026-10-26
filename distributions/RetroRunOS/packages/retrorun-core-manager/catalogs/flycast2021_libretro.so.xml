@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<coreOptions core="flycast2021_libretro.so" bytes="29436600" modified="1792861034000000000" extensions="chd|cdi|elf|cue|gdi|lst|bin|dat|zip|7z|m3u" needFullpath="true" blockExtract="true" library="Flycast 2021" version="0.145bd2f4" identity="f9db8451d251634d">
+<coreOptions core="flycast2021_libretro.so" bytes="29562280" modified="1793053731906629720" extensions="chd|cdi|elf|cue|gdi|lst|bin|dat|zip|7z|m3u" needFullpath="true" blockExtract="true" library="Flycast 2021" version="0.145bd2f4" identity="f9db8451d251634d">
 	<option key="flycast2021_boot_to_bios" label="Boot to BIOS (Restart Required)" default="disabled">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />

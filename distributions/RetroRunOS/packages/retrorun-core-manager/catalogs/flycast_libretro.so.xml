@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<coreOptions core="flycast_libretro.so" bytes="34979808" modified="1792861034000000000" extensions="chd|cdi|elf|cue|gdi|lst|bin|dat|zip|7z|m3u" needFullpath="true" blockExtract="true" library="Flycast" version="5aa091f" identity="f1dc88a5d6292a25">
+<coreOptions core="flycast_libretro.so" bytes="34914272" modified="1793053793231398991" extensions="chd|cdi|elf|cue|gdi|lst|bin|dat|zip|7z|m3u" needFullpath="true" blockExtract="true" library="Flycast" version="5aa091f" identity="f1dc88a5d6292a25">
 	<option key="flycast_region" label="Region" default="USA">
 		<value id="Japan" label="Japan" />
 		<value id="USA" label="USA" />
