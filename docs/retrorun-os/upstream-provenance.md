@@ -5,6 +5,9 @@ and service packages. It is not a clean-room rewrite of the entire operating sys
 
 ## Removed or corrected product leftovers
 
+- Removed the inherited `.github/README.md` that shadowed the root README on GitHub.
+- Removed unrelated funding/support links and inherited build/release workflows;
+  these targeted upstream infrastructure and are not the RetroRun OS image pipeline.
 - Main project description now describes RetroRun OS, not a private alpha prototype.
 - RetroRunOS/options owns its build defaults instead of sourcing AmberELEC/options.
   Values are preserved; home/source/issue links point to RetroRun OS.
@@ -26,7 +29,8 @@ and service packages. It is not a clean-room rewrite of the entire operating sys
 Do not blindly delete every AmberELEC filename/string. Some are functional paths,
 source URLs, patch contexts or copyright notices. Removal of unused source recipes
 requires dependency/image validation; it is distinct from excluding packages from
-an image. A complete fresh RC image has not yet been validated in this task.
+an image. The RC image passed automated root/dependency checks; fresh-card hardware
+validation remains pending.
 
 ## Attribution and Git
 

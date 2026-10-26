@@ -1,8 +1,8 @@
 # Building RetroRun OS
 
 See the [project overview](README.md) for the current product and release status.
-The source version is `1.0.0-rc.1`; a fresh image and physical acceptance test are
-still required before publishing that candidate. Historical alpha image results
+The source version is `1.0.0-rc.1`; the complete RG351MP image has been built and its automated checks passed.
+Fresh-card physical acceptance is still required before publishing the candidate. Historical alpha image results
 are not RC validation. Backend and GUI source exports must be kept compatible.
 
 ## Build on Linux

@@ -1,32 +1,65 @@
 # RetroRun OS
 
-A lightweight Linux system for retro handhelds, built around the SDL2 RetroRun
-Launcher and the RetroRun libretro runtime. The current hardware reference is
-the Anbernic RG351MP (RK3326, 640×480).
+A lightweight Linux operating system for retro handhelds, built around
+**RetroRun Launcher** and the **RetroRun libretro runtime**. Designed for fast,
+controller-first navigation with a small, readable SDL2 interface.
 
-## 1.0.0-rc.1 preparation
+The current reference device is the **Anbernic RG351MP**: RK3326, 640×480.
+Other devices are not yet validated for this release.
 
-This source tree prepares the first 1.0 release candidate. A version string is
-not proof of a successful image build: fresh-card boot, update/data preservation
-and hardware regression tests remain release gates. The currently tested device
-can still use staged development binaries until the complete image is rebuilt.
+## Release status
 
-The launcher provides controller-first game browsing, favorites/activity,
-settings, diagnostics, manuals, file management and optional Archive/Media
-browsing. OS-owned backend components handle library/configuration policy,
-scraping, core selection, accounts, downloads and system operations. The GUI
-owns SDL, input, navigation and presentation. RetroRun executes games separately.
+**1.0.0-rc.1** is a release candidate, not the final 1.0 release.
+The complete RG351MP image has been built and passed automated package,
+shared-library and core-catalog checks. Testing a freshly flashed SD card on
+hardware remains the next acceptance step.
 
-User content lives on GAMES; no game ROMs or proprietary BIOS files are bundled.
-Optional externally imported scripts are not included in these source exports.
+## Features
 
-- [Build and image validation](README.retrorun-os.md)
-- [Checklist](docs/retrorun-os/checklist.md)
+- System and game browsing, favorites, activity and save-slot selection.
+- System-wide settings and per-game overrides for supported cores.
+- Scraping and RetroAchievements integration.
+- Local game manuals with a lightweight MuPDF viewer.
+- File management, archive extraction, diagnostics and backup/restore tools.
+- A generic Internet Archive browser with explicit, user-selected downloads.
+- Optional Media playback through mpv, M3U playlists and cached XMLTV EPG.
+
+The interface uses a dark background, white text, red focus indicators and gold
+status accents, with layouts optimized for the handheld display.
+
+## Architecture
+
+[RetroRun Launcher](https://github.com/navy1978/retrorun-launcher) owns the SDL2
+interface, controller input and navigation. Separately built backend components
+handle configuration, library policy and platform operations. On-demand workers
+handle tasks such as scraping, downloads and account services.
+
+[RetroRun](https://github.com/navy1978/retrorun) runs games in a separate process.
+Media uses an external mpv process; manual rendering uses a separate MuPDF helper.
+The launcher returns to browsing when playback or a game ends.
+
+## Installation and user data
+
+The RG351MP image is intended to be written to a microSD card. Flashing erases
+the selected card: back up your data or use a separate test card.
+First boot prepares the desktop-readable **GAMES** partition and restarts.
+ROM folders are available under `/storage/roms` on the device.
+
+RetroRun OS does not include game ROMs, proprietary BIOS files, personal accounts
+or media playlists. Users supply their own content. External BIOS/manual download
+scripts are not distributed with the project.
+
+## Development and support
+
+- [Build instructions and image validation](README.retrorun-os.md)
+- [Development checklist](docs/retrorun-os/checklist.md)
 - [Systems and storage](docs/retrorun-os/systems.md)
-- [Upstream provenance and retained dependencies](docs/retrorun-os/upstream-provenance.md)
-- [Licenses](LICENSE.md)
+- [Report a RetroRun OS issue](https://github.com/navy1978/retrorun-os/issues)
 
-RetroRun OS has its own interface and product identity. Its build infrastructure,
-hardware support and some package recipes derive from AmberELEC and its upstream
-projects. Those origins and their notices are retained; this is not an official
-AmberELEC release.
+Full images are built on Linux using `tools/build-retrorun-os.sh`.
+No automated release workflow is currently configured for this repository.
+
+## Licenses and credits
+
+See [licenses](LICENSE.md) and [third-party provenance](docs/retrorun-os/upstream-provenance.md)
+for the retained build, hardware, library and artwork notices.
