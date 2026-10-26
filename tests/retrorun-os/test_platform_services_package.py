@@ -16,15 +16,16 @@ class PlatformServicesPackageTests(unittest.TestCase):
                 (source/'LICENSE').write_bytes(b'license');(build/name).write_bytes(b'backend fixture')
                 if name=='retrorun-system-service':
                     license_file=source/'components/system-service/rcheevos-auth/LICENSE';license_file.parent.mkdir(parents=True);license_file.write_bytes(b'MIT license fixture')
+                    archive_license=source/'components/system-service/licenses/libarchive-COPYING';archive_license.parent.mkdir(parents=True);archive_license.write_bytes(b'BSD fixture')
                 result=subprocess.run(['bash','-ec','source "$1"; makeinstall_target','recipe',str(PACKAGES/name/'package.mk')],cwd=build,env=dict(os.environ,PKG_BUILD=str(source),INSTALL=str(install)),capture_output=True,text=True)
                 self.assertEqual(result.returncode,0,result.stderr)
                 files={p.relative_to(install).as_posix() for p in install.rglob('*') if p.is_file()}
                 expected={'usr/bin/'+name,'usr/share/licenses/'+name+'/COPYING'}
-                if name=='retrorun-system-service':expected.add('usr/share/licenses/'+name+'/rcheevos-MIT')
+                if name=='retrorun-system-service':expected.update({'usr/share/licenses/'+name+'/rcheevos-MIT','usr/share/licenses/'+name+'/libarchive-COPYING'})
                 self.assertEqual(files,expected)
 
     def test_platform_dependencies_stay_out_of_gui(self):
-        for component in ('library-service','system-service'):
+        for component in ('library-service','system-service','frontend-backend'):
             _,_,deps,entry=self.fields('retrorun-'+component)
             self.assertEqual(entry,f'/source/components/{component}/CMakeLists.txt')
             self.assertFalse(any(d.startswith('SDL') for d in deps.split()))
@@ -36,7 +37,7 @@ class PlatformServicesPackageTests(unittest.TestCase):
 
     def test_all_component_recipes_pin_a_complete_matching_snapshot(self):
         pins=[]
-        for name in ('retrorun-launcher','retrorun-scraper','retrorun-core-manager','retrorun-library-service','retrorun-system-service'):
+        for name in ('retrorun-launcher','retrorun-frontend-backend','retrorun-scraper','retrorun-core-manager','retrorun-library-service','retrorun-system-service'):
             script='source "$1"; printf "%s\\n%s\\n" "$PKG_VERSION" "$PKG_SHA256"'
             pins.append(subprocess.check_output(['bash','-ec',script,'recipe',str(PACKAGES/name/'package.mk')],text=True).splitlines())
         self.assertTrue(all(pin==pins[0] for pin in pins))
@@ -48,8 +49,8 @@ class PlatformServicesPackageTests(unittest.TestCase):
             self.assertIsInstance(manifest['working_tree_snapshot'],bool)
             self.assertRegex(manifest['base_commit'],r'^[0-9a-f]{40}$')
             if not manifest['working_tree_snapshot']:
-                self.assertEqual(version,'0.1.0-g'+manifest['base_commit'][:12])
+                self.assertEqual(version,'1.0.0-rc.1-g'+manifest['base_commit'][:12])
             for file,sha in manifest['files'].items():
                 self.assertEqual(hashlib.sha256(tar.extractfile(prefix+file).read()).hexdigest(),sha,file)
-            for component in ('library-service','system-service'):
+            for component in ('library-service','system-service','frontend-backend'):
                 self.assertIn('components/'+component+'/CMakeLists.txt',manifest['files'])

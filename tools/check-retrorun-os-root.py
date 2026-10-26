@@ -87,6 +87,9 @@ else:
                 errors.append('Vendor hardware database hash mismatch')
         except (ValueError, KeyError):
             errors.append('Invalid hardware database build manifest')
+    require('/usr/bin/mpv')
+    require('/usr/bin/retrorun-manual-viewer')
+    require('/usr/lib/libretrorun-frontend-backend.so.1')
     require('/usr/bin/grep')
     require('/usr/lib/systemd/systemd-random-seed')
     require('/usr/lib/systemd/system/sysinit.target.wants/systemd-random-seed.service')
@@ -109,7 +112,7 @@ else:
     # Font packages have used more than one subdirectory layout.
     if not list((root/'usr/share/fonts').rglob('LiberationSans-Regular.ttf')):
         errors.append('Missing LiberationSans-Regular.ttf')
-    for name in ('emulationstation', 'retroarch', 'python3', 'vlc', 'mpv', 'ffmpeg', 'syncthing', 'rclone'):
+    for name in ('emulationstation', 'retroarch', 'python3', 'vlc', 'ffmpeg', 'syncthing', 'rclone'):
         if target('/usr/bin/' + name):
             errors.append('Unexpected executable: ' + name)
 
@@ -117,7 +120,7 @@ else:
         'gambatte_libretro.so', 'snes9x2010_libretro.so', 'mgba_libretro.so',
         'pcsx_rearmed_libretro.so', 'genesis_plus_gx_libretro.so',
         'picodrive_libretro.so', 'stella_libretro.so', 'fceumm_libretro.so',
-        'flycast2022_libretro.so', 'yabasanshiro_libretro.so',
+        'flycast_libretro.so', 'flycast2021_libretro.so', 'flycast2022_libretro.so', 'yabasanshiro_libretro.so',
         'parallel_n64_libretro.so', 'ppsspp_libretro.so',
         'virtualjaguar_libretro.so', 'dosbox_pure_libretro.so', 'beetle_vb_libretro.so',
     }

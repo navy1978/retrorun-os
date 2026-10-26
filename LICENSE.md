@@ -1,5 +1,14 @@
-![GitHub-Mark-Dark](https://raw.githubusercontent.com/AmberELEC/website/gh-pages/docs/images/transparent_amber_elec_horiz.svg#gh-dark-mode-only)
-![GitHub-Mark-Light](https://raw.githubusercontent.com/AmberELEC/website/gh-pages/docs/images/transparent_black_amber_elec_horiz.svg#gh-light-mode-only)
+# RetroRun OS — licensing and upstream notices
+
+RetroRun OS contains original components and components derived from upstream
+projects. Each component retains its own license and copyright notices. The
+launcher is GPL-3.0; the inherited OS build infrastructure is GPL-2.0-or-later
+where indicated in source headers. Core, kernel, firmware and artwork licenses
+must be reviewed per package. See [provenance](docs/retrorun-os/upstream-provenance.md).
+
+The following upstream notice is retained for inherited AmberELEC material; it
+does not mean RetroRun OS is an official AmberELEC release or that every package
+from that distribution is installed in a RetroRun OS image.
 
 ## License
 

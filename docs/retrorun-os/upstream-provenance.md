@@ -1,0 +1,40 @@
+# Upstream provenance and cleanup — 1.0.0-rc.1
+
+RetroRun OS is a distinct product, with its own SDL2 frontend, runtime integration
+and service packages. It is not a clean-room rewrite of the entire operating system.
+
+## Removed or corrected product leftovers
+
+- Main project description now describes RetroRun OS, not a private alpha prototype.
+- RetroRunOS/options owns its build defaults instead of sourcing AmberELEC/options.
+  Values are preserved; home/source/issue links point to RetroRun OS.
+- The licensing page no longer displays upstream logos as product branding;
+  the upstream notice itself remains intact.
+- RC numbering replaces alpha numbering in the RetroRun distribution version file.
+
+## Still used and retained
+
+| Material | Why it remains | Treatment |
+| --- | --- | --- |
+| Build engine, package recipes, configuration and patches | Toolchain and package/image construction | Retain original headers/licenses and document modifications |
+| Rockchip/RG351MP U-Boot, kernel, device support and associated patches | Boot/display/audio/input/storage support | Keep until replacements are built and hardware-validated |
+| SDL controller database under packages/amberelec | Existing imported mappings used by retrorun-system | Preserve source path and provenance; renaming alone gives no independence |
+| Selected emulator/core recipes and runtime defaults | Reviewed, compatible upstream integration | Preserve recipe copyright headers and reference provenance |
+| Art Book-derived theme assets | Third-party theme material | Preserve credits and asset-specific licenses |
+| Inherited distribution/package directories not selected by RetroRun OS | Source build tree also contains historical/other-target recipes | Not evidence they are shipped; determine shipped content from the actual image/package manifest |
+
+Do not blindly delete every AmberELEC filename/string. Some are functional paths,
+source URLs, patch contexts or copyright notices. Removal of unused source recipes
+requires dependency/image validation; it is distinct from excluding packages from
+an image. A complete fresh RC image has not yet been validated in this task.
+
+## Attribution and Git
+
+Keep AmberELEC and other upstream attribution in credits, source headers and
+license documentation for retained/derived material. No upstream logo or prominent
+upstream branding is required as RetroRun's product identity. Applicable GPL and
+artwork license conditions continue to apply regardless of Git history.
+
+A new root commit can simplify history but does not change authorship, licenses,
+or copies of earlier public commits held by GitHub/forks/clones. See the license
+texts shipped with each component. Never describe a history reset as erasing origin.
