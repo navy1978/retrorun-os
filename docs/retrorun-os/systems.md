@@ -76,7 +76,7 @@ On the existing Linux build VM (not the macOS shell):
 ```sh
 cd /home/navy78/retrorun-os
 export DISTRO=RetroRunOS PROJECT=Rockchip DEVICE=RG351MP ARCH=aarch64
-export RETRORUN_OS_SDK=/home/navy78/AmberELEC-rg35-integration-20260920/build.AmberELEC-RG351MP.aarch64/toolchain
+export RETRORUN_OS_SDK=/path/to/compatible/toolchain
 ./scripts/build flycast2022
 ./scripts/build exfat
 ./scripts/build retrorun-storage

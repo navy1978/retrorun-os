@@ -35,8 +35,8 @@ LINK_BUILD="${BUILD_ROOT}/${BUILD_BASE}.${DISTRONAME}-current.${TARGET_ARCH}"
 # --- Initialization & Disk Writes (Parent Process ONLY) ---
 SCRIPT_NAME="$(basename "$0")"
 
-if [ -z "${AMBERELEC_LOCK_HELD}" ] && [ "${SCRIPT_NAME}" != "clean" ]; then
-  LOCK_FILE="/tmp/amberelec_build_${TARGET_ARCH}.lock"
+if [ -z "${RETRORUN_BUILD_LOCK_HELD}" ] && [ "${SCRIPT_NAME}" != "clean" ]; then
+  LOCK_FILE="/tmp/retrorun_build_${TARGET_ARCH}.lock"
   exec 200>"${LOCK_FILE}"
   if ! flock -n 200; then
     echo "==========================================================================" >&2
@@ -46,7 +46,7 @@ if [ -z "${AMBERELEC_LOCK_HELD}" ] && [ "${SCRIPT_NAME}" != "clean" ]; then
     echo "==========================================================================" >&2
     exit 1
   fi
-  export AMBERELEC_LOCK_HELD=1
+  export RETRORUN_BUILD_LOCK_HELD=1
 
   # --- Seed Device Builds from prebuilt Base Toolchain (RK3326 / RK3399 / RK3566) ---
   BASE_TEMPLATE_DEVICE=""

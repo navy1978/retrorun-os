@@ -43,7 +43,7 @@
     UBOOT_SYSTEM="rg353v"
 
   # additional packages to install
-    ADDITIONAL_PACKAGES="dtc amberelec"
+    ADDITIONAL_PACKAGES="dtc"
 
   # additional drivers to install:
   # for a list of additional drivers see packages/linux-drivers

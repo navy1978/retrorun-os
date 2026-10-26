@@ -1,6 +1,6 @@
 # These options intentionally override the inherited RG351MP defaults.
-[ "${TARGET_ARCH}" = aarch64 ] || die "RetroRun OS alpha1 targets aarch64 only"
-case "${DEVICE}" in RG351MP|RK3326) ;; *) die "RetroRun OS alpha1 targets RG351MP; RK3326 is for SDK bootstrap only";; esac
+[ "${TARGET_ARCH}" = aarch64 ] || die "RetroRun OS targets aarch64 only"
+case "${DEVICE}" in RG351MP|RK3326) ;; *) die "RetroRun OS targets RG351MP; RK3326 is for SDK bootstrap only";; esac
 ADDITIONAL_PACKAGES="retrorun-system"
 ADDITIONAL_DRIVERS=""
 FIRMWARE="wlan-firmware"

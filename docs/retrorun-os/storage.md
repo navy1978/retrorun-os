@@ -116,7 +116,7 @@ Build the complete candidate on the existing SDK-backed Linux VM:
 
 ```sh
 cd /home/navy78/retrorun-os
-RETRORUN_OS_SDK=/home/navy78/AmberELEC-rg35-integration-20260920/build.AmberELEC-RG351MP.aarch64/toolchain \
+RETRORUN_OS_SDK=/path/to/compatible/toolchain \
 ./tools/build-retrorun-os.sh
 ```
 

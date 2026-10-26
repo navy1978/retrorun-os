@@ -46,7 +46,7 @@
     UBOOT_SYSTEM="rg351mp"
 
   # additional packages to install
-    ADDITIONAL_PACKAGES="dtc amberelec"
+    ADDITIONAL_PACKAGES="dtc"
 
   # additional drivers to install:
   # for a list of additional drivers see packages/linux-drivers

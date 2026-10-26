@@ -8,6 +8,10 @@ and service packages. It is not a clean-room rewrite of the entire operating sys
 - Removed the inherited `.github/README.md` that shadowed the root README on GitHub.
 - Removed unrelated funding/support links and inherited build/release workflows;
   these targeted upstream infrastructure and are not the RetroRun OS image pipeline.
+- Removed `packages/amberelec` after moving its sole used asset (controller mappings)
+  into `retrorun-system`. Removed the old `distributions/AmberELEC` profile/assets.
+- Default build selection, build lock and Makefile now target RetroRun OS. Removed
+  the legacy bulk updater and old multi-device/lib32 build entry points.
 - Main project description now describes RetroRun OS, not a private alpha prototype.
 - RetroRunOS/options owns its build defaults instead of sourcing AmberELEC/options.
   Values are preserved; home/source/issue links point to RetroRun OS.
@@ -21,7 +25,7 @@ and service packages. It is not a clean-room rewrite of the entire operating sys
 | --- | --- | --- |
 | Build engine, package recipes, configuration and patches | Toolchain and package/image construction | Retain original headers/licenses and document modifications |
 | Rockchip/RG351MP U-Boot, kernel, device support and associated patches | Boot/display/audio/input/storage support | Keep until replacements are built and hardware-validated |
-| SDL controller database under packages/amberelec | Existing imported mappings used by retrorun-system | Preserve source path and provenance; renaming alone gives no independence |
+| SDL controller database in retrorun-system/sources/SDL_GameControllerDB | Imported mappings used by RetroRun | Content preserved byte-for-byte, including source attribution |
 | Selected emulator/core recipes and runtime defaults | Reviewed, compatible upstream integration | Preserve recipe copyright headers and reference provenance |
 | Art Book-derived theme assets | Third-party theme material | Preserve credits and asset-specific licenses |
 | Inherited distribution/package directories not selected by RetroRun OS | Source build tree also contains historical/other-target recipes | Not evidence they are shipped; determine shipped content from the actual image/package manifest |

@@ -1,79 +1,29 @@
-BUILD_DIRS=build.*
-DEVICE_BUILD_DIRS=build.AmberELEC-RG*
-TOOLCHAIN_BUILD_DIRS=build.AmberELEC-RK*
+export DISTRO := RetroRunOS
+export PROJECT := Rockchip
+export DEVICE ?= RG351MP
+export ARCH ?= aarch64
+BUILD_DIRS=build.RetroRunOS-*
+DEVICE_BUILD_DIRS=build.RetroRunOS-RG*
+TOOLCHAIN_BUILD_DIRS=build.RetroRunOS-RK*
 
-all:
-
+.PHONY: all image system release RG351MP world clean clean-toolchain distclean package package-clean toolchain-RK3326
+all: image
+image RG351MP world:
+	./tools/build-retrorun-os.sh
 system:
 	./scripts/image
-
 release:
 	./scripts/image release
-
-image:
-	./scripts/image mkimage
-
-noobs:
-	./scripts/image noobs
-
+toolchain-RK3326:
+	DEVICE=RK3326 ./scripts/build toolchain
 clean:
 	rm -rf $(DEVICE_BUILD_DIRS)
-
 clean-toolchain:
 	rm -rf $(TOOLCHAIN_BUILD_DIRS)
-
 distclean:
 	rm -rf ./.ccache* ./$(BUILD_DIRS)
-
-src-pkg:
-	tar cvJf sources.tar.xz sources .stamps
-
-world:
-	DEVICE=RG351P ARCH=aarch64 ./scripts/build_distro
-	DEVICE=RG351V ARCH=aarch64 ./scripts/build_distro
-	DEVICE=RG351MP ARCH=aarch64 ./scripts/build_distro
-	DEVICE=RG552 ARCH=aarch64 ./scripts/build_distro
-
-RG351P:
-	DEVICE=RG351P ARCH=aarch64 ./scripts/build_distro
-
-RG351V:
-	DEVICE=RG351V ARCH=aarch64 ./scripts/build_distro
-
-RG351MP:
-	DEVICE=RG351MP ARCH=aarch64 ./scripts/build_distro
-
-RG552:
-	DEVICE=RG552 ARCH=aarch64 ./scripts/build_distro
-
-toolchain-RK3326:
-	DEVICE=RK3326 ARCH=aarch64 ./scripts/build toolchain
-
-toolchain-RK3399:
-	DEVICE=RK3399 ARCH=aarch64 ./scripts/build toolchain
-
-toolchain-RK3566:
-	DEVICE=RK3566 ARCH=aarch64 ./scripts/build toolchain
-
-lib32:
-	DEVICE=RK3326 ARCH=arm ./scripts/build toolchain
-	DEVICE=RG351P ARCH=arm scripts/clean build-lib32
-	DEVICE=RG351P ARCH=arm scripts/build build-lib32
-	DEVICE=RG351V ARCH=arm scripts/clean build-lib32
-	DEVICE=RG351V ARCH=arm scripts/build build-lib32
-	DEVICE=RG351MP ARCH=arm scripts/clean build-lib32
-	DEVICE=RG351MP ARCH=arm scripts/build build-lib32
-	DEVICE=RK3399 ARCH=arm ./scripts/build toolchain
-	DEVICE=RG552 ARCH=arm scripts/clean build-lib32
-	DEVICE=RG552 ARCH=arm scripts/build build-lib32
-	DEVICE=RK3566 ARCH=arm ./scripts/build toolchain
-
-update:
-	DEVICE=RG552 ARCH=aarch64 ./scripts/update_packages
-
 package:
 	./scripts/build ${PACKAGE}
-
 package-clean:
 	./scripts/clean ${PACKAGE}
 
@@ -82,10 +32,10 @@ package-clean:
 # For example: make docker-RG351V will use docker to call: make RG351V
 # All variables are scoped to docker-* commands to prevent weird collisions/behavior with non-docker commands
 
-docker-%: DOCKER_IMAGE := $(shell if [ -n "${DOCKER_IMAGE}" ]; then echo `echo ${DOCKER_IMAGE} | tr '[:upper:]' '[:lower:]'`; else echo "ghcr.io/amberelec/amberelec-build"; fi)
+docker-%: DOCKER_IMAGE := $(shell if [ -n "${DOCKER_IMAGE}" ]; then echo `echo ${DOCKER_IMAGE} | tr '[:upper:]' '[:lower:]'`; else echo "retrorun-os-build:local"; fi)
 
 # DOCKER_WORK_DIR is the directory in the Docker image - it used to be /work
-#   Anytime this directory changes, you must run `make clean` similarly to moving the AmberELEC directory
+#   Anytime this directory changes, you must run `make clean` similarly to moving the source directory
 docker-%: DOCKER_WORK_DIR := $(shell if [ -n "${DOCKER_WORK_DIR}" ]; then echo ${DOCKER_WORK_DIR}; else echo $$(pwd); fi)
 
 # DEVELOPER_SETTINGS is a file containing developer speicific settings.  This will be mounted into the container if it exists
@@ -130,7 +80,7 @@ docker-image-pull:
 	$(SUDO) $(DOCKER_CMD) pull $(DOCKER_IMAGE)
 
 # Command: pushes the latest Docker image to dockerhub.  This is *not* needed to build. It updates the latest build image in dockerhub for everyone.
-# Only AmberELEC admins in dockerhub can do this.
+# Publishing requires credentials for the explicitly configured registry.
 #
 # You must login with: docker login --username <username> and provide either a password or token (from user settings -> security in dockerhub) before this will work.
 docker-image-push:
