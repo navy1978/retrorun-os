@@ -14,5 +14,5 @@ pre_configure_target() {
 makeinstall_target() {
   mkdir -p "${INSTALL}/usr/lib/libretro" "${INSTALL}/usr/share/licenses/flycast"
   cp flycast_libretro.so "${INSTALL}/usr/lib/libretro/"
-  cp LICENSE "${INSTALL}/usr/share/licenses/flycast/COPYING"
+  cp "${PKG_BUILD}/LICENSE" "${INSTALL}/usr/share/licenses/flycast/COPYING"
 }

@@ -7,6 +7,8 @@ PKG_SHA256="48a7adc40d373c11f725d792a314c11850f60020cb242270b82f92be8449af1a"
 PKG_NEED_UNPACK="${ROOT}/packages/games/libretro/flycast2022/package.mk"
 PKG_LONGDESC="Flycast 2022 LE for low-power ARM handhelds"
 pre_configure_target() {
+  # getpid is declared by unistd on Linux as well as macOS.
+  sed -i 's/^#ifdef __APPLE__$/#if !defined(_WIN32)/' core/deps/libzip/mkstemp.c core/deps/libzip/zip_close.c
   sed -i 's/^CFLAGS[[:space:]]*:=[[:space:]]*//' "${PKG_BUILD}/Makefile"
   sed -i 's/^CXXFLAGS[[:space:]]*:=[[:space:]]*//' "${PKG_BUILD}/Makefile"
   sed -i 's/^LDFLAGS[[:space:]]*:=[[:space:]]*//' "${PKG_BUILD}/Makefile"
