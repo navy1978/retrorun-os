@@ -8,7 +8,7 @@ PKG_SOURCE_DIR="retrorun-components-${PKG_VERSION}"
 PKG_SHA256="f454eb9c827b70a274cb5a93e2d2b4a08cbbbaa92f8c0e0de6914168f4cdfba6"
 PKG_DEPENDS_TARGET="toolchain mupdf"
 PKG_TOOLCHAIN="cmake"
-PKG_LONGDESC="On-demand cached library search and measured activity completion"
+PKG_LONGDESC="On-demand bounded MuPDF manual rendering"
 PKG_NEED_UNPACK="${DISTRO_DIR}/${DISTRO}/sources/retrorun-components"
 PKG_CMAKE_OPTS_TARGET="-DCMAKE_BUILD_TYPE=Release -DMUPDF_SOURCE=${SYSROOT_PREFIX}/usr -DMUPDF_LIBRARY_DIR=${SYSROOT_PREFIX}/usr/lib"
 configure_package() {

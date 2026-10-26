@@ -23,6 +23,8 @@ pre_unpack() {
 makeinstall_target() {
   mkdir -p "${INSTALL}/usr/lib" "${INSTALL}/usr/share/licenses/retrorun-frontend-backend"
   cp -a libretrorun-frontend-backend.so* "${INSTALL}/usr/lib/"
+  mkdir -p "${SYSROOT_PREFIX}/usr/lib"
+  cp -a libretrorun-frontend-backend.so* "${SYSROOT_PREFIX}/usr/lib/"
   cp "${PKG_BUILD}/LICENSE" "${INSTALL}/usr/share/licenses/retrorun-frontend-backend/COPYING"
   cp "${PKG_BUILD}/components/system-service/rcheevos-auth/LICENSE" "${INSTALL}/usr/share/licenses/retrorun-frontend-backend/rcheevos-MIT"
 }

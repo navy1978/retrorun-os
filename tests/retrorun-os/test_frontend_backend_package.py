@@ -12,10 +12,11 @@ class FrontendBackendPackageTests(unittest.TestCase):
             binary=build/'libretrorun-frontend-backend.so.1.0.0';binary.write_bytes(b'ELF fixture')
             (build/'libretrorun-frontend-backend.so.1').symlink_to(binary.name)
             (build/'libretrorun-frontend-backend.so').symlink_to('libretrorun-frontend-backend.so.1')
-            subprocess.run(['bash','-ec','source "$1"; makeinstall_target','test',str(PKG)],cwd=build,env=dict(os.environ,INSTALL=str(install),PKG_BUILD=str(source)),check=True)
+            subprocess.run(['bash','-ec','source "$1"; makeinstall_target','test',str(PKG)],cwd=build,env=dict(os.environ,INSTALL=str(install),PKG_BUILD=str(source),SYSROOT_PREFIX=str(root/"sysroot")),check=True)
             self.assertEqual((install/'usr/lib/libretrorun-frontend-backend.so.1').read_bytes(),b'ELF fixture')
             self.assertTrue((install/'usr/lib/libretrorun-frontend-backend.so').is_symlink())
             self.assertEqual(len(list((install/'usr/share/licenses/retrorun-frontend-backend').iterdir())),2)
+            self.assertEqual((root/"sysroot/usr/lib/libretrorun-frontend-backend.so").read_bytes(),b"ELF fixture")
             self.assertFalse((install/'usr/bin').exists());self.assertFalse((install/'usr/lib/systemd').exists())
     def test_gui_uses_installed_backend_and_rc_identity(self):
         gui=(PKG.parent.parent/'retrorun-launcher/package.mk').read_text()
