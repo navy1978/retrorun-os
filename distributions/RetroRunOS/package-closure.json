@@ -660,17 +660,6 @@
       "target": "toolchain util-macros",
       "unpack": ""
     },
-    "libevdev": {
-      "bootstrap": "",
-      "hierarchy": "global",
-      "host": "",
-      "init": "",
-      "name": "libevdev",
-      "section": "",
-      "source": "packages/sysutils/libevdev",
-      "target": "toolchain",
-      "unpack": ""
-    },
     "libffi": {
       "bootstrap": "",
       "hierarchy": "global",
@@ -1078,17 +1067,6 @@
       "target": "",
       "unpack": ""
     },
-    "openal-soft": {
-      "bootstrap": "",
-      "hierarchy": "global",
-      "host": "",
-      "init": "",
-      "name": "openal-soft",
-      "section": "",
-      "source": "packages/audio/openal-soft",
-      "target": "toolchain alsa-lib openal-soft:host",
-      "unpack": ""
-    },
     "openssh": {
       "bootstrap": "",
       "hierarchy": "global",
@@ -1284,7 +1262,7 @@
       "name": "retrorun",
       "section": "",
       "source": "distributions/RetroRunOS/packages/retrorun",
-      "target": "toolchain libdrm libpng libevdev librga openal-soft curl zlib libmali",
+      "target": "toolchain SDL2 libpng curl zlib libmali",
       "unpack": ""
     },
     "retrorun-core-manager": {
@@ -1725,7 +1703,6 @@
   "shared_global_recipes": [
     "packages/audio/alsa-lib",
     "packages/audio/libsamplerate",
-    "packages/audio/openal-soft",
     "packages/audio/speex",
     "packages/compress/bzip2",
     "packages/compress/cpio",
@@ -1828,7 +1805,6 @@
     "packages/sysutils/exfat",
     "packages/sysutils/keyutils",
     "packages/sysutils/kmod",
-    "packages/sysutils/libevdev",
     "packages/sysutils/libusb",
     "packages/sysutils/parted",
     "packages/sysutils/sed",

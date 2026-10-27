@@ -83,3 +83,12 @@ Tests exercising the inherited shell wrappers require GNU tools, as on Linux.
 The RC source snapshot is not a full-image validation result. Historical alpha
 measurements are not RC boot/performance evidence. Record actual build and
 hardware results before claiming readiness for final 1.0.0.
+
+## Consolidated runtime
+
+The RG351MP image uses the SDL2/GLES RetroRun runtime, pinned to a reviewed commit
+on `feature/osd-themes`. The OS sets `retrorun_osd_theme = retrorun`; standalone
+RetroRun retains Classic. Upstream master is not merged by the OS build. ZIP,
+slot-resume, screenshot/state identity and hotkey support are in that source
+revision rather than reapplied as duplicate OS patches. The native GO2 viewport
+patch is retained for the alternate source path and does not change SDL geometry.

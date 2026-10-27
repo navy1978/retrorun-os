@@ -1,6 +1,6 @@
 # RG351MP package audit
 
-The build selects 156 package names from 684 available definitions. The retained
+The build selects 154 package names from 684 available definitions. The retained
 set includes the union of target, host, init, bootstrap and unpack dependencies
 for `image` and the parallel build scheduler, with the seeded-SDK shortcut
 **disabled** during evaluation. Local RetroRun/hardware recipes take precedence.
@@ -37,3 +37,8 @@ Validation after pruning: 92 OS tests passed. The build engine resolves a full
 dependencies. The actual clean-source toolchain compile is not claimed. The global
 `packages` tree decreased from approximately 17 MiB to 2.3 MiB. Required font and
 PCI build helpers moved out of the old X11 namespace.
+
+The consolidated OSD build selects the SDL2 runtime from the pinned
+`feature/osd-themes` branch. The OS sets `retrorun_osd_theme = retrorun`; the
+standalone runtime keeps Classic by default. Runtime-specific libevdev/OpenAL
+dependencies are dropped; the evaluated closure is refreshed for this profile.

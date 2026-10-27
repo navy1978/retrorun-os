@@ -13,6 +13,7 @@ class CoreDefaultsTests(unittest.TestCase):
   audit=defaults.prepare(ROOT/'packages/games/tools/retrorun/retrorun.cfg',catalogs,SOURCES/'retrorun-platform.cfg',out)
   self.assertTrue(audit['applied']);self.assertEqual(defaults.settings(out)['retrorun_screenshot_folder'],'/storage/screenshots')
   self.assertNotIn('retrorun_audio_backend',defaults.settings(out))
+  self.assertEqual(defaults.settings(out)['retrorun_osd_theme'],'retrorun')
   self.assertEqual(defaults.settings(out)['ppsspp_frameskip'],'disabled')
   for key,value in audit['applied'].items():
    options=[o for f in catalogs.glob('*.xml') for o in ET.parse(f).getroot().findall('option') if o.get('key')==key]

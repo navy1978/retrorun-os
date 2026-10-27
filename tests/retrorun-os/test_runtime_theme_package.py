@@ -1,0 +1,22 @@
+"""Factory runtime must install the approved SDL artifact and OS-only theme default."""
+from pathlib import Path
+import os,subprocess,tempfile,unittest
+ROOT=Path(__file__).resolve().parents[2]
+RECIPE=ROOT/'distributions/RetroRunOS/packages/retrorun/package.mk'
+class RuntimeThemePackageTests(unittest.TestCase):
+    def test_pinned_feature_branch_and_sdl_recipe(self):
+        script='source "$1"; printf "%s\\n%s\\n%s\\n" "$PKG_VERSION" "$PKG_GIT_CLONE_BRANCH" "$PKG_DEPENDS_TARGET"'
+        pin,branch,deps=subprocess.check_output(['bash','-ec',script,'recipe',str(RECIPE)],text=True).splitlines()
+        self.assertRegex(pin,r'^[0-9a-f]{40}$')
+        self.assertEqual(branch,'feature/osd-themes')
+        self.assertIn('SDL2',deps.split());self.assertNotIn('openal-soft',deps.split())
+        self.assertIn('PLATFORM=linux-sdl2',RECIPE.read_text())
+    def test_installs_sdl_under_standard_runtime_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);source=root/'source';install=root/'image';source.mkdir()
+            (source/'retrorun-sdl2').write_bytes(b'approved SDL fixture')
+            (source/'src').mkdir();(source/'src/globals.cpp').write_text('std::string release = "3.2.4";\n')
+            (source/'deps/minizip').mkdir(parents=True);(source/'deps/minizip/LICENSE').write_text('license fixture')
+            subprocess.run(['bash','-ec','source "$1"; makeinstall_target','recipe',str(RECIPE)],cwd=source,env=dict(os.environ,INSTALL=str(install),PKG_BUILD=str(source)),check=True)
+            self.assertEqual((install/'usr/bin/retrorun').read_bytes(),b'approved SDL fixture')
+            self.assertIn('SDL2, OSD themes',(install/'usr/share/retrorun-os/retrorun-version').read_text())
