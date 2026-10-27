@@ -1,4 +1,4 @@
-"""Factory runtime must install the approved SDL artifact and OS-only theme default."""
+"""Factory runtime must install the GO2 default and optional SDL artifacts and OS-only theme default."""
 from pathlib import Path
 import os,subprocess,tempfile,unittest
 ROOT=Path(__file__).resolve().parents[2]
@@ -9,14 +9,21 @@ class RuntimeThemePackageTests(unittest.TestCase):
         pin,branch,deps=subprocess.check_output(['bash','-ec',script,'recipe',str(RECIPE)],text=True).splitlines()
         self.assertRegex(pin,r'^[0-9a-f]{40}$')
         self.assertEqual(branch,'feature/osd-themes')
-        self.assertIn('SDL2',deps.split());self.assertNotIn('openal-soft',deps.split())
-        self.assertIn('PLATFORM=linux-sdl2',RECIPE.read_text())
+        self.assertIn('SDL2',deps.split());self.assertIn('openal-soft',deps.split());self.assertIn('libevdev',deps.split())
+        self.assertIn('PLATFORM=linux-sdl2',RECIPE.read_text());self.assertIn('PLATFORM=linux-go2',RECIPE.read_text())
     def test_installs_sdl_under_standard_runtime_name(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);source=root/'source';install=root/'image';source.mkdir()
-            (source/'retrorun-sdl2').write_bytes(b'approved SDL fixture')
+            (source/'retrorun-sdl2').write_bytes(b'approved SDL fixture');(source/'retrorun').write_bytes(b'approved GO2 fixture')
             (source/'src').mkdir();(source/'src/globals.cpp').write_text('std::string release = "3.2.4";\n')
             (source/'deps/minizip').mkdir(parents=True);(source/'deps/minizip/LICENSE').write_text('license fixture')
             subprocess.run(['bash','-ec','source "$1"; makeinstall_target','recipe',str(RECIPE)],cwd=source,env=dict(os.environ,INSTALL=str(install),PKG_BUILD=str(source)),check=True)
-            self.assertEqual((install/'usr/bin/retrorun').read_bytes(),b'approved SDL fixture')
-            self.assertIn('SDL2, OSD themes',(install/'usr/share/retrorun-os/retrorun-version').read_text())
+            self.assertEqual((install/'usr/bin/retrorun').read_bytes(),b'approved GO2 fixture')
+            self.assertTrue((install/'usr/bin/retrorun').is_symlink())
+            self.assertEqual((install/'usr/bin/retrorun-sdl2').read_bytes(),b'approved SDL fixture')
+            self.assertIn('GO2 default + SDL2, OSD themes',(install/'usr/share/retrorun-os/retrorun-version').read_text())
+
+    def test_factory_defaults_native_backend_and_performance_catalog(self):
+        config=(ROOT/'distributions/RetroRunOS/packages/retrorun-system/sources/retrorun.cfg').read_text()
+        self.assertIn('retrorun_runtime_backend = go2',config)
+        self.assertIn('retrorun_flycast_game_profile = best_performance',config)

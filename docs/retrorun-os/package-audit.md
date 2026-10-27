@@ -1,6 +1,6 @@
 # RG351MP package audit
 
-The build selects 154 package names from 684 available definitions. The retained
+The build selects 156 package names from 684 available definitions. The retained
 set includes the union of target, host, init, bootstrap and unpack dependencies
 for `image` and the parallel build scheduler, with the seeded-SDK shortcut
 **disabled** during evaluation. Local RetroRun/hardware recipes take precedence.
@@ -38,7 +38,16 @@ dependencies. The actual clean-source toolchain compile is not claimed. The glob
 `packages` tree decreased from approximately 17 MiB to 2.3 MiB. Required font and
 PCI build helpers moved out of the old X11 namespace.
 
-The consolidated OSD build selects the SDL2 runtime from the pinned
-`feature/osd-themes` branch. The OS sets `retrorun_osd_theme = retrorun`; the
-standalone runtime keeps Classic by default. Runtime-specific libevdev/OpenAL
-dependencies are dropped; the evaluated closure is refreshed for this profile.
+The runtime package builds both GO2 and SDL2 from the pinned `feature/osd-themes`
+branch. GO2 is the default (`retrorun` links to `retrorun-go2`); SDL2 remains an
+explicit Advanced options alternative. The OS sets `retrorun_osd_theme = retrorun`;
+the standalone OSD keeps Classic by default. Native GO2 requires libevdev and
+OpenAL, so those two shared recipes are retained again. The evaluated all-mode
+closure contains 156 package names; these dependencies are required runtime
+components, rather than leftover display stacks. The factory Flycast catalog
+profile is `best_performance`.
+
+After the dual-runtime change, 95 OS tests passed, including actual package
+installation fixtures for both binaries and the default symlink. Both runtime
+variants build against the available ARM SDK. This does not claim a new full
+image build or a clean-source toolchain bootstrap.
