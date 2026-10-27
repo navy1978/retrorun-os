@@ -725,7 +725,7 @@ Options:
   -U, --gituser:         Git username (or source from ~/.git.conf) - avoids API limits
   -P, --gitpass:         Git password (or source from ~/.git.conf) - avoids API limits
       --dry-run:         Don't actually download anything (will still git clone/pull if configured)
-      --path-filter      Restrict workload to specified path, eg. packages/x11 (recursive)
+      --path-filter      Restrict workload to specified path, eg. packages/fonts (recursive)
       --verify-checksum: If checksum on mirror is no longer valid, attempt re-download of package from source
   -v, --verbose:         Output more verbose sync information. Repeat for more detail
   -h, --help:            This message

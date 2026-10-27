@@ -28,12 +28,13 @@ and service packages. It is not a clean-room rewrite of the entire operating sys
 | SDL controller database in retrorun-system/sources/SDL_GameControllerDB | Imported mappings used by RetroRun | Content preserved byte-for-byte, including source attribution |
 | Selected emulator/core recipes and runtime defaults | Reviewed, compatible upstream integration | Preserve recipe copyright headers and reference provenance |
 | Art Book-derived theme assets | Third-party theme material | Preserve credits and asset-specific licenses |
-| Inherited distribution/package directories not selected by RetroRun OS | Source build tree also contains historical/other-target recipes | Not evidence they are shipped; determine shipped content from the actual image/package manifest |
+| Build-time tools and shared base recipes | Full toolchain/bootstrap and selected package imports | Retain the evaluated dependency closure and statically imported assets |
 
 Do not blindly delete every AmberELEC filename/string. Some are functional paths,
-source URLs, patch contexts or copyright notices. Removal of unused source recipes
-requires dependency/image validation; it is distinct from excluding packages from
-an image. The RC image passed automated root/dependency checks; fresh-card hardware
+source URLs, patch contexts or copyright notices. Unselected global package recipes have been removed using the evaluated RG351MP
+dependency closure, including host/bootstrap/unpack dependencies. See
+[package audit](package-audit.md). Source-tree size and installed-image size are
+reported separately. The RC image passed automated root/dependency checks; fresh-card hardware
 validation remains pending.
 
 ## Attribution and Git
