@@ -12,6 +12,7 @@ RuntimeDirectory=retrorun-launcher
 RuntimeDirectoryMode=0700
 RuntimeDirectoryPreserve=restart
 ExecCondition=/usr/lib/retrorun-os/games-ready
+ExecStartPre=/usr/lib/retrorun-os/restore-ready
 ExecStart=/usr/bin/retrorun-launcher /storage/.config/retrorun-launcher/es_systems.cfg --state /run/retrorun-launcher/selection
 EnvironmentFile=/usr/share/retrorun-os/device.env
 Environment=HOME=/storage

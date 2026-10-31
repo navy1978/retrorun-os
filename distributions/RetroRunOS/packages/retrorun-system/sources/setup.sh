@@ -8,6 +8,8 @@ trap 'code=$?; if [ "$code" -ne 0 ]; then
   report 0 "Setup stopped" "Game folder setup failed. SSH recovery is available."
 fi' 0
 mkdir -p /storage/.config /storage/.cache /storage/roms /storage/cores /storage/.ssh
+mkdir -p /storage/.config/rclone
+chmod 700 /storage/.config/rclone
 for name in retrorun-launcher retrorun retrorun-os SDL-GameControllerDB; do
   mkdir -p "/storage/.config/$name"
   for file in "/usr/config/$name/"*; do

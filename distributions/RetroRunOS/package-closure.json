@@ -1265,6 +1265,17 @@
       "target": "",
       "unpack": ""
     },
+    "rclone": {
+      "bootstrap": "",
+      "hierarchy": "local",
+      "host": "",
+      "init": "",
+      "name": "rclone",
+      "section": "",
+      "source": "distributions/RetroRunOS/packages/rclone",
+      "target": "toolchain",
+      "unpack": ""
+    },
     "readline": {
       "bootstrap": "",
       "hierarchy": "global",
@@ -1383,7 +1394,7 @@
       "name": "retrorun-system",
       "section": "",
       "source": "distributions/RetroRunOS/packages/retrorun-system",
-      "target": "toolchain mpv retrorun retrorun-launcher retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat gambatte snes9x2010 mgba pcsx_rearmed genesis-plus-gx picodrive stella fceumm flycast flycast2021 flycast2022 yabasanshiro parallel-n64 ppsspp virtualjaguar dosbox-pure beetle-vb",
+      "target": "toolchain mpv rclone retrorun retrorun-launcher retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat gambatte snes9x2010 mgba pcsx_rearmed genesis-plus-gx picodrive stella fceumm flycast flycast2021 flycast2022 yabasanshiro parallel-n64 ppsspp virtualjaguar dosbox-pure beetle-vb",
       "unpack": ""
     },
     "retrorun-system-service": {

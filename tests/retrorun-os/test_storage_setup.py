@@ -22,11 +22,24 @@ class StorageSetupTests(unittest.TestCase):
         (self.flash/'ssh_authorized_keys').write_text('test public key fixture\n')
         (self.flash/'wifi.config').write_text('test provisioning fixture\n')
         self.mounts=self.root/'mounts'
-        self.mounts.write_text(f'/dev/mmcblk0p2 {self.storage} ext4 rw 0 0\n')
+        self.mounts.write_text(f'/dev/mmcblk0p2 {self.storage} ext4 rw 0 0\n/dev/mmcblk0p1 {self.flash} vfat ro 0 0\n')
         self.list=self.root/'systems.list'
         names=[s.findtext('name') for s in ET.parse(SOURCES/'es_systems.cfg').getroot().findall('system')]
         self.list.write_text('\n'.join(names)+'\n'); self.names=names
-        ready=(SOURCES/'games-ready').read_text().replace('/proc/mounts',str(self.mounts)).replace('/storage',str(self.storage))
+        # Exercise the actual shared policy with a disposable owned boot card.
+        dev=self.root/'dev'; dev.mkdir(); (dev/'mmcblk0p3').touch()
+        model=self.root/'model'; model.write_text('Anbernic RG351MP')
+        probe=self.root/'probe'; probe.write_text('#!/bin/sh\ncase \"$2\" in TYPE) echo exfat;; LABEL) echo GAMES;; esac\n')
+        probe.chmod(0o700)
+        hook=(SOURCES/'mount-games').read_text().replace('/proc/mounts',str(self.mounts))
+        hook=hook.replace('/storage',str(self.storage)).replace('/flash',str(self.flash))
+        hook=hook.replace('/dev/',str(dev)+'/').replace('/sys/class/block',str(self.root/'sys'))
+        hook=hook.replace('/proc/device-tree/model',str(model)).replace('/usr/sbin/blkid',str(probe))
+        hook=hook.replace('[ -b ', '[ -f ')
+        self.mounts.write_text(self.mounts.read_text().replace('/dev/',str(dev)+'/'))
+        self.hook=self.root/'mount-games'; self.hook.write_text(hook)
+        ready=(SOURCES/'games-ready').read_text().replace('/usr/lib/retrorun-os/mount-games',str(self.hook))
+        ready=ready.replace('/storage',str(self.storage))
         self.ready=self.root/'games-ready'; self.ready.write_text(ready); self.ready.chmod(0o700)
         self.status_log=self.root/'status.log'
         helper=self.root/'firstboot'
@@ -41,7 +54,7 @@ class StorageSetupTests(unittest.TestCase):
     def new_layout(self,mounted=True):
         (self.storage/'.retrorun-storage-layout').write_text('descriptor fixture\n')
         if mounted:
-            with self.mounts.open('a') as f: f.write(f'/dev/mmcblk0p3 {self.storage}/roms exfat rw 0 0\n')
+            with self.mounts.open('a') as f: f.write(f'{self.root}/dev/mmcblk0p3 {self.storage}/roms exfat rw 0 0\n')
 
     def run_setup(self,success=True):
         result=subprocess.run(['sh',str(self.setup)],capture_output=True,text=True,timeout=5)
@@ -120,7 +133,7 @@ class StorageSetupTests(unittest.TestCase):
         for device,kind in (('/dev/mmcblk1p3','exfat'),('/dev/mmcblk0p3','ext4')):
             with self.subTest(device=device,kind=kind):
                 (self.storage/'.retrorun-storage-layout').touch()
-                self.mounts.write_text(f'/dev/mmcblk0p2 {self.storage} ext4 rw 0 0\n{device} {self.storage}/roms {kind} rw 0 0\n')
+                self.mounts.write_text(f'{self.root}/dev/mmcblk0p2 {self.storage} ext4 rw 0 0\n{self.root}/dev/mmcblk0p1 {self.flash} vfat ro 0 0\n{self.root}{device} {self.storage}/roms {kind} rw 0 0\n')
                 self.assertNotEqual(subprocess.run(['sh',str(self.ready)]).returncode,0)
 
 

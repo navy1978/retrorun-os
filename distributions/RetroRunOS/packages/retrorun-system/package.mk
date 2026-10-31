@@ -4,7 +4,7 @@ PKG_LICENSE="GPL-2.0-or-later"
 PKG_TOOLCHAIN="manual"
 # Kernel exFAT support is built in. Prepare the small native format/check tools
 # without enabling the inherited EXFAT option's second, overlapping tool suite.
-PKG_DEPENDS_TARGET="toolchain mpv retrorun retrorun-launcher retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ${RETRORUN_CORES}"
+PKG_DEPENDS_TARGET="toolchain mpv rclone retrorun retrorun-launcher retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ${RETRORUN_CORES}"
 PKG_LONGDESC="Minimal RetroRun OS configuration and boot integration"
 PKG_NEED_UNPACK="${DISTRO_DIR}/${DISTRO}/cores-base.conf ${DISTRO_DIR}/${DISTRO}/options ${ROOT}/tools/generate-retrorun-systems.py ${ROOT}/tools/prepare-retrorun-core-options.py ${ROOT}/tools/prepare-retrorun-core-defaults.py ${ROOT}/packages/games/tools/retrorun/retrorun.cfg ${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs"
 configure_target() { :; }
@@ -15,7 +15,7 @@ makeinstall_target() {
   cp retrorun.cfg "${INSTALL}/usr/config/retrorun/"
   cp "${PKG_DIR}/sources/SDL_GameControllerDB/gamecontrollerdb.txt" "${INSTALL}/usr/config/SDL-GameControllerDB/"
   cp system-profile-baseline.xml "${INSTALL}/usr/share/retrorun-os/"
-  cp setup.sh fs-resize mount-games games-ready merge-core-defaults "${INSTALL}/usr/lib/retrorun-os/"
+  cp setup.sh fs-resize mount-games games-ready restore-ready merge-core-defaults "${INSTALL}/usr/lib/retrorun-os/"
   cp "${DISTRO_DIR}/${DISTRO}/branding/retrorun-os-logo.png" "${INSTALL}/usr/share/retrorun-os/"
   "${TOOLCHAIN}/bin/python3" "${ROOT}/tools/generate-retrorun-systems.py" \
     es_systems.cfg > "${INSTALL}/usr/share/retrorun-os/systems.list" \

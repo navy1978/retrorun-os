@@ -1,0 +1,7 @@
+#!/bin/sh
+# Recovery must finish on the original GAMES volume before games can run.
+# The backend validates its private journal and atomically restores old files.
+[ -e /storage/.config/retrorun-backup/restore-journal.xml ] || exit 0
+exec /usr/bin/retrorun-system-service --operation backup-recover \
+  --root /storage/roms --preferences /storage/.config/retrorun-launcher \
+  --config /storage/.config/rclone/rclone.conf

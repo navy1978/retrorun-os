@@ -42,6 +42,27 @@ Artwork and gamelist XML remain beside ROMs. The generated `systems.list` create
 Existing ext4 prototypes retain their original directories/configuration. Setup
 never replaces a pre-existing data directory with a symlink.
 
+## Optional second SD on RG351MP
+
+Insert or remove the second card only while the device is powered off.
+At boot, a second SD takes priority over the boot-card GAMES partition, using
+AmberELEC's p3, p1, then whole-device order. exFAT and ext4 are supported; an
+existing card does not need a particular label. No second card is formatted,
+resized, merged with the first card, or populated with copied game data.
+
+The selected card is mounted at `/storage/roms` (`/roms`). ROMs, BIOS, saves and
+screenshots therefore follow that card; device settings and account configuration
+remain on the boot card. Without SD2, the boot-card GAMES partition is used.
+If a present SD2 is unsupported or cannot be mounted read-write, GUI startup is
+blocked while configured network/SSH recovery remains available. Power off and
+remove/fix the card to recover; do not unplug it while games are running.
+There is no supported hot-swap mode or automatic migration of existing saves.
+The first-boot partitioning transaction always targets the owned boot card,
+even when a second card is inserted.
+
+See [source analysis and validation](second-sd-analysis.md). Hardware validation
+with two physical cards remains pending.
+
 ## Implementation and ownership
 
 The RG351MP kernel already enables `CONFIG_EXFAT_FS=y`. The existing `exfat`
@@ -82,8 +103,9 @@ needs another boot to discover them, ownership survives that reboot.
 
 After a successful mount test, the resize trigger is removed and synced before
 the phase journal is removed. The permanent layout descriptor remains. The
-initramfs then mounts only the boot card's exFAT GAMES partition, bypassing the
-legacy TF2 scan. Normal startup checks its type/label, without fsck or ROM scans.
+initramfs then selects the games volume using the OS hook described below,
+bypassing the legacy TF2 scan. Normal startup performs bounded device probes,
+without fsck or ROM scans.
 
 If initialization/mounting fails, base account/network/SSH setup remains available
 when networking is configured. `games-ready` prevents GUI startup and ROM
@@ -93,7 +115,7 @@ shrink, migrate or reformat an existing expanded alpha1 data partition.
 
 ## Verification and build
 
-Run the 47 disposable-fixture tests on macOS or Linux, without root:
+Run the disposable-fixture tests on macOS or Linux, without root:
 
 ```sh
 python3 -m unittest discover -s tests/retrorun-os  -v

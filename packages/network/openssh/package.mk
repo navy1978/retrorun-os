@@ -47,7 +47,10 @@ post_makeinstall_target() {
   fi
   rm -rf ${INSTALL}/usr/bin/ssh-add
   rm -rf ${INSTALL}/usr/bin/ssh-agent
-  rm -rf ${INSTALL}/usr/bin/ssh-keyscan
+  # RetroRun verifies SFTP server fingerprints before storing cloud accounts.
+  if [ "${DISTRO}" != "RetroRunOS" ]; then
+    rm -rf ${INSTALL}/usr/bin/ssh-keyscan
+  fi
 
   sed -e "s|^#PermitRootLogin.*|PermitRootLogin yes|g" \
       -e "s|^#StrictModes.*|StrictModes no|g" \

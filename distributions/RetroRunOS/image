@@ -1,6 +1,6 @@
 # Verify the selected core list before creating SYSTEM. No emulators/assets from
 # the old metapackage may silently return via a transitive dependency.
-for unwanted in emulationstation retroarch python3 vlc ffmpeg syncthing rclone; do
+for unwanted in emulationstation retroarch python3 vlc ffmpeg syncthing; do
   [ ! -e "${INSTALL}/usr/bin/${unwanted}" ] || die "Unexpected image component: ${unwanted}"
 done
 [ ! -d "${INSTALL}/usr/lib/python3.11" ] || die "Unexpected target Python"

@@ -127,8 +127,8 @@ physical hardware acceptance.
 
 ## Seconda scheda SD — analisi richiesta (RG351MP come riferimento)
 
-- [ ] Prima di progettare modifiche, analizzare come AmberELEC gestisce la seconda SD: script di boot/mount, identificazione dispositivi/partizioni, filesystem supportati, priorità e percorsi per ROM/BIOS/salvataggi.
-- [ ] Riutilizzare/adattare quel meccanismo dove compatibile con RetroRun OS, mantenendo separato il backend dal launcher; non creare una soluzione parallela senza necessità.
+- [x] Analisi completata in [second-sd-analysis.md](second-sd-analysis.md): come AmberELEC gestisce la seconda SD: script di boot/mount, identificazione dispositivi/partizioni, filesystem supportati, priorità e percorsi per ROM/BIOS/salvataggi.
+- [x] Adattato nel backend OS (`mount-games`/`games-ready`, test automatici): riutilizzare quel meccanismo dove compatibile con RetroRun OS, mantenendo separato il backend dal launcher; non creare una soluzione parallela senza necessità.
 - [ ] Verificare avvio con/senza SD2, scelta dello storage giochi, recupero in caso di scheda assente/errore e comportamento alla rimozione. Nessuna formattazione automatica né modifica distruttiva dei dati.
 
 ## Preparazione versione 1 — pulizia e cronologia
@@ -137,3 +137,21 @@ physical hardware acceptance.
 - [ ] Conservare licenze, avvisi di copyright e attribuzioni richiesti per il codice e gli asset riutilizzati; distinguere questi avvisi dai riferimenti operativi/branding superflui.
 - [ ] Alla preparazione di v1, valutare una storia Git nuova basata su uno snapshot verificato, preservando backup privato/riferimenti di provenienza e tracciabilità di sorgenti, patch e licenze. Preparare il risultato e il piano prima di qualsiasi riscrittura pubblica.
 - [ ] Documentare che la nuova storia non elimina cloni, fork, release o oggetti già distribuiti. Nessuna riscrittura effettuata durante lo sviluppo alpha.
+
+## Backup remoto e traduzioni — candidato corrente
+
+- [x] Backend/UI rclone con conferma, manifest/SHA-256, annullamento del gruppo di processi e cache sulla partizione GAMES; test con remoto alias locale e UI 640×480.
+- [ ] Verifica su provider autenticato e build immagine consolidata con il nuovo pacchetto rclone.
+- [x] Cataloghi iniziali ES/FR/NL/DE/PT selezionabili, inglese predefinito e fallback.
+- [ ] Completare e revisionare le traduzioni dei messaggi tecnici.
+
+## Consolidation — 2026-10-30
+
+- Launcher/backend/service snapshot includes console-accepted EPG/media UI,
+  emulator launch tests, backup/cloud UX and initial additional languages.
+- Still required for 1.0: complete-image build, fresh-card/upgrade regression,
+  recovery verification and published checksums/known limitations.
+- Physical SD2 acceptance is deferred; do not describe it as hardware-tested.
+- Explicitly deferred until after 1.0: investigate RKMPP/FFmpeg H.264 macroblock
+  corruption. Software decoding removes the observed artifacts but is too slow;
+  hardware-copy mode did not remove them. Hardware remains the default.

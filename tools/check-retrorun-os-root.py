@@ -70,7 +70,7 @@ else:
     require('/usr/share/retrorun-os/firstboot.psf')
     require('/usr/share/retrorun-os/image-info')
     require('/usr/share/licenses/terminus-font/OFL.TXT')
-    for path in ('/usr/lib/retrorun-os/games-ready', '/usr/lib/retrorun-os/mount-games',
+    for path in ('/usr/lib/retrorun-os/games-ready', '/usr/lib/retrorun-os/restore-ready', '/usr/bin/ssh-keyscan', '/usr/lib/retrorun-os/mount-games',
                  '/usr/lib/libreelec/fs-resize', '/usr/bin/userconfig-setup'):
         require(path)
     require('/usr/share/retrorun-os/retrorun-version')
@@ -88,6 +88,8 @@ else:
         except (ValueError, KeyError):
             errors.append('Invalid hardware database build manifest')
     require('/usr/bin/mpv')
+    require('/usr/bin/rclone')
+    require('/usr/share/licenses/rclone/upstream-README.txt')
     require('/usr/bin/retrorun-manual-viewer')
     require('/usr/lib/libretrorun-frontend-backend.so.1')
     require('/usr/bin/grep')
@@ -99,7 +101,8 @@ else:
     require('/usr/share/zoneinfo/zone1970.tab')
     require('/usr/lib/systemd/system/tz-data.service')
     require('/usr/lib/libxmp-lite.so.4') # Loaded on demand; not a DT_NEEDED dependency.
-    require('/usr/share/retrorun-launcher/locale/it/LC_MESSAGES/retrorun-launcher.mo')
+    for language in ('it','es','fr','nl','de','pt'):
+        require('/usr/share/retrorun-launcher/locale/'+language+'/LC_MESSAGES/retrorun-launcher.mo')
     for asset in ('sounds/navigation-select-tick.wav', 'sounds/button-beep-tap.wav',
                   'sounds/navigation-menu-select.wav', 'music/menu.mod',
                   'sounds/README.md', 'music/README.md', 'icons/status/star.png'):
@@ -112,7 +115,7 @@ else:
     # Font packages have used more than one subdirectory layout.
     if not list((root/'usr/share/fonts').rglob('LiberationSans-Regular.ttf')):
         errors.append('Missing LiberationSans-Regular.ttf')
-    for name in ('emulationstation', 'retroarch', 'python3', 'vlc', 'ffmpeg', 'syncthing', 'rclone'):
+    for name in ('emulationstation', 'retroarch', 'python3', 'vlc', 'ffmpeg', 'syncthing'):
         if target('/usr/bin/' + name):
             errors.append('Unexpected executable: ' + name)
 
@@ -152,6 +155,22 @@ else:
                     errors.append('Core option catalog identity mismatch: '+name)
         except (ValueError, KeyError, ET.ParseError):
             errors.append('Invalid core option audit manifest/catalog')
+    runtime_config = target('/usr/config/retrorun/retrorun.cfg')
+    if runtime_config:
+        values = {}
+        for line in runtime_config.read_text().splitlines():
+            if '=' in line and not line.lstrip().startswith('#'):
+                key,value = line.split('=',1)
+                values[key.strip()] = value.strip().strip('"')
+        for key,value in (('retrorun_runtime_backend','go2'),
+                          ('retrorun_flycast_game_profile','best_performance'),
+                          ('retrorun_osd_theme','retrorun')):
+            if values.get(key) != value:
+                errors.append('Incorrect generated factory default: '+key)
+    else:
+        errors.append('Missing generated runtime configuration')
+    if target('/usr/bin/retrorun') != target('/usr/bin/retrorun-go2'):
+        errors.append('Default runtime must resolve to GO2')
     config = root/'usr/config/retrorun-launcher/es_systems.cfg'
     if config.is_file():
         systems = ET.parse(config).getroot().findall('system')

@@ -14,6 +14,8 @@ class CoreDefaultsTests(unittest.TestCase):
   self.assertTrue(audit['applied']);self.assertEqual(defaults.settings(out)['retrorun_screenshot_folder'],'/storage/screenshots')
   self.assertNotIn('retrorun_audio_backend',defaults.settings(out))
   self.assertEqual(defaults.settings(out)['retrorun_osd_theme'],'retrorun')
+  self.assertEqual(defaults.settings(out)['retrorun_runtime_backend'],'go2')
+  self.assertEqual(defaults.settings(out)['retrorun_flycast_game_profile'],'best_performance')
   self.assertEqual(defaults.settings(out)['ppsspp_frameskip'],'disabled')
   for key,value in audit['applied'].items():
    options=[o for f in catalogs.glob('*.xml') for o in ET.parse(f).getroot().findall('option') if o.get('key')==key]
