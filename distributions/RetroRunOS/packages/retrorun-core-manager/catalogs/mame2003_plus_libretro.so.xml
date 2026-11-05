@@ -1,0 +1,314 @@
+<?xml version="1.0"?>
+<coreOptions core="mame2003_plus_libretro.so" bytes="44698944" modified="1793878649000000000" extensions="zip" needFullpath="true" blockExtract="true" library="MAME 2003-Plus" version=" 363f640f" capture="init-only">
+	<option key="mame2003-plus_skip_disclaimer" label="Skip Disclaimer" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="mame2003-plus_skip_warnings" label="Skip Warnings" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="mame2003-plus_display_setup" label="Display MAME Menu" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="mame2003-plus_mame_remapping" label="Legacy Remapping" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="mame2003-plus_autosave_hiscore" label="Autosave Hiscore" default="default">
+		<value id="default" label="default" />
+		<value id="recursively" label="recursively" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="mame2003-plus_nvram_bootstraps" label="NVRAM Bootstraps" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="mame2003-plus_core_sys_subfolder" label="Locate System Files Within a Subfolder" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="mame2003-plus_core_save_subfolder" label="Locate Save Files Within a Subfolder" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="mame2003-plus_xy_device" label="X-Y Device" default="mouse">
+		<value id="mouse" label="mouse" />
+		<value id="pointer" label="pointer" />
+		<value id="lightgun" label="lightgun" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="mame2003-plus_input_interface" label="Input Interface" default="simultaneous">
+		<value id="simultaneous" label="simultaneous" />
+		<value id="retropad" label="retropad" />
+		<value id="keyboard" label="keyboard" />
+	</option>
+	<option key="mame2003-plus_four_way_emulation" label="4-Way Joystick Emulation on 8-Way Joysticks" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="mame2003-plus_crosshair_enabled" label="Show Lightgun Crosshairs" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="mame2003-plus_crosshair_appearance" label="Lightgun Crosshair Appearance" default="simple">
+		<value id="simple" label="simple" />
+		<value id="enhanced" label="enhanced" />
+	</option>
+	<option key="mame2003-plus_dialsharexy" label="Share 2 Player Dial Controls Across One X/Y Device" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="mame2003-plus_dial_swap_xy" label="Swap X and Y Dial Axis" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="mame2003-plus_cheat_input_ports" label="Dip Switch/Cheat Input Ports" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="mame2003-plus_override_ad_stick" label="Use Lightgun as an Analog Stick" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="mame2003-plus_input_toggle" label="Allow Input Button to Act as a Toggle Switch" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="mame2003-plus_digital_joy_centering" label="Center Joystick Axis for Digital Controls" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="mame2003-plus_use_samples" label="Use Samples" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="mame2003-plus_use_alt_sound" label="Use CD Soundtrack" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="mame2003-plus_sample_rate" label="Sample Rate" default="48000">
+		<value id="8000" label="8000 Hz" />
+		<value id="11025" label="11025 Hz" />
+		<value id="22050" label="22050 Hz" />
+		<value id="30000" label="30000 Hz" />
+		<value id="44100" label="44100 Hz" />
+		<value id="48000" label="48000 Hz" />
+	</option>
+	<option key="mame2003-plus_brightness" label="Brightness" default="1.0">
+		<value id="0.2" label="0.2" />
+		<value id="0.3" label="0.3" />
+		<value id="0.4" label="0.4" />
+		<value id="0.5" label="0.5" />
+		<value id="0.6" label="0.6" />
+		<value id="0.7" label="0.7" />
+		<value id="0.8" label="0.8" />
+		<value id="0.9" label="0.9" />
+		<value id="1.0" label="1.0" />
+		<value id="1.1" label="1.1" />
+		<value id="1.2" label="1.2" />
+		<value id="1.3" label="1.3" />
+		<value id="1.4" label="1.4" />
+		<value id="1.5" label="1.5" />
+		<value id="1.6" label="1.6" />
+		<value id="1.7" label="1.7" />
+		<value id="1.8" label="1.8" />
+		<value id="1.9" label="1.9" />
+		<value id="2.0" label="2.0" />
+	</option>
+	<option key="mame2003-plus_gamma" label="Gamma Correction" default="1.0">
+		<value id="0.5" label="0.5" />
+		<value id="0.6" label="0.6" />
+		<value id="0.7" label="0.7" />
+		<value id="0.8" label="0.8" />
+		<value id="0.9" label="0.9" />
+		<value id="1.0" label="1.0" />
+		<value id="1.1" label="1.1" />
+		<value id="1.2" label="1.2" />
+		<value id="1.3" label="1.3" />
+		<value id="1.4" label="1.4" />
+		<value id="1.5" label="1.5" />
+		<value id="1.6" label="1.6" />
+		<value id="1.7" label="1.7" />
+		<value id="1.8" label="1.8" />
+		<value id="1.9" label="1.9" />
+		<value id="2.0" label="2.0" />
+	</option>
+	<option key="mame2003-plus_tate_mode" label="TATE Mode" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="mame2003-plus_frameskip" label="Frameskip" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="auto" label="auto" />
+		<value id="auto_aggressive" label="auto aggressive" />
+		<value id="auto_max" label="auto max" />
+	</option>
+	<option key="mame2003-plus_display_artwork" label="Display Artwork" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="mame2003-plus_art_resolution" label="Artwork Resolution Multiplier" default="1">
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+	</option>
+	<option key="mame2003-plus_art_overlay_opacity" label="Artwork Hardcoded Overlay Opacity" default="default">
+		<value id="default" label="default" />
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="50" label="50" />
+		<value id="70" label="70" />
+	</option>
+	<option key="mame2003-plus_vector_resolution" label="Vector Resolution" default="1024x768">
+		<value id="640x480" label="640x480" />
+		<value id="1024x768" label="1024x768" />
+		<value id="1280x960" label="1280x960" />
+		<value id="1440x1080" label="1440x1080" />
+		<value id="1600x1200" label="1600x1200" />
+		<value id="1707x1280" label="1707x1280" />
+		<value id="original" label="original" />
+	</option>
+	<option key="mame2003-plus_vector_antialias" label="Vector Antialiasing" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="mame2003-plus_vector_beam_width" label="Vector Beam Width" default="2">
+		<value id="1" label="1" />
+		<value id="1.2" label="1.2" />
+		<value id="1.4" label="1.4" />
+		<value id="1.6" label="1.6" />
+		<value id="1.8" label="1.8" />
+		<value id="2" label="2" />
+		<value id="2.5" label="2.5" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+	</option>
+	<option key="mame2003-plus_vector_translucency" label="Vector Translucency" default="enabled">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="mame2003-plus_vector_flicker" label="Vector Flicker" default="20">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="70" label="70" />
+		<value id="80" label="80" />
+		<value id="90" label="90" />
+		<value id="100" label="100" />
+	</option>
+	<option key="mame2003-plus_vector_intensity" label="Vector Intensity" default="1.5">
+		<value id="0.5" label="0.5" />
+		<value id="1" label="1" />
+		<value id="1.5" label="1.5" />
+		<value id="2" label="2" />
+		<value id="2.5" label="2.5" />
+		<value id="3" label="3" />
+	</option>
+	<option key="mame2003-plus_neogeo_bios" label="Specify Neo Geo BIOS" default="default">
+		<value id="default" label="default" />
+		<value id="euro" label="euro" />
+		<value id="euro-s1" label="euro-s1" />
+		<value id="us" label="us" />
+		<value id="us-e" label="us-e" />
+		<value id="asia" label="asia" />
+		<value id="japan" label="japan" />
+		<value id="japan-s2" label="japan-s2" />
+		<value id="unibios40" label="unibios40" />
+		<value id="unibios33" label="unibios33" />
+		<value id="unibios20" label="unibios20" />
+		<value id="unibios13" label="unibios13" />
+		<value id="unibios11" label="unibios11" />
+		<value id="unibios10" label="unibios10" />
+		<value id="debug" label="debug" />
+		<value id="asia-aes" label="asia-aes" />
+	</option>
+	<option key="mame2003-plus_stv_bios" label="Specify Sega ST-V BIOS" default="default">
+		<value id="default" label="default" />
+		<value id="japan" label="japan" />
+		<value id="japana" label="japana" />
+		<value id="us" label="us" />
+		<value id="japan_b" label="japan_b" />
+		<value id="taiwan" label="taiwan" />
+		<value id="europe" label="europe" />
+	</option>
+	<option key="mame2003-plus_cpu_clock_scale" label="CPU Clock Scale" default="default">
+		<value id="default" label="default" />
+		<value id="25" label="25%" />
+		<value id="30" label="30%" />
+		<value id="35" label="35%" />
+		<value id="40" label="40%" />
+		<value id="45" label="45%" />
+		<value id="50" label="50%" />
+		<value id="55" label="55%" />
+		<value id="60" label="60%" />
+		<value id="65" label="65%" />
+		<value id="70" label="70%" />
+		<value id="75" label="75%" />
+		<value id="80" label="80%" />
+		<value id="85" label="85%" />
+		<value id="90" label="90%" />
+		<value id="95" label="95%" />
+		<value id="105" label="105%" />
+		<value id="110" label="110%" />
+		<value id="115" label="115%" />
+		<value id="120" label="120%" />
+		<value id="125" label="125%" />
+		<value id="200" label="200%" />
+		<value id="250" label="250%" />
+		<value id="300" label="300%" />
+	</option>
+</coreOptions>

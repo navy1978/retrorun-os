@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<coreOptions core="ppsspp_libretro.so" bytes="18692136" modified="1792764190000000000" extensions="elf|iso|cso|prx|pbp|chd" needFullpath="true" blockExtract="false" library="PPSSPP" version="v1.20.4">
+<coreOptions core="ppsspp_libretro.so" bytes="34561544" modified="1793881615000000000" extensions="elf|iso|cso|prx|pbp|chd" needFullpath="true" blockExtract="false" library="PPSSPP" version="v1.20.4">
 	<option key="ppsspp_cpu_core" label="CPU Core" default="JIT">
 		<value id="JIT" label="Dynarec (JIT)" />
 		<value id="IR JIT" label="IR Interpreter" />

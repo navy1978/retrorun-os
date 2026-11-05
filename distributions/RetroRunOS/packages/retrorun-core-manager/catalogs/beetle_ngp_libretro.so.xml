@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<coreOptions core="beetle_ngp_libretro.so" bytes="420808" modified="1793823607000000000" extensions="ngp|ngc|ngpc|npc" needFullpath="true" blockExtract="false" library="Beetle NeoPop" version="v1.29.0.0 363f640f" capture="init-only">
+	<option key="ngp_language" label="Language (*)" default="english">
+		<value id="english" label="english" />
+		<value id="japanese" label="japanese" />
+	</option>
+</coreOptions>

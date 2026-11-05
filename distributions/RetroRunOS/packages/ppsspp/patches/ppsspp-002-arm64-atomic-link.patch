@@ -1,0 +1,17 @@
+Subject: [PATCH] Resolve ARM64 atomic helpers when linking the core
+
+--- a/libretro/CMakeLists.txt
++++ b/libretro/CMakeLists.txt
+@@ -28,6 +28,12 @@
+ include_directories(libretro)
+ 
+ add_library(ppsspp_libretro SHARED ${LIBRETRO_SRCS})
++
++# Keep outlined ARM atomics inside the core, not in an unknown host runtime.
++if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$" AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
++    target_link_options(ppsspp_libretro PRIVATE -static-libgcc "LINKER:-z,defs")
++endif()
++
+ set(LIBRARY_OUTPUT_PATH "${CMAKE_BINARY_DIR}")
+ set_target_properties(ppsspp_libretro PROPERTIES PREFIX "")
+ if(ANDROID)

@@ -1,0 +1,177 @@
+Subject: [PATCH] Animate native startup loading while content is prepared
+
+--- a/src/video/video.cpp
++++ b/src/video/video.cpp
+@@ -23,6 +23,9 @@
+ #include "runtime_exit.h"
+ #include "ui-renderer.h"
+ #include "osd-theme.h"
++#ifndef RR_PLATFORM_SDL
++#include "startup_loading_animator.h"
++#endif
+ #include "decoration.h"
+ #include "keyboard.h"
+ #include "file_browser.h"
+@@ -142,8 +145,29 @@
+ 
+ 
+ 
++#ifndef RR_PLATFORM_SDL
++namespace {
++rr_surface_t* startupLoadingSurface = nullptr;
++StartupLoadingAnimator startupAnimator;
++}
++#endif
++
++void video_stop_startup_loading()
++{
++#ifndef RR_PLATFORM_SDL
++    if (!startupLoadingSurface) return;
++    startupAnimator.stop();
++    if (startupAnimator.failed()) logger.log(Logger::WARN, "Startup loading animation stopped after a drawing error");
++    logger.log(Logger::DEB, "Startup loading: animation frames=%u", startupAnimator.frames());
++    rr_presenter_drain(presenter);
++    rr_surface_destroy(startupLoadingSurface);
++    startupLoadingSurface = nullptr;
++#endif
++}
++
+ bool video_show_startup_loading()
+ {
++    video_stop_startup_loading();
+     rr_surface_t* loading = nullptr;
+     try {
+         if (!display) display = rr_display_create();
+@@ -160,11 +184,28 @@
+                           rr_display_width_get(display), rr_display_height_get(display), getRotation());
+         rr_presenter_drain(presenter);
+         uiNotifyLoadingPresented();
++#ifndef RR_PLATFORM_SDL
++        startupLoadingSurface = loading;
++        loading = nullptr;
++        // Native RGA presentation is independent of the core's GL context.
++        // SDL rendering stays on its owning thread.
++        std::atexit(video_stop_startup_loading);
++        startupAnimator.start([width,height,destinationWidth=rr_display_width_get(display),
++                               destinationHeight=rr_display_height_get(display),rotation=getRotation()]{
++            uiDrawLoadingSurface(startupLoadingSurface, width, height);
++            rr_surface_unmap(startupLoadingSurface);
++            rr_presenter_post(presenter, startupLoadingSurface, 0, 0, width, height, 0, 0,
++                              destinationWidth, destinationHeight, rotation);
++            rr_presenter_drain(presenter);
++        });
++#else
+         rr_surface_destroy(loading);
+         loading = nullptr;
++#endif
+         logger.log(Logger::DEB, "Startup loading: shown before content load");
+         return true;
+     } catch (const std::exception& error) {
++        video_stop_startup_loading();
+         if (presenter) rr_presenter_drain(presenter);
+         if (loading) rr_surface_destroy(loading);
+         if (presenter) rr_presenter_destroy(presenter);
+@@ -177,6 +218,7 @@
+ 
+ void video_configure(struct retro_game_geometry *geom)
+ {
++    video_stop_startup_loading();
+     logger.log(Logger::DEB, "Configuring video...");
+ #ifdef RR_PLATFORM_SDL
+     if (isOpenGL && presenter) {
+@@ -443,6 +485,7 @@
+ 
+ void video_deinit()
+ {
++    video_stop_startup_loading();
+ #ifndef RR_PLATFORM_SDL
+     video_worker_stop();
+     if (presenter)
+--- a/src/video/video.h
++++ b/src/video/video.h
+@@ -34,6 +34,7 @@
+ 
+ 
+ bool video_show_startup_loading();
++void video_stop_startup_loading();
+ void video_configure(struct retro_game_geometry* geom);
+ void video_prepare_core_unload();
+ void video_synchronize();
+--- a/src/video/ui-renderer.cpp
++++ b/src/video/ui-renderer.cpp
+@@ -26,7 +26,6 @@
+ bool last_menu_frame = false;
+ const int clear_frame_count = 6;
+ int clear_frames_left = clear_frame_count;
+-int loading_frame = 0;
+ bool loading_overlay_logged = false;
+ unsigned previous_overlay_mask = 0;
+ int overlay_cleanup_frames = 0;
+@@ -341,19 +340,18 @@
+ 
+ void uiDrawLoadingSurface(rr_surface_t* target, int width, int height) {
+     makeScreenBlack(target, width, height);
++    const auto started=loading_started_ns.load();
++    const auto milliseconds=started?std::max<int64_t>(0,(steadyNowNs()-started)/1000000):0;
++    const std::string dots(1+(milliseconds/350)%3,'.');
+     if(osd::theme().minimalLoading){
+-        const auto started=loading_started_ns.load();
+-        const auto milliseconds=started?std::max<int64_t>(0,(steadyNowNs()-started)/1000000):0;
+-        const std::string label="Loading"+std::string((milliseconds/350)%4,'.');
+-        // Reserve all three dots so the word stays stationary as they appear.
++        const std::string label="Loading"+dots;
+         showTextBigger(width/2-10*4,height/2-4,label.c_str(),osd::theme().colors.primary,&target);
+     }else{
+-        const std::string label = (++loading_frame % 30 > 15) ? ". Please wait ." : "  Please wait  ";
++        const std::string label="Please wait"+dots;
+         showFullImage((width - static_cast<int>(retrorun_logo.width)) / 2, 18,
+                       retrorun_logo.width, retrorun_logo.height,
+                       retrorun_logo.pixel_data, &target);
+-        showTextBigger(width / 2 - static_cast<int>(label.length()) * 4,
+-                       116, label.c_str(), osd::theme().colors.primary, &target);
++        showTextBigger(width/2-14*4,116,label.c_str(),osd::theme().colors.primary,&target);
+     }
+ }
+ 
+--- /dev/null
++++ b/src/video/startup_loading_animator.h
+@@ -0,0 +1,39 @@
++#pragma once
++#include <atomic>
++#include <chrono>
++#include <condition_variable>
++#include <functional>
++#include <mutex>
++#include <thread>
++
++// Native presenter only: stop/join before the core takes over video resources.
++class StartupLoadingAnimator {
++    std::mutex mutex_;
++    std::condition_variable changed_;
++    std::thread worker_;
++    bool stopped_=true;
++    std::atomic<bool> failed_{false};
++    std::atomic<unsigned> frames_{0};
++public:
++    ~StartupLoadingAnimator(){stop();}
++    void start(std::function<void()> draw,std::chrono::milliseconds interval=std::chrono::milliseconds(100)){
++        stop();
++        {std::lock_guard<std::mutex> lock(mutex_);stopped_=false;}
++        failed_=false;frames_=0;
++        worker_=std::thread([this,draw=std::move(draw),interval]{
++            std::unique_lock<std::mutex> lock(mutex_);
++            while(!changed_.wait_for(lock,interval,[this]{return stopped_;})){
++                lock.unlock();
++                try{draw();++frames_;}catch(...){failed_=true;return;}
++                lock.lock();
++            }
++        });
++    }
++    void stop(){
++        {std::lock_guard<std::mutex> lock(mutex_);stopped_=true;}
++        changed_.notify_all();
++        if(worker_.joinable())worker_.join();
++    }
++    bool failed()const{return failed_.load();}
++    unsigned frames()const{return frames_.load();}
++};

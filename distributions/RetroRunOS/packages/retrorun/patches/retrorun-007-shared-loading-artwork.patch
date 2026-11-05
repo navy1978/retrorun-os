@@ -1,0 +1,86 @@
+Subject: [PATCH] Share loading artwork between startup and game overlay
+
+--- a/src/video/video.cpp
++++ b/src/video/video.cpp
+@@ -150,15 +150,16 @@
+         if (!display) throw std::runtime_error("startup display unavailable");
+         if (!presenter) presenter = rr_presenter_create(display, RR_PIXEL_FORMAT_RGB888, 0xff080808);
+         if (!presenter) throw std::runtime_error("startup presenter unavailable");
+-        loading = rr_surface_create(display, 320, 240, format_565);
++        const int width = INFO_MENU_WIDTH, height = INFO_MENU_HEIGHT;
++        loading = rr_surface_create(display, width, height, format_565);
+         if (!loading) throw std::runtime_error("startup surface unavailable");
+         if (!rr_surface_map(loading)) throw std::runtime_error("startup surface mapping failed");
+-        makeScreenBlack(loading, 320, 240);
+-        showTextBigger(120, 112, "Loading...", osd::theme().colors.primary, &loading);
++        uiDrawLoadingSurface(loading, width, height);
+         rr_surface_unmap(loading);
+-        rr_presenter_post(presenter, loading, 0, 0, 320, 240, 0, 0,
++        rr_presenter_post(presenter, loading, 0, 0, width, height, 0, 0,
+                           rr_display_width_get(display), rr_display_height_get(display), getRotation());
+         rr_presenter_drain(presenter);
++        uiNotifyLoadingPresented();
+         rr_surface_destroy(loading);
+         loading = nullptr;
+         logger.log(Logger::DEB, "Startup loading: shown before content load");
+--- a/src/video/ui-renderer.cpp
++++ b/src/video/ui-renderer.cpp
+@@ -266,21 +266,7 @@
+             logger.log(Logger::DEB, "Loading screen: presenting the first loading overlay frame");
+             loading_overlay_logged = true;
+         }
+-        makeScreenBlack(status_surface_full, width, height);
+-        if(osd::theme().minimalLoading){
+-            const auto started=loading_started_ns.load();
+-            const auto milliseconds=started?std::max<int64_t>(0,(steadyNowNs()-started)/1000000):0;
+-            const std::string label="Loading"+std::string((milliseconds/350)%4,'.');
+-            // Reserve all three dots so the word stays stationary as they appear.
+-            showTextBigger(width/2-10*4,height/2-4,label.c_str(),osd::theme().colors.primary,&status_surface_full);
+-        }else{
+-            const std::string label = (++loading_frame % 30 > 15) ? ". Please wait ." : "  Please wait  ";
+-            showFullImage((width - static_cast<int>(retrorun_logo.width)) / 2, 18,
+-                          retrorun_logo.width, retrorun_logo.height,
+-                          retrorun_logo.pixel_data, &status_surface_full);
+-            showTextBigger(width / 2 - static_cast<int>(label.length()) * 4,
+-                           116, label.c_str(), osd::theme().colors.primary, &status_surface_full);
+-        }
++        uiDrawLoadingSurface(status_surface_full, width, height);
+     } else {
+         drawMenuInfoBackgroud(status_surface_full, width, height);
+         showInfo(gs_w, &status_surface_full);
+@@ -352,6 +338,24 @@
+     }
+ }
+ } // namespace
++
++void uiDrawLoadingSurface(rr_surface_t* target, int width, int height) {
++    makeScreenBlack(target, width, height);
++    if(osd::theme().minimalLoading){
++        const auto started=loading_started_ns.load();
++        const auto milliseconds=started?std::max<int64_t>(0,(steadyNowNs()-started)/1000000):0;
++        const std::string label="Loading"+std::string((milliseconds/350)%4,'.');
++        // Reserve all three dots so the word stays stationary as they appear.
++        showTextBigger(width/2-10*4,height/2-4,label.c_str(),osd::theme().colors.primary,&target);
++    }else{
++        const std::string label = (++loading_frame % 30 > 15) ? ". Please wait ." : "  Please wait  ";
++        showFullImage((width - static_cast<int>(retrorun_logo.width)) / 2, 18,
++                      retrorun_logo.width, retrorun_logo.height,
++                      retrorun_logo.pixel_data, &target);
++        showTextBigger(width / 2 - static_cast<int>(label.length()) * 4,
++                       116, label.c_str(), osd::theme().colors.primary, &target);
++    }
++}
+ 
+ bool uiRenderOverlays(const void* frame, unsigned width, unsigned height, size_t pitch) {
+     bool visible = false;
+--- a/src/video/ui-renderer.h
++++ b/src/video/ui-renderer.h
+@@ -3,6 +3,8 @@
+ #include <stddef.h>
+ 
+ class status;
++struct rr_surface;
++void uiDrawLoadingSurface(rr_surface* target, int width, int height);
+ 
+ bool uiRenderOverlays(const void* frame, unsigned width, unsigned height, size_t pitch);
+ status* uiCurrentOverlays();

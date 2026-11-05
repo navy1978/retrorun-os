@@ -1,0 +1,52 @@
+From: navy1978 <navy1978@users.noreply.github.com>
+Subject: [PATCH] Publish general core options during initialization
+
+Keep content-specific options and filtering at game load.
+
+--- a/src/mame2003/core_options.c
++++ b/src/mame2003/core_options.c
+@@ -895,6 +895,15 @@
+ }
+ 
+ 
++static bool publish_all_options = false;
++
++void publish_all_core_options(void)
++{
++  publish_all_options = true;
++  init_core_options();
++  publish_all_options = false;
++}
++
+ static void set_variables(void)
+ {
+   unsigned effective_options_count = 0;         /* the number of core options in effect for the current content */
+@@ -902,7 +911,7 @@
+ 
+   for(option_index = 0; option_index < (OPT_end + 1); option_index++)
+   {
+-    switch(option_index)
++    if (!publish_all_options) switch(option_index)
+     {
+       case OPT_4WAY:
+          if(options.content_flags[CONTENT_JOYSTICK_DIRECTIONS] != 4)
+--- a/src/mame2003/mame2003.c
++++ b/src/mame2003/mame2003.c
+@@ -179,6 +179,8 @@
+   info->block_extract = true;
+ }
+ 
++void publish_all_core_options(void);
++
+ void retro_init (void)
+ {
+   struct retro_log_callback log;
+@@ -192,6 +194,8 @@
+ #endif
+ 
+   check_system_specs();
++  /* Publish defaults before content; game loading applies content filters. */
++  publish_all_core_options();
+ }
+ 
+ 

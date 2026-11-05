@@ -54,11 +54,11 @@ Hardware first-boot testing is still required after software validation.
 
 ## Arcade / Neo Geo integration checkpoint
 
-The new FBNeo, MAME 2003 Plus, NeoCD and Beetle NeoPop recipes have compiled
-for RG351MP. Their core-option catalogs still require an audit before building
-the next image. FBNeo did not publish options in the default metadata-only
-probe mode; investigate its initialization requirements rather than bypassing
-catalog verification. This integration checkpoint is not an image-ready release.
+FBNeo, MAME 2003 Plus, NeoCD and Beetle NeoPop compile for RG351MP.
+Isolated initialization captures 17/38/6/1 general options respectively;
+FBNeo/MAME patches publish defaults before content, preserving game-time options.
+All 21 core/catalog hashes pass strict validation. Physical game tests remain.
 
-The launcher directory-selection changes also require exporting a new component
-source snapshot and updating the component recipe pins before the next image.
+Before the next full image, export the current launcher component snapshot,
+update recipe pins and verify coherent source provenance. The separate core
+update is not a new OS image.

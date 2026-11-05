@@ -1,0 +1,69 @@
+From: navy1978 <navy1978@users.noreply.github.com>
+Subject: [PATCH] Publish general core options during initialization
+
+Keep driver-specific options at game load.
+
+--- a/src/burner/libretro/retro_common.h
++++ b/src/burner/libretro/retro_common.h
+@@ -270,7 +270,7 @@
+ void set_neo_system_bios();
+ void set_neogeo_bios_availability(char *szName, uint32_t crc, bool ignoreCrc);
+ void evaluate_neogeo_bios_mode(const char* drvname);
+-void set_environment();
++void set_environment(bool all_systems = false);
+ void check_variables(void);
+ int HandleMessage(enum retro_log_level level, TCHAR* szFormat, ...);
+ char* strqtoken(char* s, const char* delims);
+--- a/src/burner/libretro/retro_common.cpp
++++ b/src/burner/libretro/retro_common.cpp
+@@ -931,7 +931,7 @@
+ 	}
+ }
+ 
+-void set_environment()
++void set_environment(bool all_systems)
+ {
+ 	std::vector<const retro_core_option_v2_definition*> vars_systems;
+ 	struct retro_core_option_v2_definition *option_defs_us;
+@@ -967,7 +967,7 @@
+ 		vars_systems.push_back(&var_fbneo_diagnostic_input);
+ 	}
+ 
+-	if (BurnDrvGetFlags() & BDF_HISCORE_SUPPORTED)
++	if (all_systems || (BurnDrvGetFlags() & BDF_HISCORE_SUPPORTED))
+ 	{
+ 		var_fbneo_hiscores.desc = RETRO_HISCORES_CAT_DESC;
+ 		var_fbneo_hiscores.info = RETRO_HISCORES_CAT_INFO;
+@@ -1066,9 +1066,9 @@
+ 	vars_systems.push_back(&var_fbneo_fixed_frameskip);
+ 
+ 	// Add the Neo Geo core options
+-	if (bIsNeogeoCartGame)
+-	{
+-		if (allow_neogeo_mode)
++	if (all_systems || bIsNeogeoCartGame)
++	{
++		if (all_systems || allow_neogeo_mode)
+ 		{
+ 			var_fbneo_neogeo_mode.desc            = RETRO_NGMODE_DEF_DESC;
+ 			var_fbneo_neogeo_mode.info            = RETRO_NGMODE_DEF_INFO;
+@@ -1153,7 +1153,7 @@
+ 	}
+ 
+ #ifndef NO_PGM2
+-	retro_pgm2_cards_push_options(vars_systems);
++	if (!all_systems) retro_pgm2_cards_push_options(vars_systems);
+ #endif
+ 
+ #ifdef FBNEO_DEBUG
+--- a/src/burner/libretro/libretro.cpp
++++ b/src/burner/libretro/libretro.cpp
+@@ -1204,6 +1204,8 @@
+ 		HandleMessage(RETRO_LOG_WARN, "[FBNeo] Frontend doesn't support RETRO_ENVIRONMENT_GET_SAVESTATE_CONTEXT\n");
+ 		HandleMessage(RETRO_LOG_WARN, "[FBNeo] hiscore.dat requires this feature to work in a runahead context\n");
+ 	}
++	// Publish general options before content; game loading adds its own switches.
++	set_environment(true);
+ }
+ 
+ void retro_deinit()

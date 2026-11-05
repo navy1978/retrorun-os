@@ -1,0 +1,327 @@
+<?xml version="1.0"?>
+<coreOptions core="fbneo_libretro.so" bytes="89496184" modified="1793878513000000000" extensions="zip|7z|cue|ccd|chd" needFullpath="true" blockExtract="true" library="FinalBurn Neo" version="v1.0.0.03 260909 GIT363f640f" capture="init-only">
+	<option key="fbneo-allow-patched-romsets" label="Allow patched romsets" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="fbneo-cpu-speed-adjust" label="CPU clock" default="100%">
+		<value id="25%" label="25%" />
+		<value id="26%" label="26%" />
+		<value id="27%" label="27%" />
+		<value id="28%" label="28%" />
+		<value id="29%" label="29%" />
+		<value id="30%" label="30%" />
+		<value id="31%" label="31%" />
+		<value id="32%" label="32%" />
+		<value id="33%" label="33%" />
+		<value id="34%" label="34%" />
+		<value id="35%" label="35%" />
+		<value id="36%" label="36%" />
+		<value id="37%" label="37%" />
+		<value id="38%" label="38%" />
+		<value id="39%" label="39%" />
+		<value id="40%" label="40%" />
+		<value id="41%" label="41%" />
+		<value id="42%" label="42%" />
+		<value id="43%" label="43%" />
+		<value id="44%" label="44%" />
+		<value id="45%" label="45%" />
+		<value id="46%" label="46%" />
+		<value id="47%" label="47%" />
+		<value id="48%" label="48%" />
+		<value id="49%" label="49%" />
+		<value id="50%" label="50%" />
+		<value id="51%" label="51%" />
+		<value id="52%" label="52%" />
+		<value id="53%" label="53%" />
+		<value id="54%" label="54%" />
+		<value id="55%" label="55%" />
+		<value id="56%" label="56%" />
+		<value id="57%" label="57%" />
+		<value id="58%" label="58%" />
+		<value id="59%" label="59%" />
+		<value id="60%" label="60%" />
+		<value id="61%" label="61%" />
+		<value id="62%" label="62%" />
+		<value id="63%" label="63%" />
+		<value id="64%" label="64%" />
+		<value id="65%" label="65%" />
+		<value id="66%" label="66%" />
+		<value id="67%" label="67%" />
+		<value id="68%" label="68%" />
+		<value id="69%" label="69%" />
+		<value id="70%" label="70%" />
+		<value id="71%" label="71%" />
+		<value id="72%" label="72%" />
+		<value id="73%" label="73%" />
+		<value id="74%" label="74%" />
+		<value id="75%" label="75%" />
+		<value id="76%" label="76%" />
+		<value id="77%" label="77%" />
+		<value id="78%" label="78%" />
+		<value id="79%" label="79%" />
+		<value id="80%" label="80%" />
+		<value id="81%" label="81%" />
+		<value id="82%" label="82%" />
+		<value id="83%" label="83%" />
+		<value id="84%" label="84%" />
+		<value id="85%" label="85%" />
+		<value id="86%" label="86%" />
+		<value id="87%" label="87%" />
+		<value id="88%" label="88%" />
+		<value id="89%" label="89%" />
+		<value id="90%" label="90%" />
+		<value id="91%" label="91%" />
+		<value id="92%" label="92%" />
+		<value id="93%" label="93%" />
+		<value id="94%" label="94%" />
+		<value id="95%" label="95%" />
+		<value id="96%" label="96%" />
+		<value id="97%" label="97%" />
+		<value id="98%" label="98%" />
+		<value id="99%" label="99%" />
+		<value id="100%" label="100%" />
+		<value id="105%" label="105%" />
+		<value id="110%" label="110%" />
+		<value id="115%" label="115%" />
+		<value id="120%" label="120%" />
+		<value id="125%" label="125%" />
+		<value id="130%" label="130%" />
+		<value id="135%" label="135%" />
+		<value id="140%" label="140%" />
+		<value id="145%" label="145%" />
+		<value id="150%" label="150%" />
+		<value id="155%" label="155%" />
+		<value id="160%" label="160%" />
+		<value id="165%" label="165%" />
+		<value id="170%" label="170%" />
+		<value id="175%" label="175%" />
+		<value id="180%" label="180%" />
+		<value id="185%" label="185%" />
+		<value id="190%" label="190%" />
+		<value id="195%" label="195%" />
+		<value id="200%" label="200%" />
+		<value id="210%" label="210%" />
+		<value id="220%" label="220%" />
+		<value id="230%" label="230%" />
+		<value id="240%" label="240%" />
+		<value id="250%" label="250%" />
+		<value id="260%" label="260%" />
+		<value id="270%" label="270%" />
+		<value id="280%" label="280%" />
+		<value id="290%" label="290%" />
+		<value id="300%" label="300%" />
+		<value id="310%" label="310%" />
+		<value id="320%" label="320%" />
+		<value id="330%" label="330%" />
+		<value id="340%" label="340%" />
+		<value id="350%" label="350%" />
+		<value id="360%" label="360%" />
+		<value id="370%" label="370%" />
+		<value id="380%" label="380%" />
+		<value id="390%" label="390%" />
+		<value id="400%" label="400%" />
+	</option>
+	<option key="fbneo-hiscores" label="Hiscores" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="fbneo-samplerate" label="Samplerate" default="48000">
+		<value id="44100" label="44100" />
+		<value id="48000" label="48000" />
+	</option>
+	<option key="fbneo-sample-interpolation" label="Sample Interpolation" default="4-point 3rd order">
+		<value id="disabled" label="disabled" />
+		<value id="2-point 1st order" label="2-point 1st order" />
+		<value id="4-point 3rd order" label="4-point 3rd order" />
+	</option>
+	<option key="fbneo-fm-interpolation" label="FM Interpolation" default="4-point 3rd order">
+		<value id="disabled" label="disabled" />
+		<value id="4-point 3rd order" label="4-point 3rd order" />
+	</option>
+	<option key="fbneo-lowpass-filter" label="LowPass Filter" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="fbneo-analog-speed" label="Analog Speed" default="100%">
+		<value id="25%" label="25%" />
+		<value id="26%" label="26%" />
+		<value id="27%" label="27%" />
+		<value id="28%" label="28%" />
+		<value id="29%" label="29%" />
+		<value id="30%" label="30%" />
+		<value id="31%" label="31%" />
+		<value id="32%" label="32%" />
+		<value id="33%" label="33%" />
+		<value id="34%" label="34%" />
+		<value id="35%" label="35%" />
+		<value id="36%" label="36%" />
+		<value id="37%" label="37%" />
+		<value id="38%" label="38%" />
+		<value id="39%" label="39%" />
+		<value id="40%" label="40%" />
+		<value id="41%" label="41%" />
+		<value id="42%" label="42%" />
+		<value id="43%" label="43%" />
+		<value id="44%" label="44%" />
+		<value id="45%" label="45%" />
+		<value id="46%" label="46%" />
+		<value id="47%" label="47%" />
+		<value id="48%" label="48%" />
+		<value id="49%" label="49%" />
+		<value id="50%" label="50%" />
+		<value id="51%" label="51%" />
+		<value id="52%" label="52%" />
+		<value id="53%" label="53%" />
+		<value id="54%" label="54%" />
+		<value id="55%" label="55%" />
+		<value id="56%" label="56%" />
+		<value id="57%" label="57%" />
+		<value id="58%" label="58%" />
+		<value id="59%" label="59%" />
+		<value id="60%" label="60%" />
+		<value id="61%" label="61%" />
+		<value id="62%" label="62%" />
+		<value id="63%" label="63%" />
+		<value id="64%" label="64%" />
+		<value id="65%" label="65%" />
+		<value id="66%" label="66%" />
+		<value id="67%" label="67%" />
+		<value id="68%" label="68%" />
+		<value id="69%" label="69%" />
+		<value id="70%" label="70%" />
+		<value id="71%" label="71%" />
+		<value id="72%" label="72%" />
+		<value id="73%" label="73%" />
+		<value id="74%" label="74%" />
+		<value id="75%" label="75%" />
+		<value id="76%" label="76%" />
+		<value id="77%" label="77%" />
+		<value id="78%" label="78%" />
+		<value id="79%" label="79%" />
+		<value id="80%" label="80%" />
+		<value id="81%" label="81%" />
+		<value id="82%" label="82%" />
+		<value id="83%" label="83%" />
+		<value id="84%" label="84%" />
+		<value id="85%" label="85%" />
+		<value id="86%" label="86%" />
+		<value id="87%" label="87%" />
+		<value id="88%" label="88%" />
+		<value id="89%" label="89%" />
+		<value id="90%" label="90%" />
+		<value id="91%" label="91%" />
+		<value id="92%" label="92%" />
+		<value id="93%" label="93%" />
+		<value id="94%" label="94%" />
+		<value id="95%" label="95%" />
+		<value id="96%" label="96%" />
+		<value id="97%" label="97%" />
+		<value id="98%" label="98%" />
+		<value id="99%" label="99%" />
+		<value id="100%" label="100%" />
+		<value id="105%" label="105%" />
+		<value id="110%" label="110%" />
+		<value id="115%" label="115%" />
+		<value id="120%" label="120%" />
+		<value id="125%" label="125%" />
+		<value id="130%" label="130%" />
+		<value id="135%" label="135%" />
+		<value id="140%" label="140%" />
+		<value id="145%" label="145%" />
+		<value id="150%" label="150%" />
+		<value id="155%" label="155%" />
+		<value id="160%" label="160%" />
+		<value id="165%" label="165%" />
+		<value id="170%" label="170%" />
+		<value id="175%" label="175%" />
+		<value id="180%" label="180%" />
+		<value id="185%" label="185%" />
+		<value id="190%" label="190%" />
+		<value id="195%" label="195%" />
+		<value id="200%" label="200%" />
+		<value id="210%" label="210%" />
+		<value id="220%" label="220%" />
+		<value id="230%" label="230%" />
+		<value id="240%" label="240%" />
+		<value id="250%" label="250%" />
+		<value id="260%" label="260%" />
+		<value id="270%" label="270%" />
+		<value id="280%" label="280%" />
+		<value id="290%" label="290%" />
+		<value id="300%" label="300%" />
+		<value id="310%" label="310%" />
+		<value id="320%" label="320%" />
+		<value id="330%" label="330%" />
+		<value id="340%" label="340%" />
+		<value id="350%" label="350%" />
+		<value id="360%" label="360%" />
+		<value id="370%" label="370%" />
+		<value id="380%" label="380%" />
+		<value id="390%" label="390%" />
+		<value id="400%" label="400%" />
+	</option>
+	<option key="fbneo-socd" label="SOCD Mode" default="3">
+		<value id="0" label="disabled" />
+		<value id="1" label="Simultaneous Neutral" />
+		<value id="2" label="Last Input Priority (4 Way)" />
+		<value id="3" label="Last Input Priority (8 Way)" />
+		<value id="4" label="First Input Priority" />
+		<value id="5" label="Up Priority (Up-override Down)" />
+		<value id="6" label="Down Priority (Left/Right Last Input Priority)" />
+	</option>
+	<option key="fbneo-lightgun-crosshair-emulation" label="Crosshair emulation" default="hide with lightgun device">
+		<value id="hide with lightgun device" label="hide with lightgun device" />
+		<value id="always hide" label="always hide" />
+		<value id="always show" label="always show" />
+	</option>
+	<option key="fbneo-force-60hz" label="Force 60Hz" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="fbneo-resolution" label="Resolution" default="640x480">
+		<value id="640x480" label="640x480" />
+		<value id="800x600" label="800x600" />
+		<value id="1024x768" label="1024x768" />
+		<value id="1080x810" label="1080x810" />
+		<value id="1280x960" label="1280x960" />
+		<value id="1440x1080" label="1440x1080" />
+		<value id="1600x1200" label="1600x1200" />
+		<value id="1920x1440" label="1920x1440" />
+		<value id="2160x1620" label="2160x1620" />
+		<value id="2880x2160" label="2880x2160" />
+	</option>
+	<option key="fbneo-allow-depth-32" label="Use 32-bits color depth when available" default="enabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="fbneo-vertical-mode" label="Vertical mode" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+		<value id="alternate" label="alternate" />
+		<value id="TATE" label="TATE" />
+		<value id="TATE alternate" label="TATE alternate" />
+	</option>
+	<option key="fbneo-fixed-frameskip" label="Fixed Frameskip" default="0">
+		<value id="0" label="No skipping" />
+		<value id="1" label="Skip rendering of 1 frames out of 2" />
+		<value id="2" label="Skip rendering of 2 frames out of 3" />
+		<value id="3" label="Skip rendering of 3 frames out of 4" />
+		<value id="4" label="Skip rendering of 4 frames out of 5" />
+		<value id="5" label="Skip rendering of 5 frames out of 6" />
+	</option>
+	<option key="fbneo-neogeo-mode" label="Neo-Geo mode" default="DIPSWITCH">
+		<value id="DIPSWITCH" label="Use bios set in BIOS dipswitch" />
+		<value id="MVS_EUR" label="MVS Europe/Asia (English)" />
+		<value id="MVS_USA" label="MVS USA (English - Censored)" />
+		<value id="MVS_JAP" label="MVS Japan (Japanese)" />
+		<value id="AES_EUR" label="AES Europe/Asia (English)" />
+		<value id="AES_JAP" label="AES Japan (Japanese)" />
+		<value id="UNIBIOS" label="UNIBIOS" />
+	</option>
+	<option key="fbneo-memcard-mode" label="Memory card mode" default="disabled">
+		<value id="disabled" label="disabled" />
+		<value id="shared" label="shared" />
+		<value id="per-game" label="per-game" />
+	</option>
+</coreOptions>

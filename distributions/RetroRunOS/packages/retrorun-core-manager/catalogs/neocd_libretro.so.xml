@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<coreOptions core="neocd_libretro.so" bytes="1184088" modified="1793823615000000000" extensions="cue|chd" needFullpath="true" blockExtract="false" library="NeoCD" version="2022 331cb2c" capture="init-only">
+	<option key="neocd_region" label="Region" default="Japan">
+		<value id="Japan" label="Japan" />
+		<value id="USA" label="USA" />
+		<value id="Europe" label="Europe" />
+	</option>
+	<option key="neocd_overscan_h" label="Horizontal Overscan Mask" default="8">
+		<value id="8" label="8" />
+		<value id="4" label="4" />
+		<value id="0" label="0" />
+		<value id="12" label="12" />
+		<value id="16" label="16" />
+	</option>
+	<option key="neocd_cdspeedhack" label="CD Speed Hack" default="On">
+		<value id="On" label="On" />
+		<value id="Off" label="Off" />
+	</option>
+	<option key="neocd_cpu_overclock" label="CPU Overclock" default="100%">
+		<value id="100%" label="100%" />
+		<value id="110%" label="110%" />
+		<value id="125%" label="125%" />
+		<value id="150%" label="150%" />
+		<value id="200%" label="200%" />
+	</option>
+	<option key="neocd_loadskip" label="Skip CD Loading" default="On">
+		<value id="On" label="On" />
+		<value id="Off" label="Off" />
+	</option>
+	<option key="neocd_per_content_saves" label="Per-Game Saves (Restart)" default="Off">
+		<value id="Off" label="Off" />
+		<value id="On" label="On" />
+	</option>
+</coreOptions>

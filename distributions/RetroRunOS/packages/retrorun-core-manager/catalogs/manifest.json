@@ -1,7 +1,7 @@
 {
   "version": 1,
   "target": "RG351MP / aarch64",
-  "capture": "17 factory cores, Saturn YabaSanshiro only; rebuilt binaries audited via metadata-only probes.",
+  "capture": "21 factory cores; metadata-only and isolated init-only audits, no game execution.",
   "cores": {
     "fceumm_libretro.so": {
       "core_sha256": "ca86c335b6a5c03fc84d3c3b2361934af60239448d1bedb5401bc8411aaf6a9d",
@@ -93,15 +93,16 @@
       "block_extract": false
     },
     "ppsspp_libretro.so": {
-      "core_sha256": "7c2e67529018ae0d8f15809a30ee3ed8856f1776ead27c05e3028fa7055ea4fb",
-      "catalog_sha256": "4927cbdd4caa70c2814b4ef842247b3d608ef50d5140b18e52349dc8dc233f05",
+      "core_sha256": "31929c9bcebca571de363a74eb5cc548a85d3bcd25d61058f1f3b78736149523",
+      "catalog_sha256": "ea841ca7b0b4a04893ef6d5f2658ea4eda3846632d71aa101a71bc7f0d036bbf",
       "options": 76,
       "library": "PPSSPP",
       "version": "v1.20.4",
-      "capture": "metadata-only",
+      "capture": "metadata-only; VFS seek and ARM64 atomic linking fixed",
       "extensions": "elf|iso|cso|prx|pbp|chd",
       "need_fullpath": true,
-      "block_extract": false
+      "block_extract": false,
+      "source_commit": "fa50bb1976065c4f8b1b47af227d367fe9771555"
     },
     "virtualjaguar_libretro.so": {
       "core_sha256": "aff6f8de8e29d1c3fddea2250b1de2c81a926e9075e62304fa0b0c971db7e019",
@@ -153,6 +154,42 @@
       "version": "5aa091f",
       "capture": "RC1 metadata-only re-audit of rebuilt core; option definitions match previous audit",
       "state_identity": "f1dc88a5d6292a25"
+    },
+    "fbneo_libretro.so": {
+      "core_sha256": "0238fd3855c2bb0b04bee9a54ab9848418e1a6ba86b2d90d13f3cf1a4e149856",
+      "catalog_sha256": "c64b9715df30880f301bf51050386d208fab7d931d78d1e255e32f9c269c1365",
+      "options": 17,
+      "library": "FinalBurn Neo",
+      "version": "v1.0.0.03 260909 GIT363f640f",
+      "capture": "init-only; general options, VFS stdio seek corrected",
+      "source_commit": "46e182f300a84ca38fcdb095d85e424e851eb5c7"
+    },
+    "mame2003_plus_libretro.so": {
+      "core_sha256": "21c30e5da6756a77875a8998029fdd3e0bb28a386ada9e636529bfc5c5d01370",
+      "catalog_sha256": "6c02898dcac775451b3e24e781b3dcb2db3feec2668dbb68995380648ef54efe",
+      "options": 38,
+      "library": "MAME 2003-Plus",
+      "version": " 363f640f",
+      "capture": "init-only; general options, VFS stdio seek corrected",
+      "source_commit": "5bbb84086c548a0ee0738f0b38966d7d4a5ff946"
+    },
+    "neocd_libretro.so": {
+      "core_sha256": "a52f7753412ec578bbeeec6f117407596a8516f1ab247b1f4f185d993c5ed8bf",
+      "catalog_sha256": "57fb58cd0515c67ada15ea10d1467dfdb2e8768325f2b8b0d8d4d959f64fdfda",
+      "options": 6,
+      "library": "NeoCD",
+      "version": "2022 331cb2c",
+      "capture": "init-only; general options, no game execution",
+      "source_commit": "331cb2c4aa3d8490ec83dacf7c3650f13d7c3bf5"
+    },
+    "beetle_ngp_libretro.so": {
+      "core_sha256": "0244b1f3bf8be119fa1dfe60649bd139db3bdb029678ccca1cb3c185eac4e078",
+      "catalog_sha256": "63ecb0b28e274098f30087a8e6fd00862b2c09236f095cada6efd7bcf78b03db",
+      "options": 1,
+      "library": "Beetle NeoPop",
+      "version": "v1.29.0.0 363f640f",
+      "capture": "init-only; general options, no game execution",
+      "source_commit": "a50d5ac288a81f2104ddf43195a4efdd15c72227"
     }
   }
 }

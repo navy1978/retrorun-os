@@ -1,0 +1,14 @@
+Subject: [PATCH] Normalize VFS seeks in the stdio wrapper
+
+--- a/src/burner/libretro/libretro-common/streams/file_stream_transforms.c
++++ b/src/burner/libretro/libretro-common/streams/file_stream_transforms.c
+@@ -99,7 +99,8 @@
+          break;
+    }
+ 
+-   return filestream_seek(stream, offset, seek_position);
++   /* This wrapper implements stdio fseek, not the VFS position API. */
++   return filestream_seek(stream, offset, seek_position) < 0 ? -1 : 0;
+ }
+ 
+ int64_t rfread(void* buffer,
