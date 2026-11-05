@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Copyright (C) 2019-present Team CoreELEC (https://coreelec.org)
+
+PKG_NAME="neocd_libretro"
+PKG_VERSION="331cb2c4aa3d8490ec83dacf7c3650f13d7c3bf5"
+PKG_LICENSE="LGPLv3.0"
+PKG_SITE="https://github.com/libretro/neocd_libretro"
+PKG_URL="${PKG_SITE}.git"
+PKG_DEPENDS_TARGET="toolchain"
+PKG_LONGDESC="NeoCD-Libretro is a complete rewrite of NeoCD from scratch in modern C++11. It is designed with accuracy and portability in mind rather than being all about speed like the the older versions."
+PKG_TOOLCHAIN="make"
+
+make_target() {
+  cd ${PKG_BUILD}
+  CXX="${CXX}" CC="${CC}" LD="${LD}" RANLIB="${RANLIB}" AR="${AR}" make
+}
+
+makeinstall_target() {
+  mkdir -p ${INSTALL}/usr/lib/libretro
+  cp ${PKG_BUILD}/neocd_libretro.so ${INSTALL}/usr/lib/libretro/
+}

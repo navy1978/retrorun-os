@@ -126,6 +126,7 @@ else:
         'flycast_libretro.so', 'flycast2021_libretro.so', 'flycast2022_libretro.so', 'yabasanshiro_libretro.so',
         'parallel_n64_libretro.so', 'ppsspp_libretro.so',
         'virtualjaguar_libretro.so', 'dosbox_pure_libretro.so', 'beetle_vb_libretro.so',
+        'fbneo_libretro.so', 'mame2003_plus_libretro.so', 'neocd_libretro.so', 'beetle_ngp_libretro.so',
     }
     actual = {p.name for p in (root/'system/cores').glob('*.so')}
     if actual != expected:
