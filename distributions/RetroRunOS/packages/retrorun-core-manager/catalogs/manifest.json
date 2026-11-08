@@ -1,7 +1,7 @@
 {
   "version": 1,
   "target": "RG351MP / aarch64",
-  "capture": "21 factory cores; metadata-only and isolated init-only audits, no game execution.",
+  "capture": "23 factory cores; audited metadata/init-only, no game execution.",
   "cores": {
     "fceumm_libretro.so": {
       "core_sha256": "ca86c335b6a5c03fc84d3c3b2361934af60239448d1bedb5401bc8411aaf6a9d",
@@ -93,12 +93,12 @@
       "block_extract": false
     },
     "ppsspp_libretro.so": {
-      "core_sha256": "31929c9bcebca571de363a74eb5cc548a85d3bcd25d61058f1f3b78736149523",
-      "catalog_sha256": "ea841ca7b0b4a04893ef6d5f2658ea4eda3846632d71aa101a71bc7f0d036bbf",
+      "core_sha256": "2e407edd788893c5cbac8717388de1a474f910f1b0355239ddeea5e2489e21bb",
+      "catalog_sha256": "086b61f1c2a467ad01e742c7afdaaec3b8decae4e5124e54bbbc7717fea8e697",
       "options": 76,
       "library": "PPSSPP",
       "version": "v1.20.4",
-      "capture": "metadata-only; VFS seek and ARM64 atomic linking fixed",
+      "capture": "Factory SDK rebuild metadata/init-only audit; no game execution",
       "extensions": "elf|iso|cso|prx|pbp|chd",
       "need_fullpath": true,
       "block_extract": false,
@@ -156,21 +156,21 @@
       "state_identity": "f1dc88a5d6292a25"
     },
     "fbneo_libretro.so": {
-      "core_sha256": "0238fd3855c2bb0b04bee9a54ab9848418e1a6ba86b2d90d13f3cf1a4e149856",
-      "catalog_sha256": "c64b9715df30880f301bf51050386d208fab7d931d78d1e255e32f9c269c1365",
+      "core_sha256": "948608a17bc48368249344d748be6aba52f04ceb8d077236c2d23bbf71d8ec45",
+      "catalog_sha256": "9045e3d3cd8420b3ccc9e315b3ac3e9e86fde3a93c0b37c75592bad82af81213",
       "options": 17,
       "library": "FinalBurn Neo",
       "version": "v1.0.0.03 260909 GIT363f640f",
-      "capture": "init-only; general options, VFS stdio seek corrected",
+      "capture": "Factory SDK rebuild metadata/init-only audit; no game execution",
       "source_commit": "46e182f300a84ca38fcdb095d85e424e851eb5c7"
     },
     "mame2003_plus_libretro.so": {
-      "core_sha256": "21c30e5da6756a77875a8998029fdd3e0bb28a386ada9e636529bfc5c5d01370",
-      "catalog_sha256": "6c02898dcac775451b3e24e781b3dcb2db3feec2668dbb68995380648ef54efe",
+      "core_sha256": "361ad6929c649d458dd83177a5d3a38514916cabffbbc0292daa3d3fab5bfe05",
+      "catalog_sha256": "d30895f7f41ea226c4909206750cc4742e51777eb83494a64e74785446142fb7",
       "options": 38,
       "library": "MAME 2003-Plus",
       "version": " 363f640f",
-      "capture": "init-only; general options, VFS stdio seek corrected",
+      "capture": "Factory SDK rebuild metadata/init-only audit; no game execution",
       "source_commit": "5bbb84086c548a0ee0738f0b38966d7d4a5ff946"
     },
     "neocd_libretro.so": {
@@ -190,6 +190,26 @@
       "version": "v1.29.0.0 363f640f",
       "capture": "init-only; general options, no game execution",
       "source_commit": "a50d5ac288a81f2104ddf43195a4efdd15c72227"
+    },
+    "mupen64plus_rearmed_libretro.so": {
+      "core_sha256": "1ce2b877dae17f656d019409d53bfb6df3d3646ce677b15e63286135a7e867f2",
+      "catalog_sha256": "3859d00edc4e899707662d827176ca1199af3de60d8ab540f290d89584e04573",
+      "options": 137,
+      "library": "Mupen64Plus-ReARMed",
+      "version": "1.0c009d506",
+      "source_repository": "https://github.com/Renetrox/Mupen64Plus-ReARMed",
+      "source_commit": "c009d50651b296a493faefdd2a939a8dff04edc3",
+      "capture": "SDK source rebuild, metadata/init-only; no game execution"
+    },
+    "mupen64plus_next_libretro.so": {
+      "core_sha256": "f8a57e9379be7b589850c8a8099c82846fbf0d3214bb8c86ffee7ed65fda6a39",
+      "catalog_sha256": "af75b5bae7bf027e6c36279d5dd20f31f1a5f9682221397bc38e0f2db4c8855e",
+      "options": 65,
+      "library": "Mupen64Plus-Next",
+      "version": "3.0-GLES315bada85",
+      "source_repository": "https://github.com/libretro/mupen64plus-libretro-nx",
+      "source_commit": "15bada85906593376e8fd697f1b0b3af3a20f512",
+      "capture": "SDK source rebuild, metadata/init-only; no game execution"
     }
   }
 }

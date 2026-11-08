@@ -1,11 +1,11 @@
-# Source export based on launcher 328b1e87; see SOURCE-MANIFEST.json.
+# Source export based on launcher 60901c9b; see SOURCE-MANIFEST.json.
 PKG_NAME="retrorun-launcher"
-PKG_VERSION="1.0.0-rc.1-sad8057c723e0"
+PKG_VERSION="1.0.0-rc.1-s07fea55bfc31"
 PKG_LICENSE="GPL-3.0"
 PKG_SITE="https://github.com/navy1978/retrorun-launcher"
 PKG_URL="file://${DISTRO_DIR}/${DISTRO}/sources/retrorun-components/retrorun-components-${PKG_VERSION}.tar.xz"
 PKG_SOURCE_DIR="retrorun-components-${PKG_VERSION}"
-PKG_SHA256="8f1381c24294526e7df0281588d0ad7c011feb9185b16af1080a9fd453f2d655"
+PKG_SHA256="1bdc71478aebde946cbfbc115374f49980b7ac09b07168310b60eb5c99baec8c"
 PKG_DEPENDS_TARGET="toolchain retrorun-frontend-backend SDL2 SDL2_ttf SDL2_image pugixml libxmp-lite"
 PKG_TOOLCHAIN="cmake"
 PKG_LONGDESC="Independent C++/SDL2 RetroRun Launcher and libc session supervisor"
@@ -20,10 +20,12 @@ pre_unpack() {
   printf '%s  %s\n' "${PKG_SHA256}" "${PKG_SOURCE_NAME}" | sha256sum -c -
 }
 makeinstall_target() {
+  test -d "${PKG_BUILD}/resources/themes/default" || return 1
   mkdir -p "${INSTALL}/usr/bin"
   cp retrorun-launcher retrorun-launcher-session retrorun-module-probe "${INSTALL}/usr/bin/"
   mkdir -p "${INSTALL}/usr/share/retrorun-launcher/themes"
   cp "${PKG_BUILD}/resources/credits.txt" "${INSTALL}/usr/share/retrorun-launcher/"
-  cp -a "${PKG_BUILD}/resources/themes/default" "${INSTALL}/usr/share/retrorun-launcher/themes/"
+  cp -a "${PKG_BUILD}/resources/themes/"* "${INSTALL}/usr/share/retrorun-launcher/themes/"
+  cp -a "${PKG_BUILD}/resources/freegames" "${PKG_BUILD}/resources/demoscene" "${PKG_BUILD}/resources/testsuite" "${INSTALL}/usr/share/retrorun-launcher/"
   cp -a resources/locale "${INSTALL}/usr/share/retrorun-launcher/"
 }

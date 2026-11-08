@@ -91,7 +91,23 @@ else:
     require('/usr/bin/rclone')
     require('/usr/share/licenses/rclone/upstream-README.txt')
     require('/usr/bin/retrorun-manual-viewer')
-    require('/usr/lib/libretrorun-frontend-backend.so.1')
+    require('/usr/lib/libretrorun-frontend-backend.so.4')
+    for path in (
+        '/usr/share/retrorun-launcher/freegames/catalog.json',
+        '/usr/share/retrorun-launcher/demoscene/catalog.json',
+        '/usr/share/retrorun-launcher/testsuite/test-roms.json',
+        '/usr/share/retrorun-launcher/themes/neon-blue/theme.xml',
+        '/usr/share/retrorun-launcher/themes/neon-green/theme.xml',
+        '/usr/share/retrorun-launcher/themes/default/no-cover/manifest.json',
+        '/usr/lib/retrorun-os/retrorun-sd2',
+        '/usr/share/retrorun-os/storage-browser',
+        '/usr/share/retrorun-os/storage-roots',
+        '/usr/lib/systemd/logind.conf.d/60-retrorun-power.conf',
+        '/usr/lib/systemd/sleep.conf.d/60-retrorun-suspend.conf',
+        '/usr/share/retrorun-os/n64/RiceVideoLinux.ini',
+        '/usr/share/retrorun-os/n64/mupen64plus.ini',
+        '/usr/config/retrorun-launcher/retrorun-profiles.xml',
+    ): require(path)
     require('/usr/bin/grep')
     require('/usr/lib/systemd/systemd-random-seed')
     require('/usr/lib/systemd/system/sysinit.target.wants/systemd-random-seed.service')
@@ -124,7 +140,7 @@ else:
         'pcsx_rearmed_libretro.so', 'genesis_plus_gx_libretro.so',
         'picodrive_libretro.so', 'stella_libretro.so', 'fceumm_libretro.so',
         'flycast_libretro.so', 'flycast2021_libretro.so', 'flycast2022_libretro.so', 'yabasanshiro_libretro.so',
-        'parallel_n64_libretro.so', 'ppsspp_libretro.so',
+        'parallel_n64_libretro.so', 'mupen64plus_rearmed_libretro.so', 'mupen64plus_next_libretro.so', 'ppsspp_libretro.so',
         'virtualjaguar_libretro.so', 'dosbox_pure_libretro.so', 'beetle_vb_libretro.so',
         'fbneo_libretro.so', 'mame2003_plus_libretro.so', 'neocd_libretro.so', 'beetle_ngp_libretro.so',
     }

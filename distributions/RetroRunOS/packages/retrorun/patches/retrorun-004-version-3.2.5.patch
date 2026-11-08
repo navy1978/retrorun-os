@@ -1,8 +1,0 @@
-From: navy1978 <navy1978@users.noreply.github.com>
-Subject: [PATCH] Bump runtime version to 3.2.5
-
---- a/src/globals.cpp
-+++ b/src/globals.cpp
-@@ -30 +30 @@
--std::string release = "3.2.4";
-+std::string release = "3.2.5";

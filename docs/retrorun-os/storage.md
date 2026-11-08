@@ -42,26 +42,24 @@ Artwork and gamelist XML remain beside ROMs. The generated `systems.list` create
 Existing ext4 prototypes retain their original directories/configuration. Setup
 never replaces a pre-existing data directory with a symlink.
 
-## Optional second SD on RG351MP
+## Second SD on RG351MP
 
-Insert or remove the second card only while the device is powered off.
-At boot, a second SD takes priority over the boot-card GAMES partition, using
-AmberELEC's p3, p1, then whole-device order. exFAT and ext4 are supported; an
-existing card does not need a particular label. No second card is formatted,
-resized, merged with the first card, or populated with copied game data.
+The new storage-browser profile keeps SD1 and SD2 mounted separately. Systems
+shows a card chooser only when both contain games. BIOS source is a persistent
+Auto/SD1/SD2 preference. File Manager, Media and Scripts can access both accepted
+roots. Foreign cards are exposed read-only after confirmation, and new RetroRun
+data uses SD1 overlays. Explicit preparation of SD2 is available under Scripts;
+it is never an automatic response to unknown or damaged media.
 
-The selected card is mounted at `/storage/roms` (`/roms`). ROMs, BIOS, saves and
-screenshots therefore follow that card; device settings and account configuration
-remain on the boot card. Without SD2, the boot-card GAMES partition is used.
-If a present SD2 is unsupported or cannot be mounted read-write, GUI startup is
-blocked while configured network/SSH recovery remains available. Power off and
-remove/fix the card to recover; do not unplug it while games are running.
-There is no supported hot-swap mode or automatic migration of existing saves.
-The first-boot partitioning transaction always targets the owned boot card,
-even when a second card is inserted.
+See [Power and two-card storage](power-and-game-storage.md) for exact paths,
+compatibility, preparation guards, tests and deployment boundaries. Insert/remove
+physical cards only with power off. The corrected factory image was accepted on RG351MP with a second card
+containing an older RetroRun OS installation. Other foreign distributions and
+blank-card preparation still require their own physical checks.
 
-See [source analysis and validation](second-sd-analysis.md). Hardware validation
-with two physical cards remains pending.
+Legacy profiles without the storage-browser marker retain the earlier
+AmberELEC-style SD2-priority mount. The new launcher/boot policy must be deployed
+together; an old boot mount can modify a foreign card before the launcher starts.
 
 ## Implementation and ownership
 

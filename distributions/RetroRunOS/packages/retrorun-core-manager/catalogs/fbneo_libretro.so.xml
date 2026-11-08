@@ -1,10 +1,10 @@
 <?xml version="1.0"?>
-<coreOptions core="fbneo_libretro.so" bytes="89496184" modified="1793878513000000000" extensions="zip|7z|cue|ccd|chd" needFullpath="true" blockExtract="true" library="FinalBurn Neo" version="v1.0.0.03 260909 GIT363f640f" capture="init-only">
-	<option key="fbneo-allow-patched-romsets" label="Allow patched romsets" default="enabled">
+<coreOptions core="fbneo_libretro.so" bytes="79949560" modified="1794123856829180577" extensions="zip|7z|cue|ccd|chd" needFullpath="true" blockExtract="true" library="FinalBurn Neo" version="v1.0.0.03 260909 GIT363f640f" capture="init-only">
+	<option key="fbneo-allow-patched-romsets" label="Allow patched romsets" default="enabled" description="Allow romsets from your system/fbneo/patched/ folder to override your romsets, crcs will be ignored but sizes and names must still match, in addition this is also the master switch for whether IPS Patch and RomData are executed or not, you need to close content for this setting to take effect">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="fbneo-cpu-speed-adjust" label="CPU clock" default="100%">
+	<option key="fbneo-cpu-speed-adjust" label="CPU clock" default="100%" description="Change emulated cpu frequency for various systems, by increasing you can fix native slowdowns in some games, by decreasing you can help performance on low-end devices">
 		<value id="25%" label="25%" />
 		<value id="26%" label="26%" />
 		<value id="27%" label="27%" />
@@ -122,28 +122,28 @@
 		<value id="390%" label="390%" />
 		<value id="400%" label="400%" />
 	</option>
-	<option key="fbneo-hiscores" label="Hiscores" default="enabled">
+	<option key="fbneo-hiscores" label="Hiscores" default="enabled" description="Enable high scores support, you also need the file hiscore.dat in your system/fbneo/ folder">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="fbneo-samplerate" label="Samplerate" default="48000">
+	<option key="fbneo-samplerate" label="Samplerate" default="48000" description="Configure samplerate, it could impact performances, closing &amp; starting game again is required">
 		<value id="44100" label="44100" />
 		<value id="48000" label="48000" />
 	</option>
-	<option key="fbneo-sample-interpolation" label="Sample Interpolation" default="4-point 3rd order">
+	<option key="fbneo-sample-interpolation" label="Sample Interpolation" default="4-point 3rd order" description="Configure sample interpolation, it could impact performances">
 		<value id="disabled" label="disabled" />
 		<value id="2-point 1st order" label="2-point 1st order" />
 		<value id="4-point 3rd order" label="4-point 3rd order" />
 	</option>
-	<option key="fbneo-fm-interpolation" label="FM Interpolation" default="4-point 3rd order">
+	<option key="fbneo-fm-interpolation" label="FM Interpolation" default="4-point 3rd order" description="Configure FM interpolation, it could impact performances">
 		<value id="disabled" label="disabled" />
 		<value id="4-point 3rd order" label="4-point 3rd order" />
 	</option>
-	<option key="fbneo-lowpass-filter" label="LowPass Filter" default="disabled">
+	<option key="fbneo-lowpass-filter" label="LowPass Filter" default="disabled" description="Enable LowPass Filter">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="fbneo-analog-speed" label="Analog Speed" default="100%">
+	<option key="fbneo-analog-speed" label="Analog Speed" default="100%" description="Mitigate analog controls speed, some games might require low values to be playable">
 		<value id="25%" label="25%" />
 		<value id="26%" label="26%" />
 		<value id="27%" label="27%" />
@@ -261,7 +261,7 @@
 		<value id="390%" label="390%" />
 		<value id="400%" label="400%" />
 	</option>
-	<option key="fbneo-socd" label="SOCD Mode" default="3">
+	<option key="fbneo-socd" label="SOCD Mode" default="3" description="Change ULDR priority handling">
 		<value id="0" label="disabled" />
 		<value id="1" label="Simultaneous Neutral" />
 		<value id="2" label="Last Input Priority (4 Way)" />
@@ -270,16 +270,16 @@
 		<value id="5" label="Up Priority (Up-override Down)" />
 		<value id="6" label="Down Priority (Left/Right Last Input Priority)" />
 	</option>
-	<option key="fbneo-lightgun-crosshair-emulation" label="Crosshair emulation" default="hide with lightgun device">
+	<option key="fbneo-lightgun-crosshair-emulation" label="Crosshair emulation" default="hide with lightgun device" description="Change emulated crosshair behavior, &quot;hide with lightgun device&quot; will also hide it on touchscreen device">
 		<value id="hide with lightgun device" label="hide with lightgun device" />
 		<value id="always hide" label="always hide" />
 		<value id="always show" label="always show" />
 	</option>
-	<option key="fbneo-force-60hz" label="Force 60Hz" default="disabled">
+	<option key="fbneo-force-60hz" label="Force 60Hz" default="disabled" description="Ignore game's original refresh rate and try to run it at 60hz instead. It will cause incorrect game speed and frame pacing. It will try to use your monitor's correct refresh rate instead of 60hz if this refresh rate is between 59hz and 61hz.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="fbneo-resolution" label="Resolution" default="640x480">
+	<option key="fbneo-resolution" label="Resolution" default="640x480" description="Set resolution in certain games (vector)">
 		<value id="640x480" label="640x480" />
 		<value id="800x600" label="800x600" />
 		<value id="1024x768" label="1024x768" />
@@ -291,18 +291,18 @@
 		<value id="2160x1620" label="2160x1620" />
 		<value id="2880x2160" label="2880x2160" />
 	</option>
-	<option key="fbneo-allow-depth-32" label="Use 32-bits color depth when available" default="enabled">
+	<option key="fbneo-allow-depth-32" label="Use 32-bits color depth when available" default="enabled" description="Change pixel format, some games require this to render properly, it could impact performances on some platforms">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="fbneo-vertical-mode" label="Vertical mode" default="disabled">
+	<option key="fbneo-vertical-mode" label="Vertical mode" default="disabled" description="Rotate display for vertical screens">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 		<value id="alternate" label="alternate" />
 		<value id="TATE" label="TATE" />
 		<value id="TATE alternate" label="TATE alternate" />
 	</option>
-	<option key="fbneo-fixed-frameskip" label="Fixed Frameskip" default="0">
+	<option key="fbneo-fixed-frameskip" label="Fixed Frameskip" default="0" description="When 'Frameskip' is set to 'Fixed', or if the frontend doesn't support the alternative 'Frameskip' mode, skip rendering at a fixed rate of X frames out of X+1">
 		<value id="0" label="No skipping" />
 		<value id="1" label="Skip rendering of 1 frames out of 2" />
 		<value id="2" label="Skip rendering of 2 frames out of 3" />
@@ -310,7 +310,7 @@
 		<value id="4" label="Skip rendering of 4 frames out of 5" />
 		<value id="5" label="Skip rendering of 5 frames out of 6" />
 	</option>
-	<option key="fbneo-neogeo-mode" label="Neo-Geo mode" default="DIPSWITCH">
+	<option key="fbneo-neogeo-mode" label="Neo-Geo mode" default="DIPSWITCH" description="Load appropriate bios depending on your choice, under the condition such a bios is compatible with the running game">
 		<value id="DIPSWITCH" label="Use bios set in BIOS dipswitch" />
 		<value id="MVS_EUR" label="MVS Europe/Asia (English)" />
 		<value id="MVS_USA" label="MVS USA (English - Censored)" />
@@ -319,7 +319,7 @@
 		<value id="AES_JAP" label="AES Japan (Japanese)" />
 		<value id="UNIBIOS" label="UNIBIOS" />
 	</option>
-	<option key="fbneo-memcard-mode" label="Memory card mode" default="disabled">
+	<option key="fbneo-memcard-mode" label="Memory card mode" default="disabled" description="Change the behavior for the memory card">
 		<value id="disabled" label="disabled" />
 		<value id="shared" label="shared" />
 		<value id="per-game" label="per-game" />

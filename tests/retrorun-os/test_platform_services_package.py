@@ -38,7 +38,7 @@ class PlatformServicesPackageTests(unittest.TestCase):
 
     def test_all_component_recipes_pin_a_complete_matching_snapshot(self):
         pins=[]
-        for name in ('retrorun-launcher','retrorun-frontend-backend','retrorun-scraper','retrorun-core-manager','retrorun-library-service','retrorun-system-service'):
+        for name in ('retrorun-launcher','retrorun-frontend-backend','retrorun-scraper','retrorun-core-manager','retrorun-library-service','retrorun-system-service','retrorun-manual-viewer'):
             script='source "$1"; printf "%s\\n%s\\n" "$PKG_VERSION" "$PKG_SHA256"'
             pins.append(subprocess.check_output(['bash','-ec',script,'recipe',str(PACKAGES/name/'package.mk')],text=True).splitlines())
         self.assertTrue(all(pin==pins[0] for pin in pins))

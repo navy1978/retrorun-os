@@ -121,6 +121,17 @@
       "target": "",
       "unpack": ""
     },
+    "beetle-ngp": {
+      "bootstrap": "",
+      "hierarchy": "global",
+      "host": "",
+      "init": "",
+      "name": "beetle-ngp",
+      "section": "",
+      "source": "packages/games/libretro/beetle-ngp",
+      "target": "toolchain",
+      "unpack": ""
+    },
     "beetle-vb": {
       "bootstrap": "",
       "hierarchy": "global",
@@ -352,6 +363,17 @@
       "target": "",
       "unpack": ""
     },
+    "fbneo": {
+      "bootstrap": "",
+      "hierarchy": "global",
+      "host": "",
+      "init": "",
+      "name": "fbneo",
+      "section": "",
+      "source": "packages/games/libretro/fbneo",
+      "target": "toolchain",
+      "unpack": ""
+    },
     "fceumm": {
       "bootstrap": "",
       "hierarchy": "global",
@@ -537,6 +559,17 @@
       "section": "virtual",
       "source": "distributions/RetroRunOS/packages/image",
       "target": "toolchain squashfs-tools:host dosfstools:host fakeroot:host kmod:host mtools:host populatefs:host libc gcc linux linux-drivers linux-firmware u-boot busybox util-linux systemd corefonts network retrorun-system",
+      "unpack": ""
+    },
+    "initramfs": {
+      "bootstrap": "",
+      "hierarchy": "global",
+      "host": "",
+      "init": "",
+      "name": "initramfs",
+      "section": "virtual",
+      "source": "packages/virtual/initramfs",
+      "target": "toolchain libc:init busybox:init linux:init plymouth-lite:init util-linux:init e2fsprogs:init dosfstools:init exfat:init fakeroot:host terminus-font:init",
       "unpack": ""
     },
     "intltool": {
@@ -946,6 +979,17 @@
       "target": "",
       "unpack": ""
     },
+    "mame2003-plus": {
+      "bootstrap": "",
+      "hierarchy": "global",
+      "host": "",
+      "init": "",
+      "name": "mame2003-plus",
+      "section": "",
+      "source": "packages/games/libretro/mame2003-plus",
+      "target": "toolchain",
+      "unpack": ""
+    },
     "meson": {
       "bootstrap": "",
       "hierarchy": "global",
@@ -1023,6 +1067,28 @@
       "target": "toolchain",
       "unpack": ""
     },
+    "mupen64plus-next": {
+      "bootstrap": "",
+      "hierarchy": "local",
+      "host": "",
+      "init": "",
+      "name": "mupen64plus-next",
+      "section": "",
+      "source": "distributions/RetroRunOS/packages/mupen64plus-next",
+      "target": "toolchain libmali",
+      "unpack": ""
+    },
+    "mupen64plus-rearmed": {
+      "bootstrap": "",
+      "hierarchy": "local",
+      "host": "",
+      "init": "",
+      "name": "mupen64plus-rearmed",
+      "section": "",
+      "source": "distributions/RetroRunOS/packages/mupen64plus-rearmed",
+      "target": "toolchain libmali",
+      "unpack": ""
+    },
     "ncurses": {
       "bootstrap": "",
       "hierarchy": "global",
@@ -1032,6 +1098,17 @@
       "section": "",
       "source": "packages/devel/ncurses",
       "target": "toolchain zlib ncurses:host",
+      "unpack": ""
+    },
+    "neocd_libretro": {
+      "bootstrap": "",
+      "hierarchy": "global",
+      "host": "",
+      "init": "",
+      "name": "neocd_libretro",
+      "section": "",
+      "source": "packages/games/libretro/neocd_libretro",
+      "target": "toolchain",
       "unpack": ""
     },
     "netbase": {
@@ -1076,6 +1153,17 @@
       "section": "",
       "source": "packages/python/devel/ninja",
       "target": "",
+      "unpack": ""
+    },
+    "ntfs-3g_ntfsprogs": {
+      "bootstrap": "",
+      "hierarchy": "local",
+      "host": "",
+      "init": "",
+      "name": "ntfs-3g_ntfsprogs",
+      "section": "",
+      "source": "distributions/RetroRunOS/packages/ntfs-3g_ntfsprogs",
+      "target": "toolchain",
       "unpack": ""
     },
     "openal-soft": {
@@ -1208,6 +1296,17 @@
       "section": "",
       "source": "packages/devel/pkg-config",
       "target": "",
+      "unpack": ""
+    },
+    "plymouth-lite": {
+      "bootstrap": "",
+      "hierarchy": "global",
+      "host": "",
+      "init": "toolchain libpng",
+      "name": "plymouth-lite",
+      "section": "",
+      "source": "packages/tools/plymouth-lite",
+      "target": "toolchain libpng",
       "unpack": ""
     },
     "populatefs": {
@@ -1394,7 +1493,7 @@
       "name": "retrorun-system",
       "section": "",
       "source": "distributions/RetroRunOS/packages/retrorun-system",
-      "target": "toolchain mpv rclone retrorun retrorun-launcher retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat gambatte snes9x2010 mgba pcsx_rearmed genesis-plus-gx picodrive stella fceumm flycast flycast2021 flycast2022 yabasanshiro parallel-n64 ppsspp virtualjaguar dosbox-pure beetle-vb",
+      "target": "toolchain mpv rclone retrorun retrorun-launcher retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ntfs-3g_ntfsprogs gambatte snes9x2010 mgba pcsx_rearmed genesis-plus-gx picodrive stella fceumm flycast flycast2021 flycast2022 yabasanshiro parallel-n64 mupen64plus-rearmed mupen64plus-next ppsspp virtualjaguar dosbox-pure beetle-vb mame2003-plus fbneo neocd_libretro beetle-ngp",
       "unpack": ""
     },
     "retrorun-system-service": {

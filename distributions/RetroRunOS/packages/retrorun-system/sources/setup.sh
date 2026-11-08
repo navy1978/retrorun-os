@@ -56,6 +56,10 @@ if [ -e /storage/.retrorun-storage-layout ] || [ -e /storage/.please_resize_me ]
     report 0 "Setup stopped" "GAMES is unavailable. SSH recovery remains available."
     exit 0
   fi
+  if [ -f /usr/share/retrorun-os/storage-browser ]; then
+    . /usr/lib/retrorun-os/mount-games
+    mount_retrorun_secondary
+  fi
   report 95 "Preparing game folders" "Creating only supported system folders"
   for name in bios saves screenshots; do
     if [ -L "/storage/$name" ]; then
@@ -81,5 +85,24 @@ mkdir -p "$@"
 if [ ! -e /storage/roms/scripts ] && [ ! -L /storage/roms/scripts ]; then
   mkdir -p /storage/roms/scripts
 fi
+# Provision SD2 independently. BIOS remain shared on the always-present SD1.
+if [ -f /usr/share/retrorun-os/storage-browser ] && /usr/lib/retrorun-os/games-ready --secondary; then
+  . /usr/lib/retrorun-os/mount-games
+  retrorun_select_games && retrorun_select_secondary && retrorun_secondary_root
+  set -- "$rr_secondary_root/saves" "$rr_secondary_root/screenshots" "$rr_secondary_root/scripts" "$rr_secondary_root/bios"
+  while IFS= read -r system; do
+    case "$system" in ''|*[!a-z0-9_-]*) exit 1;; esac
+    set -- "$@" "$rr_secondary_root/$system" "$rr_secondary_root/saves/$system"
+    [ "$system" != dreamcast ] || set -- "$@" "$rr_secondary_root/bios/dc"
+  done < /usr/share/retrorun-os/systems.list
+  mkdir -p "$@"
+fi
+# First-install official compatibility databases; never overwrite user BIOS files.
+if [ -d /storage/bios ] && [ -d /usr/share/retrorun-os/n64 ]; then
+  [ -e /storage/bios/RiceVideoLinux.ini ] || cp /usr/share/retrorun-os/n64/RiceVideoLinux.ini /storage/bios/
+  mkdir -p /storage/bios/Mupen64plus
+  [ -e /storage/bios/Mupen64plus/mupen64plus.ini ] || cp /usr/share/retrorun-os/n64/mupen64plus.ini /storage/bios/Mupen64plus/
+fi
+
 report 100 "Setup complete" "Starting RetroRun Launcher"
 rm -f /storage/.retrorun-firstboot-pending

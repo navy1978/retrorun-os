@@ -1,0 +1,585 @@
+<?xml version="1.0"?>
+<coreOptions core="mupen64plus_next_libretro.so" bytes="3820736" modified="1794123358684965982" extensions="n64|v64|z64|bin|u1" needFullpath="false" blockExtract="false" library="Mupen64Plus-Next" version="3.0-GLES315bada85" capture="init-only">
+	<option key="mupen64plus-rdp-plugin" label="RDP Plugin" default="gliden64" description="Select a RDP Plugin, use Angrylion (if available) for best compability, GLideN64 for Performance">
+		<value id="gliden64" label="GLideN64" />
+	</option>
+	<option key="mupen64plus-43screensize" label="4:3 Resolution" default="640x480" description="(GLN64) Select Render Viewport dimensions (4:3).">
+		<value id="320x240" label="320x240" />
+		<value id="640x480" label="640x480" />
+		<value id="960x720" label="960x720" />
+		<value id="1280x960" label="1280x960" />
+		<value id="1440x1080" label="1440x1080" />
+		<value id="1600x1200" label="1600x1200" />
+		<value id="1920x1440" label="1920x1440" />
+		<value id="2240x1680" label="2240x1680" />
+		<value id="2560x1920" label="2560x1920" />
+		<value id="2880x2160" label="2880x2160" />
+		<value id="3200x2400" label="3200x2400" />
+		<value id="3520x2640" label="3520x2640" />
+		<value id="3840x2880" label="3840x2880" />
+	</option>
+	<option key="mupen64plus-169screensize" label="Wide Resolution" default="960x540" description="(GLN64) Select Render Viewport dimensions for wider resolutions.">
+		<value id="640x360" label="640x360 (16:9)" />
+		<value id="960x540" label="960x540 (16:9)" />
+		<value id="1280x720" label="1280x720 (16:9)" />
+		<value id="1706x720" label="1706x720 (64:27)" />
+		<value id="1366x768" label="1366x768 (16:9)" />
+		<value id="1920x810" label="1920x810 (64:27)" />
+		<value id="1920x1080" label="1920x1080 (16:9)" />
+		<value id="2560x1080" label="2560x1080 (64:27)" />
+		<value id="2560x1440" label="2560x1440 (16:9)" />
+		<value id="3414x1440" label="3414x1440 (64:27)" />
+		<value id="3840x2160" label="3840x2160 (16:9)" />
+		<value id="4096x2160" label="4096x2160 (17:9)" />
+		<value id="5120x1440" label="5120x1440 (32:9)" />
+		<value id="5120x2160" label="5120x2160 (64:27)" />
+		<value id="7680x3240" label="7680x3240 (64:27)" />
+		<value id="7680x4320" label="7680x4320 (16:9)" />
+		<value id="7680x2160" label="7680x2160 (32:9)" />
+		<value id="10240x4320" label="10240x4320 (64:27)" />
+	</option>
+	<option key="mupen64plus-aspect" label="Aspect Ratio" default="4:3" description="(GLN64) Select the aspect ratio. 'adjusted' means essentially Widescreen hacks.">
+		<value id="4:3" label="Original (4:3)" />
+		<value id="16:9" label="Wide (Stretched)" />
+		<value id="16:9 adjusted" label="Wide (Adjusted)" />
+	</option>
+	<option key="mupen64plus-EnableNativeResFactor" label="Native Resolution Factor" default="0" description="(GLN64) Render at N times the native resolution.">
+		<value id="0" label="Disabled" />
+		<value id="1" label="1x" />
+		<value id="2" label="2x" />
+		<value id="3" label="3x" />
+		<value id="4" label="4x" />
+		<value id="5" label="5x" />
+		<value id="6" label="6x" />
+		<value id="7" label="7x" />
+		<value id="8" label="8x" />
+	</option>
+	<option key="mupen64plus-ThreadedRenderer" label="Threaded Renderer" default="False" description="(GLN64) Use the Threaded Renderer, improves performance but increases input lag.">
+		<value id="True" label="Enabled" />
+		<value id="False" label="Disabled" />
+	</option>
+	<option key="mupen64plus-BilinearMode" label="Bilinear filtering mode" default="standard" description="(GLN64) Select a Bilinear filtering method, 3point is the original system specific way.">
+		<value id="3point" label="3point" />
+		<value id="standard" label="standard" />
+	</option>
+	<option key="mupen64plus-HybridFilter" label="Hybrid Filter" default="True" description="(GLN64) Hybrid integer scaling filter, this can be slow with low-end GPUs.">
+		<value id="True" label="Enabled" />
+		<value id="False" label="Disabled" />
+	</option>
+	<option key="mupen64plus-DitheringPattern" label="Dithering" default="False" description="(GLN64) Applies dithering pattern to output image.">
+		<value id="True" label="Enabled" />
+		<value id="False" label="Disabled" />
+	</option>
+	<option key="mupen64plus-DitheringQuantization" label="Dithering Quantization" default="False" description="(GLN64) Dither with color quantization.">
+		<value id="True" label="Enabled" />
+		<value id="False" label="Disabled" />
+	</option>
+	<option key="mupen64plus-RDRAMImageDitheringMode" label="Image Dithering Mode" default="False" description="(GLN64) Dithering mode for image in RDRAM.">
+		<value id="False" label="Disabled" />
+		<value id="Bayer" label="Bayer" />
+		<value id="MagicSquare" label="Magic Square" />
+		<value id="BlueNoise" label="Blue Noise" />
+	</option>
+	<option key="mupen64plus-MultiSampling" label="MSAA level" default="0" description="(GLN64) Anti-Aliasing level (0 = disabled).">
+		<value id="0" label="0" />
+		<value id="2" label="2" />
+		<value id="4" label="4" />
+		<value id="8" label="8" />
+		<value id="16" label="16" />
+	</option>
+	<option key="mupen64plus-FXAA" label="FXAA" default="0" description="(GLN64) Fast Approximate Anti-Aliasing shader, moderately blur textures (0 = disabled).">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+	</option>
+	<option key="mupen64plus-EnableLODEmulation" label="LOD Emulation" default="True" description="(GLN64) Calculate per-pixel Level Of Details to select texture mip levels and blend them with each other using LOD fraction.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-EnableFBEmulation" label="Framebuffer Emulation" default="True" description="(GLN64) Frame/depth buffer emulation. Disabling it can shorten input lag for particular games, but also break some special effects.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-EnableCopyAuxToRDRAM" label="Copy auxiliary buffers to RDRAM" default="False" description="(GLN64) Copy auxiliary buffers to RDRAM (fixes some Game artifacts like Paper Mario Intro).">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-EnableCopyColorToRDRAM" label="Color buffer to RDRAM" default="Async" description="(GLN64) Color buffer copy to RDRAM (Off will trade compatibility for Performance).">
+		<value id="Off" label="Off" />
+		<value id="Sync" label="Sync" />
+		<value id="Async" label="DoubleBuffer" />
+		<value id="TripleBuffer" label="TripleBuffer" />
+	</option>
+	<option key="mupen64plus-EnableCopyColorFromRDRAM" label="Enable color buffer copy from RDRAM" default="False" description="(GLN64) Enable color buffer copy from RDRAM.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-EnableCopyDepthToRDRAM" label="Depth buffer to RDRAM" default="Software" description="(GLN64) Depth buffer copy to RDRAM (Off will trade compatibility for Performance).">
+		<value id="Off" label="Off" />
+		<value id="Software" label="Software" />
+		<value id="FromMem" label="FromMem" />
+	</option>
+	<option key="mupen64plus-BackgroundMode" label="Background Mode" default="OnePiece" description="(GLN64) Render backgrounds mode (HLE only). One piece (fast), Stripped (precise).">
+		<value id="Stripped" label="Stripped" />
+		<value id="OnePiece" label="OnePiece" />
+	</option>
+	<option key="mupen64plus-EnableHWLighting" label="Hardware per-pixel lighting" default="False" description="(GLN64) Standard per-vertex lighting when disabled. Slightly different rendering.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-CorrectTexrectCoords" label="Continuous texrect coords" default="Off" description="(GLN64) Make texrect coordinates continuous to avoid black lines between them.">
+		<value id="Off" label="Off" />
+		<value id="Auto" label="Auto" />
+		<value id="Force" label="Force" />
+	</option>
+	<option key="mupen64plus-EnableInaccurateTextureCoordinates" label="Enable inaccurate texture coordinates" default="False" description="(GLN64) Enables inaccurate texture coordinate calculations. This can improve performance and texture pack compatibity at the cost of accuracy.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-EnableTexCoordBounds" label="Enable native-res boundaries for texture coordinates" default="False" description="(GLN64) Bound texture rectangle texture coordinates to the values they take in native resolutions. It prevents garbage due to fetching out of texture bounds, but can result in hard edges.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-EnableNativeResTexrects" label="Native res. 2D texrects" default="Disabled" description="(GLN64) Render 2D texrects in native resolution to fix misalignment between parts of 2D image (example: Mario Kart driver selection portraits).">
+		<value id="Disabled" label="Disabled" />
+		<value id="Unoptimized" label="Unoptimized" />
+		<value id="Optimized" label="Optimized" />
+	</option>
+	<option key="mupen64plus-EnableLegacyBlending" label="Less accurate blending mode" default="True" description="(GLN64) Do not use shaders to emulate N64 blending modes. Works faster on slow GPU. Can cause glitches.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-EnableFragmentDepthWrite" label="GPU shader depth write" default="False" description="(GLN64) Enable writing of fragment depth. Some mobile GPUs do not support it, thus it's optional. Leave enabled.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-EnableTextureCache" label="Cache Textures" default="True" description="(GLN64) Save texture cache to hard disk.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-EnableOverscan" label="Overscan" default="Enabled" description="(GLN64) Crop black borders from the overscan region around the screen.">
+		<value id="Disabled" label="Disabled" />
+		<value id="Enabled" label="Enabled" />
+	</option>
+	<option key="mupen64plus-OverscanTop" label="Overscan Offset (Top)" default="0" description="(GLN64) Overscan Top Offset.">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="31" label="31" />
+		<value id="32" label="32" />
+		<value id="33" label="33" />
+		<value id="34" label="34" />
+		<value id="35" label="35" />
+		<value id="36" label="36" />
+		<value id="37" label="37" />
+		<value id="38" label="38" />
+		<value id="39" label="39" />
+		<value id="40" label="40" />
+		<value id="41" label="41" />
+		<value id="42" label="42" />
+		<value id="43" label="43" />
+		<value id="44" label="44" />
+		<value id="45" label="45" />
+		<value id="46" label="46" />
+		<value id="47" label="47" />
+		<value id="48" label="48" />
+		<value id="49" label="49" />
+		<value id="50" label="50" />
+	</option>
+	<option key="mupen64plus-OverscanLeft" label="Overscan Offset (Left)" default="0" description="(GLN64) Overscan Left Offset.">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="31" label="31" />
+		<value id="32" label="32" />
+		<value id="33" label="33" />
+		<value id="34" label="34" />
+		<value id="35" label="35" />
+		<value id="36" label="36" />
+		<value id="37" label="37" />
+		<value id="38" label="38" />
+		<value id="39" label="39" />
+		<value id="40" label="40" />
+		<value id="41" label="41" />
+		<value id="42" label="42" />
+		<value id="43" label="43" />
+		<value id="44" label="44" />
+		<value id="45" label="45" />
+		<value id="46" label="46" />
+		<value id="47" label="47" />
+		<value id="48" label="48" />
+		<value id="49" label="49" />
+		<value id="50" label="50" />
+	</option>
+	<option key="mupen64plus-OverscanRight" label="Overscan Offset (Right)" default="0" description="(GLN64) Overscan Right Offset.">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="31" label="31" />
+		<value id="32" label="32" />
+		<value id="33" label="33" />
+		<value id="34" label="34" />
+		<value id="35" label="35" />
+		<value id="36" label="36" />
+		<value id="37" label="37" />
+		<value id="38" label="38" />
+		<value id="39" label="39" />
+		<value id="40" label="40" />
+		<value id="41" label="41" />
+		<value id="42" label="42" />
+		<value id="43" label="43" />
+		<value id="44" label="44" />
+		<value id="45" label="45" />
+		<value id="46" label="46" />
+		<value id="47" label="47" />
+		<value id="48" label="48" />
+		<value id="49" label="49" />
+		<value id="50" label="50" />
+	</option>
+	<option key="mupen64plus-OverscanBottom" label="Overscan Offset (Bottom)" default="0" description="(GLN64) Overscan Bottom Offset.">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="31" label="31" />
+		<value id="32" label="32" />
+		<value id="33" label="33" />
+		<value id="34" label="34" />
+		<value id="35" label="35" />
+		<value id="36" label="36" />
+		<value id="37" label="37" />
+		<value id="38" label="38" />
+		<value id="39" label="39" />
+		<value id="40" label="40" />
+		<value id="41" label="41" />
+		<value id="42" label="42" />
+		<value id="43" label="43" />
+		<value id="44" label="44" />
+		<value id="45" label="45" />
+		<value id="46" label="46" />
+		<value id="47" label="47" />
+		<value id="48" label="48" />
+		<value id="49" label="49" />
+		<value id="50" label="50" />
+	</option>
+	<option key="mupen64plus-MaxHiResTxVramLimit" label="Max High-Res VRAM Limit" default="0" description="(GLN64) Limit High-Res textures size in VRAM (in MB, 0 = no limit).">
+		<value id="0" label="0" />
+		<value id="500" label="500" />
+		<value id="1000" label="1000" />
+		<value id="1500" label="1500" />
+		<value id="2000" label="2000" />
+		<value id="2500" label="2500" />
+		<value id="3000" label="3000" />
+		<value id="3500" label="3500" />
+		<value id="4000" label="4000" />
+	</option>
+	<option key="mupen64plus-MaxTxCacheSize" label="Max texture cache size" default="8000" description="(GLN64) Set Max texture cache size (in elements). Reduce it if you experience black textures leading to a crash.">
+		<value id="1500" label="1500" />
+		<value id="4000" label="4000" />
+		<value id="8000" label="8000" />
+	</option>
+	<option key="mupen64plus-txFilterMode" label="Texture filter" default="None" description="(GLN64) Select Texture Filtering mode.">
+		<value id="None" label="None" />
+		<value id="Smooth filtering 1" label="Smooth filtering 1" />
+		<value id="Smooth filtering 2" label="Smooth filtering 2" />
+		<value id="Smooth filtering 3" label="Smooth filtering 3" />
+		<value id="Smooth filtering 4" label="Smooth filtering 4" />
+		<value id="Sharp filtering 1" label="Sharp filtering 1" />
+		<value id="Sharp filtering 2" label="Sharp filtering 2" />
+	</option>
+	<option key="mupen64plus-txEnhancementMode" label="Texture Enhancement" default="None" description="(GLN64) Various Texture Filters ('As-Is' will just cache).">
+		<value id="None" label="None" />
+		<value id="As Is" label="As Is" />
+		<value id="X2" label="X2" />
+		<value id="X2SAI" label="X2SAI" />
+		<value id="HQ2X" label="HQ2X" />
+		<value id="HQ2XS" label="HQ2XS" />
+		<value id="LQ2X" label="LQ2X" />
+		<value id="LQ2XS" label="LQ2XS" />
+		<value id="HQ4X" label="HQ4X" />
+		<value id="2xBRZ" label="2xBRZ" />
+		<value id="3xBRZ" label="3xBRZ" />
+		<value id="4xBRZ" label="4xBRZ" />
+		<value id="5xBRZ" label="5xBRZ" />
+		<value id="6xBRZ" label="6xBRZ" />
+	</option>
+	<option key="mupen64plus-txFilterIgnoreBG" label="Don't filter background textures" default="True" description="(GLN64) Ignore filtering for Background Textures.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-txHiresEnable" label="Use High-Res textures" default="False" description="(GLN64) Enable High-Res Texture packs if available.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-txCacheCompression" label="Use High-Res Texture Cache Compression" default="True" description="(GLN64) Compress created texture caches.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-txHiresFullAlphaChannel" label="Use High-Res Full Alpha Channel" default="False" description="(GLN64) This should be enabled unless it's a old RICE Texture pack.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-EnableEnhancedTextureStorage" label="Use enhanced Texture Storage" default="False" description="(GLN64) Use in addition to Texture cache, will use lazy loading and trade memory consumption against loading speeds.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-EnableHiResAltCRC" label="Use alternative method for High-Res Checksums" default="False" description="(GLN64) Use an alternative method for High-Res paletted textures CRC calculations.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-EnableEnhancedHighResStorage" label="Use enhanced Hi-Res Storage" default="False" description="(GLN64) Use in addition to High-Res textures, will use lazy loading and trade memory consumption against loading speeds.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-GLideN64IniBehaviour" label="INI Behaviour" default="late" description="(GLN64) Specifies INI Settings behaviour. This should really only contain essential options. Changing this can and will break ROM's, if the correct options aren't set manually. Some options may only be set via INI (fbInfoDisabled).">
+		<value id="late" label="Prioritize INI over Core Options" />
+		<value id="early" label="Prioritize Core Options over INI" />
+		<value id="disabled" label="Disable INI" />
+	</option>
+	<option key="mupen64plus-cpucore" label="CPU Core" default="dynamic_recompiler" description="Select the R4300 CPU Backend, use Interpreter for best compability">
+		<value id="pure_interpreter" label="Pure Interpreter" />
+		<value id="cached_interpreter" label="Cached Interpreter" />
+		<value id="dynamic_recompiler" label="Dynarec" />
+	</option>
+	<option key="mupen64plus-rsp-plugin" label="RSP Plugin" default="hle" description="Select a RSP Plugin, use HLE for best performance, ParaLLEl for best LLE Performance and CXD4 as LLE fallback">
+		<value id="hle" label="HLE" />
+	</option>
+	<option key="mupen64plus-FrameDuping" label="Frame Duplication" default="False" description="Enable Frame duplication to improve smoothing on low-end. Different from frameskip.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-Framerate" label="Framerate" default="Original" description="Fullspeed will enforce Count per Op 1 and FBEmu settings, this will break some games!">
+		<value id="Original" label="Original" />
+		<value id="Fullspeed" label="Fullspeed" />
+	</option>
+	<option key="mupen64plus-virefresh" label="VI Refresh (Overclock)" default="Auto" description="Select a VI Refresh clock, Auto does not impact behaviour, other values override CountPerScanline.">
+		<value id="Auto" label="Auto" />
+		<value id="1500" label="1500" />
+		<value id="2200" label="2200" />
+	</option>
+	<option key="mupen64plus-ForceDisableExtraMem" label="Disable Expansion Pak" default="False" description="Force disable Expansion Pak (might improve performance for some games while reducing emulation accuracy, will break games that require it).">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-IgnoreTLBExceptions" label="Ignore emulated TLB Exceptions" default="False" description="(HACK) Ignore emulated TLB Exceptions, this might fix some broken romhacks. This option might be removed in the future.">
+		<value id="False" label="Don't Ignore" />
+		<value id="OnlyNotEnabled" label="Ignore TLB Exceptions if not using TLB" />
+		<value id="AlwaysIgnoreTLB" label="Always Ignore TLB Exceptions" />
+	</option>
+	<option key="mupen64plus-CountPerOp" label="Count Per Op" default="0" description="Count per Op is used to approximate the Counter reg, 0 will use the embedded Database (or default to 2). Changing this will break stuff!">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+	</option>
+	<option key="mupen64plus-CountPerOpDenomPot" label="Count Per Op Divider (Overclock)" default="0" description="Denominator for Count per Op (allowing sub-1 Count per Op in practice). Changing this can break stuff!">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+	</option>
+	<option key="mupen64plus-astick-deadzone" label="Analog Deadzone (percent)" default="15" description="Size of the non responsive area around an analog stick.">
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+	</option>
+	<option key="mupen64plus-astick-sensitivity" label="Analog Sensitivity (percent)" default="100" description="Adjust how far the stick needs to be moved to reach its max value.">
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+		<value id="105" label="105" />
+		<value id="110" label="110" />
+		<value id="115" label="115" />
+		<value id="120" label="120" />
+		<value id="125" label="125" />
+		<value id="130" label="130" />
+		<value id="135" label="135" />
+		<value id="140" label="140" />
+		<value id="145" label="145" />
+		<value id="150" label="150" />
+	</option>
+	<option key="mupen64plus-r-cbutton" label="Right C Button" default="C1" description="Select Right C Button mapping.">
+		<value id="C1" label="C1" />
+		<value id="C2" label="C2" />
+		<value id="C3" label="C3" />
+		<value id="C4" label="C4" />
+	</option>
+	<option key="mupen64plus-l-cbutton" label="Left C Button" default="C2" description="Select Left C Button mapping.">
+		<value id="C1" label="C1" />
+		<value id="C2" label="C2" />
+		<value id="C3" label="C3" />
+		<value id="C4" label="C4" />
+	</option>
+	<option key="mupen64plus-d-cbutton" label="Down C Button" default="C3" description="Select Down C Button mapping.">
+		<value id="C1" label="C1" />
+		<value id="C2" label="C2" />
+		<value id="C3" label="C3" />
+		<value id="C4" label="C4" />
+	</option>
+	<option key="mupen64plus-u-cbutton" label="Up C Button" default="C4" description="Select Up C Button mapping.">
+		<value id="C1" label="C1" />
+		<value id="C2" label="C2" />
+		<value id="C3" label="C3" />
+		<value id="C4" label="C4" />
+	</option>
+	<option key="mupen64plus-alt-map" label="Independent C-button Controls" default="False" description="Use an alternate control scheme, useful for some 3rdparty controllers.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="mupen64plus-pak1" label="Player 1 Pak" default="memory" description="Select Player 1 Controller Pak.">
+		<value id="none" label="none" />
+		<value id="memory" label="memory" />
+		<value id="rumble" label="rumble" />
+		<value id="transfer" label="transfer" />
+	</option>
+	<option key="mupen64plus-pak2" label="Player 2 Pak" default="none" description="Select Player 2 Controller Pak.">
+		<value id="none" label="none" />
+		<value id="memory" label="memory" />
+		<value id="rumble" label="rumble" />
+		<value id="transfer" label="transfer" />
+	</option>
+	<option key="mupen64plus-pak3" label="Player 3 Pak" default="none" description="Select Player 3 Controller Pak.">
+		<value id="none" label="none" />
+		<value id="memory" label="memory" />
+		<value id="rumble" label="rumble" />
+		<value id="transfer" label="transfer" />
+	</option>
+	<option key="mupen64plus-pak4" label="Player 4 Pak" default="none" description="Select Player 4 Controller Pak.">
+		<value id="none" label="none" />
+		<value id="memory" label="memory" />
+		<value id="rumble" label="rumble" />
+		<value id="transfer" label="transfer" />
+	</option>
+</coreOptions>

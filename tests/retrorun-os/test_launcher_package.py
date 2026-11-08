@@ -24,6 +24,9 @@ class LauncherPackageTests(unittest.TestCase):
         # The source locale directory intentionally has no compiled catalog.
         put(self.source/'resources/locale/README.md', b'generated catalogs belong in the build tree')
         put(self.source/'resources/themes/default/theme.xml', b'source theme fixture')
+        for name in ['freegames','demoscene','testsuite']:
+            put(self.source/('resources/'+name+'/catalog.json'), b'{}')
+        put(self.source/'resources/themes/neon-blue/native-theme.xml', b'blue theme fixture')
         put(self.source/'resources/themes/default/systems/gb/console.png', b'blueprint fixture')
         put(self.source/'resources/themes/default/licenses/example.txt', b'attribution fixture')
         self.catalog = self.build/'resources/locale/it/LC_MESSAGES/retrorun-launcher.mo'

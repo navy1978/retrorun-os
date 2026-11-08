@@ -1,12 +1,13 @@
 PKG_NAME="retrorun"
-PKG_VERSION="d6b487f2da85fb78b47d3664a997f5149a4a7d8f"
+PKG_VERSION="3df7cbee19899aa5836f19e7e5e4d8e09ee127ed"
 PKG_LICENSE="GPLv2"
 PKG_SITE="https://github.com/navy1978/retrorun"
 PKG_URL="${PKG_SITE}.git"
-PKG_GIT_CLONE_BRANCH="feature/osd-themes"
+PKG_GIT_CLONE_BRANCH="fix/n64-threaded-input"
 PKG_DEPENDS_TARGET="toolchain SDL2 libpng curl zlib libdrm libevdev librga openal-soft ${OPENGLES}"
 PKG_TOOLCHAIN="manual"
-PKG_NEED_UNPACK="${PKG_DIR}/patches"
+# The pinned branch includes managed settings, loading UI, effects and shutdown.
+# Do not reapply the historical 001-009 patch stack to these sources.
 PKG_LONGDESC="RetroRun Classic GO2 and optional SDL2/GLES runtimes with built-in OSD themes"
 configure_target() { :; }
 make_target() {

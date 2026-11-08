@@ -1,4 +1,7 @@
-# Second SD: AmberELEC comparison and integration plan
+# Second SD: historical AmberELEC comparison and integration plan
+
+The 2026-10-27 priority-mount design below is historical. The current design is
+[separate card browsing and read-only compatibility](power-and-game-storage.md).
 
 Analysis and implementation date: 2026-10-27. Second-card support is implemented
 in the OS startup hooks; physical two-card validation is still pending.

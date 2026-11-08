@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import unittest.mock
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = ROOT/'distributions/RetroRunOS/packages/retrorun-system/sources'
@@ -43,7 +44,8 @@ print(v.get(sys.argv[2],''))
                               .replace('/usr/lib/retrorun-os/mount-games', str(self.hook)))
 
     def rewrite(self, source):
-        for a,b in (('/usr/sbin/blkid', str(self.probe)),
+        for a,b in (('/usr/share/retrorun-os/storage-browser', str(self.root/'browser-mode')),
+                    ('/usr/sbin/blkid', str(self.probe)),
                     ('/proc/device-tree/model', str(self.model)),
                     ('/proc/mounts', str(self.mounts)),
                     ('/sys/class/block', str(self.root/'sys')),
@@ -58,6 +60,7 @@ print(v.get(sys.argv[2],''))
         (self.root/'dev'/name).touch()
         node=self.root/'sys'/name/'device'; node.mkdir(parents=True)
         (node/'type').write_text(kind+'\n')
+        (node/'cid').write_text('a'*32+'\n')
 
     def volume(self, name, kind='exfat', label=''):
         (self.root/'dev'/name).touch()
@@ -72,9 +75,12 @@ blkid() { printf 'wrong applet output'; }
 mount() {
   printf '%s\\n' "$*" >> "$RR_ROOT/mount-log"
   [ "$RR_FAIL" != 1 ] || return 1
-  printf '%s %s %s %s 0 0\\n' "$5" "$6" "$2" "$RR_OPTIONS" >> "$RR_ROOT/mounts"
+  options="$4"; [ "$RR_OPTIONS" != ro ] || options=ro
+  printf '%s %s %s %s 0 0\\n' "$5" "$6" "$2" "$options" >> "$RR_ROOT/mounts"
 }
-mount_retrorun_games
+umount() { awk -v root="$1" '$2!=root' "$RR_ROOT/mounts" > "$RR_ROOT/mounts.new"; mv "$RR_ROOT/mounts.new" "$RR_ROOT/mounts"; }
+mount_retrorun_games || exit $?
+mount_retrorun_secondary
 '''
         env={**os.environ,'RR_ROOT':str(self.root),'RR_FAIL':str(int(fail)),
              'RR_OPTIONS':'ro' if readonly else 'rw'}
@@ -88,6 +94,70 @@ mount_retrorun_games
         self.assertIn('-t '+kind+' -o rw,noatime,nodev,nosuid,noexec',log)
         if kind=='ext4': self.assertNotIn('fmask',log)
         self.assertEqual(subprocess.run([*shlex.split(os.environ.get('RR_TEST_SHELL','sh')),str(self.ready)]).returncode,0)
+
+    def test_initramfs_uses_installed_system_policy_with_old_os_sd2(self):
+        # Only /sysroot contains the policy marker before switch_root.
+        early_root = self.root/'sysroot'
+        marker = Path(str(early_root) + str(self.root/'browser-mode'))
+        marker.parent.mkdir(parents=True)
+        marker.touch()
+        self.card('mmcblk1')
+        self.volume('mmcblk1p1', 'vfat', 'RETRORUN')
+        self.volume('mmcblk1p2', 'ext4', 'STORAGE')
+        self.volume('mmcblk1p3', 'exfat', 'GAMES')
+        with unittest.mock.patch.dict(os.environ, {'RETRORUN_SYSTEM_ROOT': str(early_root)}):
+            result = self.run_mount()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        log = self.log.read_text()
+        self.assertIn(str(self.root/'dev/mmcblk0p3')+' '+str(self.root/'storage/roms')+'\n', log)
+        self.assertIn(str(self.root/'dev/mmcblk1p3')+' '+str(self.root/'storage/roms-sd2'/('a'*32))+'\n', log)
+        # The later userspace readiness check must agree with early boot.
+        (self.root/'browser-mode').touch()
+        self.assertEqual(subprocess.run(['sh', str(self.ready)]).returncode, 0)
+        init = (ROOT/'packages/sysutils/busybox/scripts/init').read_text()
+        self.assertIn('RETRORUN_SYSTEM_ROOT=/sysroot\n      . /sysroot/usr/lib/retrorun-os/mount-games', init)
+
+    def test_initramfs_recipe_is_present_for_source_rebuilds(self):
+        recipe = ROOT/'packages/virtual/initramfs/package.mk'
+        self.assertTrue(recipe.is_file())
+        self.assertIn('busybox:init', recipe.read_text())
+        self.assertIn('initramfs.cpio', recipe.read_text())
+
+    def test_browser_mounts_both_libraries_separately(self):
+        (self.root/'browser-mode').touch()
+        self.card('mmcblk1');self.volume('mmcblk1p1','ext4')
+        result=self.run_mount();self.assertEqual(result.returncode,0,result.stderr)
+        log=self.log.read_text()
+        self.assertIn(str(self.root/'dev/mmcblk0p3')+' '+str(self.root/'storage/roms')+'\n',log)
+        self.assertIn(str(self.root/'dev/mmcblk1p1')+' '+str(self.root/'storage/roms-sd2'/('a'*32))+'\n',log)
+        self.assertNotEqual(subprocess.run(['sh',str(self.ready),'--secondary']).returncode,0)
+        self.assertIn('ro,noload,noatime,nodev,nosuid,noexec',log)
+
+    def test_only_explicitly_prepared_cards_become_writable(self):
+        (self.root/'browser-mode').touch();self.card('mmcblk1');self.volume('mmcblk1p1','exfat')
+        destination=self.root/'storage/roms-sd2'/('a'*32);destination.mkdir(parents=True)
+        (destination/'.retrorun-sd2').write_text('RETRORUN-SD2-v1 '+'a'*32+'\n')
+        self.assertEqual(self.run_mount().returncode,0)
+        self.assertEqual(subprocess.run(['sh',str(self.ready),'--secondary']).returncode,0)
+
+    def test_foreign_full_card_uses_labeled_games_not_boot_or_root(self):
+        (self.root/'browser-mode').touch();self.card('mmcblk1')
+        self.volume('mmcblk1p1','vfat','BOOT');self.volume('mmcblk1p2','ext4','ROOTFS');self.volume('mmcblk1p5','exfat','EASYROMS')
+        result=self.run_mount();self.assertEqual(result.returncode,0,result.stderr)
+        self.assertIn(str(self.root/'dev/mmcblk1p5'),self.log.read_text())
+        self.assertNotIn(str(self.root/'dev/mmcblk1p1')+' ',self.log.read_text())
+
+    def test_ambiguous_games_partitions_are_not_chosen_arbitrarily(self):
+        (self.root/'browser-mode').touch();self.card('mmcblk1')
+        self.volume('mmcblk1p1','exfat','GAMES');self.volume('mmcblk1p3','ext4','SHARE')
+        self.assertEqual(self.run_mount().returncode,0)
+        self.assertNotIn('roms-sd2',self.log.read_text())
+
+    def test_browser_keeps_sd1_when_sd2_is_unformatted(self):
+        (self.root/'browser-mode').touch();self.card('mmcblk1')
+        self.assert_mounted('mmcblk0p3')
+        self.assertNotIn('roms-sd2',self.log.read_text())
+        self.assertNotEqual(subprocess.run(['sh',str(self.ready),'--secondary']).returncode,0)
 
     def test_no_second_card_uses_owned_boot_games(self):
         self.assert_mounted('mmcblk0p3')

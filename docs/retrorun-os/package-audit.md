@@ -38,8 +38,11 @@ dependencies. The actual clean-source toolchain compile is not claimed. The glob
 `packages` tree decreased from approximately 17 MiB to 2.3 MiB. Required font and
 PCI build helpers moved out of the old X11 namespace.
 
-The runtime package builds both GO2 and SDL2 from the pinned `feature/osd-themes`
-branch. GO2 is the default (`retrorun` links to `retrorun-go2`); SDL2 remains an
+The runtime package builds both GO2 and SDL2 from commit
+`e2b5fae499976b5623f3e2f81137916146417b02` on `fix/n64-threaded-input`.
+This includes the accepted asynchronous N64 input and clean-shutdown fixes.
+The historical OS runtime patch stack is already incorporated in these sources
+and is no longer applied. Experimental duplicate-frame/loading work is excluded. GO2 is the default (`retrorun` links to `retrorun-go2`); SDL2 remains an
 explicit Advanced options alternative. The OS sets `retrorun_osd_theme = retrorun`;
 the standalone OSD keeps Classic by default. Native GO2 requires libevdev and
 OpenAL, so those two shared recipes are retained again. The evaluated all-mode

@@ -4,16 +4,19 @@ PKG_LICENSE="GPL-2.0-or-later"
 PKG_TOOLCHAIN="manual"
 # Kernel exFAT support is built in. Prepare the small native format/check tools
 # without enabling the inherited EXFAT option's second, overlapping tool suite.
-PKG_DEPENDS_TARGET="toolchain mpv rclone retrorun retrorun-launcher retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ${RETRORUN_CORES}"
+PKG_DEPENDS_TARGET="toolchain mpv rclone retrorun retrorun-launcher retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ntfs-3g_ntfsprogs ${RETRORUN_CORES}"
 PKG_LONGDESC="Minimal RetroRun OS configuration and boot integration"
-PKG_NEED_UNPACK="${DISTRO_DIR}/${DISTRO}/cores-base.conf ${DISTRO_DIR}/${DISTRO}/options ${ROOT}/tools/generate-retrorun-systems.py ${ROOT}/tools/prepare-retrorun-core-options.py ${ROOT}/tools/prepare-retrorun-core-defaults.py ${ROOT}/packages/games/tools/retrorun/retrorun.cfg ${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs"
+PKG_NEED_UNPACK="${PKG_DIR}/sources ${DISTRO_DIR}/${DISTRO}/cores-base.conf ${DISTRO_DIR}/${DISTRO}/options ${ROOT}/tools/generate-retrorun-systems.py ${ROOT}/tools/prepare-retrorun-core-options.py ${ROOT}/tools/prepare-retrorun-core-defaults.py ${ROOT}/packages/games/tools/retrorun/retrorun.cfg ${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs"
 configure_target() { :; }
 make_target() { :; }
 makeinstall_target() {
   mkdir -p "${INSTALL}/usr/config/retrorun-launcher" "${INSTALL}/usr/config/retrorun" "${INSTALL}/usr/config/retrorun-os" "${INSTALL}/usr/config/SDL-GameControllerDB" "${INSTALL}/usr/lib/retrorun-os" "${INSTALL}/usr/share/retrorun-os"
   cp es_systems.cfg "${INSTALL}/usr/config/retrorun-launcher/"
+  cp retrorun-profiles.xml "${INSTALL}/usr/config/retrorun-launcher/"
   cp retrorun.cfg "${INSTALL}/usr/config/retrorun/"
   cp "${PKG_DIR}/sources/SDL_GameControllerDB/gamecontrollerdb.txt" "${INSTALL}/usr/config/SDL-GameControllerDB/"
+  touch "${INSTALL}/usr/share/retrorun-os/storage-browser"
+  cp storage-roots "${INSTALL}/usr/share/retrorun-os/"
   cp system-profile-baseline.xml "${INSTALL}/usr/share/retrorun-os/"
   cp setup.sh fs-resize mount-games games-ready restore-ready merge-core-defaults "${INSTALL}/usr/lib/retrorun-os/"
   cp "${DISTRO_DIR}/${DISTRO}/branding/retrorun-os-logo.png" "${INSTALL}/usr/share/retrorun-os/"
@@ -24,6 +27,11 @@ makeinstall_target() {
   if [ -n "${RETRORUN_OS_SSH_KEY}" ]; then
     cp "${RETRORUN_OS_SSH_KEY}" "${INSTALL}/usr/config/retrorun-os/authorized_keys"
   fi
+}
+install_power_policy() {
+  mkdir -p "${INSTALL}/usr/lib/systemd/logind.conf.d" "${INSTALL}/usr/lib/systemd/sleep.conf.d"
+  cp "${PKG_DIR}/sources/power-key.conf" "${INSTALL}/usr/lib/systemd/logind.conf.d/60-retrorun-power.conf"
+  cp "${PKG_DIR}/sources/suspend.conf" "${INSTALL}/usr/lib/systemd/sleep.conf.d/60-retrorun-suspend.conf"
 }
 post_install() {
   mkdir -p "${INSTALL}/system/cores" "${INSTALL}/etc/openal" "${INSTALL}/usr/share/licenses/retrorun-os"
@@ -65,8 +73,8 @@ defaults.ctl.card 0
   for service in add-entropy.service add-random-at-shutdown.service debug-shell.service debugconfig.service shell.service show-version.service systemd-timesyncd-setup.service wait-time-sync.service; do
     find "${INSTALL}/usr/lib/systemd/system" -type l -name "${service}" -delete
   done
-  # Use clean poweroff until suspend has been validated for this image.
-  sed -i 's/^HandlePowerKey=.*/HandlePowerKey=poweroff/' "${INSTALL}/etc/systemd/logind.conf"
+  # Native logind handles press duration and kernel wake; no competing input daemon.
+  install_power_policy
   # No background Wi-Fi scanning, tethering or mandatory online boot wait.
   sed -i 's/^BackgroundScanning =.*/BackgroundScanning = false/' "${INSTALL}/etc/connman/main.conf"
   find "${INSTALL}/usr/lib/systemd/system" -type l -name '*wait-online*' -delete

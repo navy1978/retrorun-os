@@ -85,7 +85,7 @@ if [ "${PKG_NAME}" = libsamplerate ]; then
 fi
 
 if [ "${PKG_NAME}" = linux ]; then
-  PKG_NEED_UNPACK+=" ${ROOT}/packages/sysutils/util-linux"
+  PKG_NEED_UNPACK+=" ${ROOT}/packages/sysutils/util-linux ${ROOT}/packages/virtual/initramfs"
 fi
 if [ "${PKG_NAME}" = linux ] && [ -n "${RETRORUN_OS_SDK}" ]; then
   # The compiler runtime is part of the built-in initramfs as well as SYSTEM.

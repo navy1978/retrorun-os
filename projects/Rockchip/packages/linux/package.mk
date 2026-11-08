@@ -200,7 +200,7 @@ make_target() {
 
   ( cd ${ROOT}
     rm -rf ${BUILD}/initramfs
-    ${SCRIPTS}/install initramfs
+    ${SCRIPTS}/install initramfs || die "Unable to build kernel initramfs"
   )
   pkg_lock_status "ACTIVE" "linux:target" "build"
 

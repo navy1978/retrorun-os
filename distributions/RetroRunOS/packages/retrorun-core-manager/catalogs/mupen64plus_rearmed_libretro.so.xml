@@ -1,0 +1,1137 @@
+<?xml version="1.0"?>
+<coreOptions core="mupen64plus_rearmed_libretro.so" bytes="3808112" modified="1794123320232965125" extensions="n64|v64|z64|bin|u1|ndd|zip" needFullpath="true" blockExtract="true" library="Mupen64Plus-ReARMed" version="1.0c009d506" capture="init-only">
+	<option key="parallel-n64-frameskip" label="Frame Skip" default="disabled" description="Renderer-independent automatic HLE graphics frameskip. Auto skips graphics work only when the emulator falls behind and keeps CPU/audio emulation running. Requires the HLE RSP. For renderer-specific forced skipping, use the renderer's own option.">
+		<value id="disabled" label="Disabled" />
+		<value id="auto" label="Auto" />
+	</option>
+	<option key="parallel-n64-gles2n64-frameskip" label="gles2n64 Frame Skip" default="0" description="Native Mupen64Plus FZ frameskip. Negative values use automatic catch-up with the selected maximum consecutive skips; positive values skip exactly that many graphics frames after each rendered frame. This renderer-specific mode takes precedence over the global Frame Skip option.">
+		<value id="0" label="Never skip frames" />
+		<value id="-1" label="No more than 1 frame" />
+		<value id="-2" label="No more than 2 frames" />
+		<value id="-3" label="No more than 3 frames" />
+		<value id="-4" label="No more than 4 frames" />
+		<value id="-5" label="No more than 5 frames" />
+		<value id="1" label="Exactly 1 frame" />
+		<value id="2" label="Exactly 2 frames" />
+		<value id="3" label="Exactly 3 frames" />
+		<value id="4" label="Exactly 4 frames" />
+		<value id="5" label="Exactly 5 frames" />
+	</option>
+	<option key="parallel-n64-gln64-fog" label="gles2n64: Fog" default="disabled" description="Enable N64 fog in the legacy gles2n64/glN64 renderer. Mupen64Plus FZ defaults this renderer option to Off. Restart content after changing for deterministic shader state.">
+		<value id="disabled" label="Disabled" />
+		<value id="enabled" label="Enabled" />
+	</option>
+	<option key="parallel-n64-gln64-alpha-test" label="gles2n64: Alpha Test" default="enabled" description="Enable glN64 alpha testing using the same threshold/cvgXAlpha decision used by Mupen64Plus FZ. Disabling can improve speed but may break transparency.">
+		<value id="enabled" label="Enabled" />
+		<value id="disabled" label="Disabled" />
+	</option>
+	<option key="parallel-n64-gln64-screen-clear" label="gles2n64: Force Screen Clear" default="disabled" description="FZ-style post-swap color/depth clear adapted for libretro. Because retro_return() only latches a frame, the clear is deferred until the next display list so the frame is not erased before RetroArch presents it. Restart content after changing.">
+		<value id="disabled" label="Disabled" />
+		<value id="enabled" label="Enabled" />
+	</option>
+	<option key="parallel-n64-gln64-z-hack" label="gles2n64: Z Hack" default="disabled" description="Enable the legacy glN64 depth transform used by Mupen64Plus FZ. Intended only for games that need it; changing it requires restarting content because the vertex shader is compiled at renderer startup.">
+		<value id="disabled" label="Disabled" />
+		<value id="enabled" label="Enabled" />
+	</option>
+	<option key="parallel-n64-aleck64-testmode" label="Aleck64: Test Mode" default="disabled" description="Boot the arcade board's test menu instead of the game.">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-aleck64-coinage" label="Aleck64: Coinage" default="1 Coin 1 Credit" description="Coins needed per credit (Star Soldier, Vivid Dolls, Hi Pai Paradise 1/2).">
+		<value id="1 Coin 1 Credit" label="1 Coin 1 Credit" />
+		<value id="1 Coin 2 Credits" label="1 Coin 2 Credits" />
+		<value id="1 Coin 3 Credits" label="1 Coin 3 Credits" />
+		<value id="1 Coin 4 Credits" label="1 Coin 4 Credits" />
+		<value id="2 Coins 1 Credit" label="2 Coins 1 Credit" />
+		<value id="3 Coins 1 Credit" label="3 Coins 1 Credit" />
+		<value id="4 Coins 1 Credit" label="4 Coins 1 Credit" />
+		<value id="5 Coins 1 Credit" label="5 Coins 1 Credit" />
+	</option>
+	<option key="parallel-n64-aleck64-difficulty" label="Aleck64: Difficulty" default="Normal" description="Game difficulty (Star Soldier, Vivid Dolls, Hi Pai Paradise 1/2).">
+		<value id="Normal" label="Normal" />
+		<value id="Easy" label="Easy" />
+		<value id="Hard" label="Hard" />
+		<value id="Hardest" label="Hardest" />
+	</option>
+	<option key="parallel-n64-aleck64-demosound" label="Aleck64: Demo Sounds" default="enabled" description="Play sound in attract mode (Star Soldier, Hi Pai Paradise 1/2).">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="parallel-n64-aleck64-language" label="Aleck64: Language (Star Soldier)" default="English" description="In-game language for Star Soldier: Vanishing Earth.">
+		<value id="English" label="English" />
+		<value id="Japanese" label="Japanese" />
+	</option>
+	<option key="parallel-n64-aleck64-players" label="Aleck64: Players (Star Soldier)" default="3" description="Number of players supported by the cabinet.">
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="2" label="2" />
+		<value id="1" label="1" />
+	</option>
+	<option key="parallel-n64-aleck64-joystick" label="Aleck64: Joystick Type (Star Soldier)" default="2D" description="Cabinet joystick type.">
+		<value id="2D" label="2D" />
+		<value id="3D" label="3D" />
+	</option>
+	<option key="parallel-n64-aleck64-autolevel" label="Aleck64: Auto Level (Star Soldier)" default="Normal" description="Auto level speed.">
+		<value id="Normal" label="Normal" />
+		<value id="Slow" label="Slow" />
+		<value id="Fast1" label="Fast1" />
+		<value id="Fast2" label="Fast2" />
+	</option>
+	<option key="parallel-n64-aleck64-rapid" label="Aleck64: Rapid Fire (Star Soldier)" default="disabled" description="Enable rapid fire.">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-aleck64-extend" label="Aleck64: Extend (Star Soldier)" default="30,000,000" description="Score for an extra life.">
+		<value id="30,000,000" label="30,000,000" />
+		<value id="50,000,000" label="50,000,000" />
+		<value id="70,000,000" label="70,000,000" />
+		<value id="None" label="None" />
+	</option>
+	<option key="parallel-n64-aleck64-lives" label="Aleck64: Lives (Vivid Dolls)" default="4" description="Number of lives.">
+		<value id="4" label="4" />
+		<value id="3" label="3" />
+		<value id="2" label="2" />
+		<value id="1" label="1" />
+	</option>
+	<option key="parallel-n64-aleck64-freeplay" label="Aleck64: Free Play (Hi Pai Paradise)" default="disabled" description="Play without credits.">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-aleck64-continue" label="Aleck64: Allow Continue (Hi Pai Paradise)" default="disabled" description="Allow continuing after a loss.">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-aleck64-kuitan" label="Aleck64: Kuitan (Hi Pai Paradise)" default="disabled" description="Mahjong kuitan rule.">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-cpucore" label="CPU Core" default="dynamic_recompiler" description="Select CPU Core">
+		<value id="cached_interpreter" label="Cached Interpreter" />
+		<value id="pure_interpreter" label="Pure Interpreter" />
+		<value id="dynamic_recompiler" label="Dynamic Recompiler (Ari64)" />
+	</option>
+	<option key="parallel-n64-astick-deadzone" label="Analog Deadzone" default="15" description="Analog Deadzone (percent)">
+		<value id="0" label="0" />
+		<value id="5" label="5" />
+		<value id="10" label="10" />
+		<value id="15" label="15" />
+		<value id="20" label="20" />
+		<value id="25" label="25" />
+		<value id="30" label="30" />
+	</option>
+	<option key="parallel-n64-astick-sensitivity" label="Analog Sensitivity" default="100" description="Analog Sensitivity (percent)">
+		<value id="50" label="50" />
+		<value id="55" label="55" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+		<value id="100" label="100" />
+		<value id="105" label="105" />
+		<value id="110" label="110" />
+		<value id="115" label="115" />
+		<value id="120" label="120" />
+		<value id="125" label="125" />
+		<value id="130" label="130" />
+		<value id="135" label="135" />
+		<value id="140" label="140" />
+		<value id="145" label="145" />
+		<value id="150" label="150" />
+		<value id="200" label="200" />
+	</option>
+	<option key="parallel-n64-mouse-mode" label="Mouse to Analog Stick" default="False" description="Use mouse input to control the N64 analog stick with player 1. The mouse takes over whenever the real stick is neutral. Useful for FPS games.">
+		<value id="False" label="Disabled" />
+		<value id="True" label="Enabled" />
+	</option>
+	<option key="parallel-n64-mouse-sensitivity-x" label="Mouse Sensitivity X (percent)" default="100" description="Horizontal mouse sensitivity. Negative values invert the axis. Set to 0 to disable horizontal movement.">
+		<value id="-500" label="-500" />
+		<value id="-400" label="-400" />
+		<value id="-300" label="-300" />
+		<value id="-250" label="-250" />
+		<value id="-200" label="-200" />
+		<value id="-175" label="-175" />
+		<value id="-150" label="-150" />
+		<value id="-125" label="-125" />
+		<value id="-100" label="-100" />
+		<value id="-75" label="-75" />
+		<value id="-50" label="-50" />
+		<value id="0" label="0" />
+		<value id="50" label="50" />
+		<value id="75" label="75" />
+		<value id="100" label="100" />
+		<value id="125" label="125" />
+		<value id="150" label="150" />
+		<value id="175" label="175" />
+		<value id="200" label="200" />
+		<value id="250" label="250" />
+		<value id="300" label="300" />
+		<value id="400" label="400" />
+		<value id="500" label="500" />
+	</option>
+	<option key="parallel-n64-mouse-sensitivity-y" label="Mouse Sensitivity Y (percent)" default="-100" description="Vertical mouse sensitivity. Negative values invert the axis; the default is negative because positive mouse Y points down. Set to 0 for Doom-like horizontal-only control.">
+		<value id="-500" label="-500" />
+		<value id="-400" label="-400" />
+		<value id="-300" label="-300" />
+		<value id="-250" label="-250" />
+		<value id="-200" label="-200" />
+		<value id="-175" label="-175" />
+		<value id="-150" label="-150" />
+		<value id="-125" label="-125" />
+		<value id="-100" label="-100" />
+		<value id="-75" label="-75" />
+		<value id="-50" label="-50" />
+		<value id="0" label="0" />
+		<value id="50" label="50" />
+		<value id="75" label="75" />
+		<value id="100" label="100" />
+		<value id="125" label="125" />
+		<value id="150" label="150" />
+		<value id="175" label="175" />
+		<value id="200" label="200" />
+		<value id="250" label="250" />
+		<value id="300" label="300" />
+		<value id="400" label="400" />
+		<value id="500" label="500" />
+	</option>
+	<option key="parallel-n64-mouse-left" label="Mouse Left Click" default="Z" description="Map mouse left click to an N64 button.">
+		<value id="Z" label="Z Trigger" />
+		<value id="A" label="A Button" />
+		<value id="B" label="B Button" />
+		<value id="L" label="L Trigger" />
+		<value id="R" label="R Trigger" />
+		<value id="Start" label="Start" />
+		<value id="C-Up" label="C-Up" />
+		<value id="C-Down" label="C-Down" />
+		<value id="C-Left" label="C-Left" />
+		<value id="C-Right" label="C-Right" />
+		<value id="None" label="Disabled" />
+	</option>
+	<option key="parallel-n64-mouse-right" label="Mouse Right Click" default="A" description="Map mouse right click to an N64 button.">
+		<value id="A" label="A Button" />
+		<value id="B" label="B Button" />
+		<value id="Z" label="Z Trigger" />
+		<value id="L" label="L Trigger" />
+		<value id="R" label="R Trigger" />
+		<value id="Start" label="Start" />
+		<value id="C-Up" label="C-Up" />
+		<value id="C-Down" label="C-Down" />
+		<value id="C-Left" label="C-Left" />
+		<value id="C-Right" label="C-Right" />
+		<value id="None" label="Disabled" />
+	</option>
+	<option key="parallel-n64-mouse-middle" label="Mouse Middle Click" default="None" description="Map mouse middle click to an N64 button.">
+		<value id="None" label="Disabled" />
+		<value id="A" label="A Button" />
+		<value id="B" label="B Button" />
+		<value id="Z" label="Z Trigger" />
+		<value id="L" label="L Trigger" />
+		<value id="R" label="R Trigger" />
+		<value id="Start" label="Start" />
+		<value id="C-Up" label="C-Up" />
+		<value id="C-Down" label="C-Down" />
+		<value id="C-Left" label="C-Left" />
+		<value id="C-Right" label="C-Right" />
+	</option>
+	<option key="parallel-n64-mouse-wheel-up" label="Mouse Wheel Up" default="L" description="Map mouse wheel up to an N64 button.">
+		<value id="L" label="L Trigger" />
+		<value id="R" label="R Trigger" />
+		<value id="A" label="A Button" />
+		<value id="B" label="B Button" />
+		<value id="Z" label="Z Trigger" />
+		<value id="Start" label="Start" />
+		<value id="C-Up" label="C-Up" />
+		<value id="C-Down" label="C-Down" />
+		<value id="C-Left" label="C-Left" />
+		<value id="C-Right" label="C-Right" />
+		<value id="None" label="Disabled" />
+	</option>
+	<option key="parallel-n64-mouse-wheel-down" label="Mouse Wheel Down" default="R" description="Map mouse wheel down to an N64 button.">
+		<value id="R" label="R Trigger" />
+		<value id="L" label="L Trigger" />
+		<value id="A" label="A Button" />
+		<value id="B" label="B Button" />
+		<value id="Z" label="Z Trigger" />
+		<value id="Start" label="Start" />
+		<value id="C-Up" label="C-Up" />
+		<value id="C-Down" label="C-Down" />
+		<value id="C-Left" label="C-Left" />
+		<value id="C-Right" label="C-Right" />
+		<value id="None" label="Disabled" />
+	</option>
+	<option key="parallel-n64-astick-snap-angle-active" label="Snap Controller Angle" default="disabled" description="Snap analog stick angle to multiples of 45 degrees, to better support circular design controllers that should behave like classic N64 controllers.">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-astick-snap-max-angle" label="Maximum Snap Angle" default="15" description="Maximum deviation from a 45-degree multiple at which snapping is applied (e.g. value of 5 means 85 to 95 degrees are snapped to 90).">
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+	</option>
+	<option key="parallel-n64-astick-snap-min-displacement-percent" label="Snap Minimum Displacement (%)" default="70" description="Percentage of stick displacement from the center required before snapping activates (0 means always).">
+		<value id="0" label="0" />
+		<value id="10" label="10" />
+		<value id="20" label="20" />
+		<value id="30" label="30" />
+		<value id="40" label="40" />
+		<value id="50" label="50" />
+		<value id="60" label="60" />
+		<value id="65" label="65" />
+		<value id="70" label="70" />
+		<value id="75" label="75" />
+		<value id="80" label="80" />
+		<value id="85" label="85" />
+		<value id="90" label="90" />
+		<value id="95" label="95" />
+	</option>
+	<option key="parallel-n64-pak1" label="Player 1 Pak" default="none" description="Player 1 Pak">
+		<value id="none" label="none" />
+		<value id="memory" label="memory" />
+		<value id="rumble" label="rumble" />
+		<value id="biosensor" label="biosensor" />
+	</option>
+	<option key="parallel-n64-pak2" label="Player 2 Pak" default="none" description="Player 2 Pak">
+		<value id="none" label="none" />
+		<value id="memory" label="memory" />
+		<value id="rumble" label="rumble" />
+		<value id="biosensor" label="biosensor" />
+	</option>
+	<option key="parallel-n64-pak3" label="Player 3 Pak" default="none" description="Player 3 Pak">
+		<value id="none" label="none" />
+		<value id="memory" label="memory" />
+		<value id="rumble" label="rumble" />
+		<value id="biosensor" label="biosensor" />
+	</option>
+	<option key="parallel-n64-pak4" label="Player 4 Pak" default="none" description="Player 4 Pak">
+		<value id="none" label="none" />
+		<value id="memory" label="memory" />
+		<value id="rumble" label="rumble" />
+		<value id="biosensor" label="biosensor" />
+	</option>
+	<option key="parallel-n64-disable_expmem" label="Enable Expansion Pak RAM" default="enabled" description="Give the console 8MB of RAM instead of 4MB, as the Expansion Pak does. Games that require the Pak (Donkey Kong 64, Majora's Mask) will not boot with this disabled. Applied when content starts.">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="parallel-n64-glide64-frameskip" label="Glide64: Frameskip" default="0" description="Native Glide64mk2/FZ-style frameskip. Negative values use automatic catch-up with the selected maximum consecutive skips; positive values skip exactly that many graphics frames after each rendered frame. This native mode takes precedence over the global Frame Skip while Glide64 is active.">
+		<value id="0" label="Never skip frames" />
+		<value id="-1" label="No more than 1 frame" />
+		<value id="-2" label="No more than 2 frames" />
+		<value id="-3" label="No more than 3 frames" />
+		<value id="-4" label="No more than 4 frames" />
+		<value id="-5" label="No more than 5 frames" />
+		<value id="1" label="Exactly 1 frame" />
+		<value id="2" label="Exactly 2 frames" />
+		<value id="3" label="Exactly 3 frames" />
+		<value id="4" label="Exactly 4 frames" />
+		<value id="5" label="Exactly 5 frames" />
+	</option>
+	<option key="parallel-n64-glide64-fog" label="Glide64: Fog" default="-1" description="Enable or disable N64 fog emulation. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-buff-clear" label="Glide64: Buffer Clear" default="-1" description="Clear the rendering buffer every frame. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-swapmode" label="Glide64: Buffer Swap Mode" default="-1" description="Select when Glide64 swaps buffers: at VI, conditionally, or a mix of both methods. Conditional modes can prevent flicker in some games. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="VI occurred" />
+		<value id="1" label="Conditional" />
+		<value id="2" label="Mix" />
+	</option>
+	<option key="parallel-n64-glide64-lodmode" label="Glide64: LOD Mode" default="-1" description="Select texture LOD calculation: Disabled, Fast, or Precise. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Fast" />
+		<value id="2" label="Precise" />
+	</option>
+	<option key="parallel-n64-glide64-fb-smart" label="Glide64: Smart Framebuffer" default="-1" description="Enable Smart Framebuffer emulation for games that render intermediate images or effects through the N64 framebuffer. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-fb-render" label="Glide64: Framebuffer Render" default="-1" description="Enable software depth rendering for framebuffer effects that need N64 depth data. This can be expensive. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-fb-crc-mode" label="Glide64: Framebuffer CRC Mode" default="-1" description="Select framebuffer CRC checking: Disabled, Fast, or Safe. Stricter checking improves change detection at a performance cost. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Fast" />
+		<value id="2" label="Safe" />
+	</option>
+	<option key="parallel-n64-glide64-read-back-to-screen" label="Glide64: Read Back to Screen" default="-1" description="Render an N64 framebuffer back to the screen as a texture. Some games require this for framebuffer-based images and effects. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Mode 1" />
+		<value id="2" label="Mode 2" />
+	</option>
+	<option key="parallel-n64-glide64-detect-cpu-write" label="Glide64: Detect CPU Write" default="-1" description="Show framebuffer images written directly by the CPU. Disabling this can hide CPU-drawn videos, menus, or effects. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-alt-tex-size" label="Glide64: Alternate Texture Size" default="-1" description="Use the alternate legacy texture-size calculation. This is a compatibility workaround for games whose texture sizes are interpreted incorrectly. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-force-microcheck" label="Glide64: Force Microcode Check" default="-1" description="Check the graphics microcode each frame. Useful for games that switch between microcodes. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-force-quad3d" label="Glide64: Force Quad3D" default="-1" description="Force command 0xB5 to be interpreted as Quad3D instead of Line3D. Use only for games or microcodes that require it. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-optimize-texrect" label="Glide64: Optimize Texrect" default="-1" description="Use fast texture-rectangle rendering with hardware framebuffer emulation. This can improve performance but some framebuffer effects need the full path. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-fb-read-alpha" label="Glide64: Framebuffer Read Alpha" default="-1" description="Read the alpha channel from the framebuffer. Required by some transparency and compositing effects. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-force-calc-sphere" label="Glide64: Force Calc Sphere" default="-1" description="Force spherical texture-coordinate mapping. This is a compatibility workaround for games that require the legacy spherical calculation. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-increase-texrect-edge" label="Glide64: Increase Texrect Edge" default="-1" description="Force texture-rectangle size to an integral edge by extending the lower-right boundary. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-decrease-fillrect-edge" label="Glide64: Decrease Fillrect Edge" default="-1" description="Reduce the lower-right fill-rectangle edge by one unit. This fixes overdraw in specific games. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-stipple-mode" label="Glide64: Stipple Mode" default="-1" description="Select the 3dfx-style dithered-alpha/stipple emulation mode. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Pattern" />
+		<value id="2" label="Rotate" />
+	</option>
+	<option key="parallel-n64-glide64-clip-zmin" label="Glide64: Clip Zmin" default="-1" description="Enable clipping against the near Z plane. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-adjust-aspect" label="Glide64: Adjust Aspect" default="-1" description="Adjust screen aspect using the game VI scales, including widescreen or unusual video modes. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-correct-viewport" label="Glide64: Correct Viewport" default="-1" description="Force a positive/corrected viewport for games that provide problematic viewport values. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-zmode-compare-less" label="Glide64: Zmode Compare Less" default="-1" description="Use the stricter less-than depth comparison path. This can fix depth tests in games that require it. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-old-style-adither" label="Glide64: Old Style Alpha Dither" default="-1" description="Apply alpha dithering regardless of the normal alpha-dither mode. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-n64-z-scale" label="Glide64: N64 Z Scale" default="-1" description="Scale vertex Z values before writing to the depth buffer using the legacy N64 Z-scale behavior. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-pal230" label="Glide64: PAL230" default="-1" description="Apply the special PAL video scale used by games that require the PAL230 workaround. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-ignore-aux-copy" label="Glide64: Ignore Auxiliary Copy" default="-1" description="Do not copy auxiliary framebuffers. This can improve performance but may break games that use auxiliary buffers. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-useless-is-useless" label="Glide64: Useless Is Useless" default="-1" description="Enable the legacy handling for unchanged framebuffers. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-glide64-fb-read-always" label="Glide64: Framebuffer Read Always" default="-1" description="Read the framebuffer every frame. This is slow, but is required by effects such as some Banjo-Kazooie and Donkey Kong 64 transitions. Game default keeps the per-ROM setting.">
+		<value id="-1" label="Game default" />
+		<value id="0" label="Disabled" />
+		<value id="1" label="Enabled" />
+	</option>
+	<option key="parallel-n64-gfxplugin-accuracy" label="GFX Accuracy" default="veryhigh" description="GFX Accuracy, required restart">
+		<value id="low" label="low" />
+		<value id="medium" label="medium" />
+		<value id="high" label="high" />
+		<value id="veryhigh" label="veryhigh" />
+	</option>
+	<option key="parallel-n64-send_allist_to_hle_rsp" label="Audio Processing" default="disabled" description="Which RSP runs the audio microcode, independently of the one running graphics. 'Same as RSP Plugin' follows the RSP Plugin setting. 'Fast (HLE)' emulates audio lists at a high level instead of cycle-by-cycle, which is faster but glitches in some games. 'Accurate (LLE)' keeps audio cycle-accurate even when graphics run on the HLE RSP, which is the pairing to use if you want HLE speed for graphics without HLE audio glitches.">
+		<value id="disabled" label="Same as RSP Plugin" />
+		<value id="hle" label="Fast (HLE)" />
+		<value id="accurate" label="Accurate (LLE)" />
+	</option>
+	<option key="parallel-n64-enhanced-hle-audio" label="Enhanced RSP HLE Audio" default="disabled" description="Replace the audio microcode's four-tap voice interpolator with a windowed-sinc resampler. The microcode's kernel cannot band-limit a sample that is played back faster than it was recorded, so its image folds back into the audible range - the grain and grit on high-pitched sounds. This removes most of that and is slightly less muffled besides. Only affects the HLE RSP audio path. Deliberately not bit-accurate to the hardware, so leave it off if you want the exact output the console produced.">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-enhanced-hle-audio-quality" label="Enhanced RSP HLE Audio Quality" default="32" description="How many taps the enhanced resampler uses. More taps reject more of the folded-back image and cost a little more CPU and memory: 16 taps is already a large improvement over the microcode's four, 32 and 64 taps tighten the filter further. Has no effect unless Enhanced RSP HLE Audio is enabled.">
+		<value id="16" label="16 taps" />
+		<value id="32" label="32 taps" />
+		<value id="64" label="64 taps" />
+	</option>
+	<option key="parallel-n64-rice-frameskip" label="Auto frameskip" default="enabled" description="Improves game speed at cost of framerate">
+		<value id="disabled" label="Disabled" />
+		<value id="enabled" label="Enabled" />
+	</option>
+	<option key="parallel-n64-rice-fog" label="Fog" default="enabled" description="Show fog effects">
+		<value id="disabled" label="Disabled" />
+		<value id="enabled" label="Enabled" />
+	</option>
+	<option key="parallel-n64-rice-fast-texture" label="Fast texture loading" default="disabled" description="Fixes circle transitions">
+		<value id="disabled" label="Disabled" />
+		<value id="enabled" label="Enabled" />
+	</option>
+	<option key="parallel-n64-rice-texture-filtering" label="Texture filtering" default="disabled" description="Fixes texture shimmering and blur on distant objects">
+		<value id="disabled" label="Disabled" />
+		<value id="enabled" label="Enabled" />
+	</option>
+	<option key="parallel-n64-rice-screen-update" label="Screen update method" default="4">
+		<value id="0" label="ROM default" />
+		<value id="1" label="VI origin update" />
+		<value id="2" label="VI origin change" />
+		<value id="3" label="CI change" />
+		<value id="4" label="First CI change" />
+		<value id="5" label="First primitive draw" />
+		<value id="6" label="Before screen clear" />
+		<value id="7" label="After screen drawn" />
+	</option>
+	<option key="parallel-n64-gfxplugin" label="GFX Plugin" default="glide64" description="Graphics plugin">
+		<value id="glide64" label="glide64" />
+		<value id="rice" label="rice" />
+		<value id="gln64" label="gln64" />
+		<value id="angrylion" label="angrylion" />
+	</option>
+	<option key="parallel-n64-rspplugin" label="RSP Plugin" default="auto" description="RSP Plugin">
+		<value id="auto" label="auto" />
+		<value id="hle" label="hle" />
+		<value id="cxd4" label="cxd4" />
+	</option>
+	<option key="parallel-n64-screensize" label="Resolution" default="640x480" description="Resolution (restart)">
+		<value id="320x240" label="320x240" />
+		<value id="640x480" label="640x480" />
+		<value id="960x720" label="960x720" />
+		<value id="1280x960" label="1280x960" />
+		<value id="1440x1080" label="1440x1080" />
+		<value id="1600x1200" label="1600x1200" />
+		<value id="1920x1440" label="1920x1440" />
+		<value id="2240x1680" label="2240x1680" />
+		<value id="2880x2160" label="2880x2160" />
+		<value id="5760x4320" label="5760x4320" />
+	</option>
+	<option key="parallel-n64-aspectratiohint" label="Aspect ratio hint" default="normal" description="Aspect ratio hint (reinit)">
+		<value id="normal" label="normal" />
+		<value id="widescreen" label="widescreen" />
+	</option>
+	<option key="parallel-n64-filtering" label="(Glide64) Texture Filtering" default="automatic" description="Texture Filtering">
+		<value id="automatic" label="automatic" />
+		<value id="N64 3-point" label="N64 3-point" />
+		<value id="bilinear" label="bilinear" />
+		<value id="nearest" label="nearest" />
+	</option>
+	<option key="parallel-n64-dithering" label="(Angrylion) Dithering" default="enabled" description="Dithering">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="parallel-n64-polyoffset-factor" label="(Glide64) Polygon Offset Factor" default="-3.0" description="Polygon Offset Factor">
+		<value id="-5.0" label="-5.0" />
+		<value id="-4.5" label="-4.5" />
+		<value id="-4.0" label="-4.0" />
+		<value id="-3.5" label="-3.5" />
+		<value id="-3.0" label="-3.0" />
+		<value id="-2.5" label="-2.5" />
+		<value id="-2.0" label="-2.0" />
+		<value id="-1.5" label="-1.5" />
+		<value id="-1.0" label="-1.0" />
+		<value id="-0.5" label="-0.5" />
+		<value id="0.0" label="0.0" />
+		<value id="0.5" label="0.5" />
+		<value id="1.0" label="1.0" />
+		<value id="1.5" label="1.5" />
+		<value id="2.0" label="2.0" />
+		<value id="2.5" label="2.5" />
+		<value id="3.0" label="3.0" />
+		<value id="3.5" label="3.5" />
+		<value id="4.0" label="4.0" />
+		<value id="4.5" label="4.5" />
+		<value id="5.0" label="5.0" />
+	</option>
+	<option key="parallel-n64-polyoffset-units" label="(Glide64) Polygon Offset Units" default="-3.0" description="Polygon Offset Units">
+		<value id="-5.0" label="-5.0" />
+		<value id="-4.5" label="-4.5" />
+		<value id="-4.0" label="-4.0" />
+		<value id="-3.5" label="-3.5" />
+		<value id="-3.0" label="-3.0" />
+		<value id="-2.5" label="-2.5" />
+		<value id="-2.0" label="-2.0" />
+		<value id="-1.5" label="-1.5" />
+		<value id="-1.0" label="-1.0" />
+		<value id="-0.5" label="-0.5" />
+		<value id="0.0" label="0.0" />
+		<value id="0.5" label="0.5" />
+		<value id="1.0" label="1.0" />
+		<value id="1.5" label="1.5" />
+		<value id="2.0" label="2.0" />
+		<value id="2.5" label="2.5" />
+		<value id="3.0" label="3.0" />
+		<value id="3.5" label="3.5" />
+		<value id="4.0" label="4.0" />
+		<value id="4.5" label="4.5" />
+		<value id="5.0" label="5.0" />
+	</option>
+	<option key="parallel-n64-angrylion-vioverlay" label="(Angrylion) VI Overlay" default="Filtered" description="VI Overlay">
+		<value id="Filtered" label="Filtered" />
+		<value id="AA+Blur" label="AA+Blur" />
+		<value id="AA+Dedither" label="AA+Dedither" />
+		<value id="AA only" label="AA only" />
+		<value id="Unfiltered" label="Unfiltered" />
+		<value id="Depth" label="Depth" />
+		<value id="Coverage" label="Coverage" />
+	</option>
+	<option key="parallel-n64-angrylion-deinterlace" label="(Angrylion) Deinterlacing" default="weave" description="How interlaced (480i) content is displayed. 'weave' merges both fields (sharp but combs on motion), 'bob' line-doubles the current field (no combing, slight shimmer). Affects 480i games like Kuru Kuru Fever or Hanabi de Doon and hi-res title screens.">
+		<value id="weave" label="weave" />
+		<value id="bob" label="bob" />
+	</option>
+	<option key="parallel-n64-angrylion-sync" label="(Angrylion) Thread sync level" default="Low" description="Thread sync level">
+		<value id="Low" label="Low" />
+		<value id="Medium" label="Medium" />
+		<value id="High" label="High" />
+	</option>
+	<option key="parallel-n64-angrylion-multithread" label="(Angrylion) Multi-threading" default="all threads" description="Multi-threading">
+		<value id="off" label="off" />
+		<value id="all threads" label="all threads" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="31" label="31" />
+		<value id="32" label="32" />
+		<value id="33" label="33" />
+		<value id="34" label="34" />
+		<value id="35" label="35" />
+		<value id="36" label="36" />
+		<value id="37" label="37" />
+		<value id="38" label="38" />
+		<value id="39" label="39" />
+		<value id="40" label="40" />
+		<value id="41" label="41" />
+		<value id="42" label="42" />
+		<value id="43" label="43" />
+		<value id="44" label="44" />
+		<value id="45" label="45" />
+		<value id="46" label="46" />
+		<value id="47" label="47" />
+		<value id="48" label="48" />
+		<value id="49" label="49" />
+		<value id="50" label="50" />
+		<value id="51" label="51" />
+		<value id="52" label="52" />
+		<value id="53" label="53" />
+		<value id="54" label="54" />
+		<value id="55" label="55" />
+		<value id="56" label="56" />
+		<value id="57" label="57" />
+		<value id="58" label="58" />
+		<value id="59" label="59" />
+		<value id="60" label="60" />
+		<value id="61" label="61" />
+		<value id="62" label="62" />
+		<value id="63" label="63" />
+	</option>
+	<option key="parallel-n64-angrylion-overscan" label="(Angrylion) Hide overscan" default="disabled" description="Hide overscan">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-count-per-op" label="Count Per Op" default="auto" description="Define cuántos ciclos se contabilizan por operación emulada de la CPU. Cambia el timing general del sistema y puede afectar velocidad, sincronización y compatibilidad de juegos sensibles. Valores incorrectos pueden causar aceleración, ralentización, bloqueos o errores de lógica. Auto conserva el valor específico de la base de compatibilidad del core.">
+		<value id="auto" label="Auto" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+	</option>
+	<option key="parallel-n64-si-dma-duration" label="SI DMA Duration" default="auto" description="Define la cantidad de ciclos que tarda una transferencia DMA del Serial Interface (SI). Este temporizado afecta al PIF, mandos, Controller Pak y EEPROM. Valores incorrectos pueden provocar problemas de entrada, guardado o bloqueos en juegos sensibles al timing. Auto utiliza el valor definido por la base de compatibilidad del core; 0x900 es el valor general y 0x64 es el valor histórico usado por Tetris 64.">
+		<value id="auto" label="Auto" />
+		<value id="0" label="0 (Immediate)" />
+		<value id="0x64" label="0x64 (Tetris 64)" />
+		<value id="0x100" label="0x100" />
+		<value id="0x900" label="0x900 (Default)" />
+	</option>
+	<option key="parallel-n64-virefresh" label="VI Refresh (Overclock)" default="auto" description="VI Refresh">
+		<value id="auto" label="auto" />
+		<value id="1500" label="1500" />
+		<value id="2200" label="2200" />
+	</option>
+	<option key="parallel-n64-framerate" label="Frame Duplication (restart)" default="original" description="Send a duplicate frame to the frontend whenever the game does not render a new image for a video interrupt. Enabled delivers exactly one frame per emulated VI, which frontend pacing, fast-forward, run-ahead and netplay expect; the frame rate counter then reads the full VI rate (~60 fps NTSC) even in games that render fewer frames, such as those holding the RDP frozen across VIs (Donkey Kong 64, Banjo-Kazooie). Disabled skips the duplicate frame uploads as a performance optimization for slow video paths; the counter then reflects only newly presented frames.">
+		<value id="original" label="Disabled (Performance)" />
+		<value id="fullspeed" label="Enabled (Consistent Pacing)" />
+	</option>
+	<option key="parallel-n64-alt-map" label="Independent C-button Controls" default="disabled" description="Independent C-button Controls">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-vcache-vbo" label="(Glide64) Vertex cache VBO" default="disabled" description="Vertex cache VBO (restart)">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-boot-device" label="Boot Device" default="Default" description="Boot Device">
+		<value id="Default" label="Default" />
+		<value id="64DD IPL" label="64DD IPL" />
+	</option>
+	<option key="parallel-n64-64dd-hardware" label="64DD Hardware" default="disabled" description="64DD Hardware">
+		<value id="disabled" label="disabled" />
+		<value id="enabled" label="enabled" />
+	</option>
+	<option key="parallel-n64-allow-unaligned-dma" label="Unaligned DMA Behaviour" default="True" description="'Allow Unaligned' causes minor issues on Taz Express; 'Force Alignment' is accurate to N64, but breaks some romhacks.">
+		<value id="True" label="Allow Unaligned" />
+		<value id="False" label="Force Alignment" />
+	</option>
+	<option key="parallel-n64-allow-large-roms" label="Allow Large Roms" default="True" description="Enable support for roms that are larger than 64 MiB.">
+		<value id="True" label="Yes" />
+		<value id="False" label="No" />
+	</option>
+	<option key="parallel-n64-gliden64-viewport-hack" label="Widescreen Hack" default="disabled" description="(GLideN64) Hack that adjusts the viewport to allow unstretched 16:9">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+		<value id="steamdeck" label="Steam Deck (16:10)" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableNativeResFactor" label="Native Resolution Factor" default="0" description="(GLideN64) Render at N times the native resolution.">
+		<value id="0" label="Disabled" />
+		<value id="1" label="1x" />
+		<value id="2" label="2x" />
+		<value id="3" label="3x" />
+		<value id="4" label="4x" />
+		<value id="5" label="5x" />
+		<value id="6" label="6x" />
+		<value id="7" label="7x" />
+		<value id="8" label="8x" />
+	</option>
+	<option key="parallel-n64-gliden64-BilinearMode" label="Bilinear filtering mode" default="standard" description="(GLideN64) Select a Bilinear filtering method, 3point is the original system specific way.">
+		<value id="3point" label="3point" />
+		<value id="standard" label="standard" />
+	</option>
+	<option key="parallel-n64-gliden64-FXAA" label="FXAA" default="0" description="(GLideN64) Fast Approximate Anti-Aliasing shader, moderately blur textures (0 = disabled).">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableLODEmulation" label="LOD Emulation" default="True" description="(GLideN64) Calculate per-pixel Level Of Details to select texture mip levels and blend them with each other using LOD fraction.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableFBEmulation" label="Framebuffer Emulation" default="True" description="(GLideN64) Frame/depth buffer emulation. Disabling it can shorten input lag for particular games, but also break some special effects.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableCopyAuxToRDRAM" label="Copy auxiliary buffers to RDRAM" default="False" description="(GLideN64) Copy auxiliary buffers to RDRAM (fixes some Game artifacts like Paper Mario Intro).">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableCopyColorToRDRAM" label="Color buffer to RDRAM" default="Sync" description="(GLideN64) Color buffer copy to RDRAM (Off will trade compatibility for Performance).">
+		<value id="Off" label="Off" />
+		<value id="Sync" label="Sync" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableCopyColorFromRDRAM" label="Color buffer from RDRAM" default="False" description="(GLideN64) Enable color buffer copy from RDRAM. Required for the few titles that draw to the colour buffer with the CPU and expect the GPU to re-upload it (Donkey Kong 64 anti-aliased shadows, some Indiana Jones effects). Default off for the performance cost.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableCopyDepthToRDRAM" label="Depth buffer to RDRAM" default="Software" description="(GLideN64) Depth buffer copy to RDRAM (Off will trade compatibility for Performance).">
+		<value id="Off" label="Off" />
+		<value id="Software" label="Software" />
+		<value id="FromMem" label="FromMem" />
+	</option>
+	<option key="parallel-n64-gliden64-BackgroundMode" label="Background Mode" default="OnePiece" description="(GLideN64) Render backgrounds mode (HLE only). One piece (fast), Stripped (precise).">
+		<value id="Stripped" label="Stripped" />
+		<value id="OnePiece" label="OnePiece" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableHWLighting" label="Hardware per-pixel lighting" default="False" description="(GLideN64) Standard per-vertex lighting when disabled. Slightly different rendering.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="parallel-n64-gliden64-CorrectTexrectCoords" label="Continuous texrect coords" default="Off" description="(GLideN64) Make texrect coordinates continuous to avoid black lines between them.">
+		<value id="Off" label="Off" />
+		<value id="Auto" label="Auto" />
+		<value id="Force" label="Force" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableInaccurateTextureCoordinates" label="Enable inaccurate texture coordinates" default="False" description="(GLideN64) Enables inaccurate texture coordinate calculations. This can improve performance and texture pack compatibity at the cost of accuracy.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableNativeResTexrects" label="Native res. 2D texrects" default="Disabled" description="(GLideN64) Render 2D texrects in native resolution to fix misalignment between parts of 2D image (example: Mario Kart driver selection portraits).">
+		<value id="Disabled" label="Disabled" />
+		<value id="Unoptimized" label="Unoptimized" />
+		<value id="Optimized" label="Optimized" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableLegacyBlending" label="Less accurate blending mode" default="True" description="(GLideN64) Do not use shaders to emulate N64 blending modes. Works faster on slow GPU. Can cause glitches.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableFragmentDepthWrite" label="GPU shader depth write" default="False" description="(GLideN64) Enable writing of fragment depth. Some mobile GPUs do not support it, thus it's optional. Leave enabled.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableN64DepthCompare" label="N64 Depth Compare" default="False" description="(GLideN64) Enable N64 depth compare instead of OpenGL standard one. Experimental, Fast mode will have more glitches.">
+		<value id="False" label="Off" />
+		<value id="True" label="Fast" />
+		<value id="Compatible" label="Compatible" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableTextureCache" label="Cache Textures" default="True" description="(GLideN64) Save texture cache to hard disk.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableOverscan" label="Overscan" default="Enabled" description="(GLideN64) Crop black borders from the overscan region around the screen.">
+		<value id="Disabled" label="Disabled" />
+		<value id="Enabled" label="Enabled" />
+	</option>
+	<option key="parallel-n64-gliden64-OverscanTop" label="Overscan Offset (Top)" default="0" description="(GLideN64) Overscan Top Offset.">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="31" label="31" />
+		<value id="32" label="32" />
+		<value id="33" label="33" />
+		<value id="34" label="34" />
+		<value id="35" label="35" />
+		<value id="36" label="36" />
+		<value id="37" label="37" />
+		<value id="38" label="38" />
+		<value id="39" label="39" />
+		<value id="40" label="40" />
+		<value id="41" label="41" />
+		<value id="42" label="42" />
+		<value id="43" label="43" />
+		<value id="44" label="44" />
+		<value id="45" label="45" />
+		<value id="46" label="46" />
+		<value id="47" label="47" />
+		<value id="48" label="48" />
+		<value id="49" label="49" />
+		<value id="50" label="50" />
+	</option>
+	<option key="parallel-n64-gliden64-OverscanLeft" label="Overscan Offset (Left)" default="0" description="(GLideN64) Overscan Left Offset.">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="31" label="31" />
+		<value id="32" label="32" />
+		<value id="33" label="33" />
+		<value id="34" label="34" />
+		<value id="35" label="35" />
+		<value id="36" label="36" />
+		<value id="37" label="37" />
+		<value id="38" label="38" />
+		<value id="39" label="39" />
+		<value id="40" label="40" />
+		<value id="41" label="41" />
+		<value id="42" label="42" />
+		<value id="43" label="43" />
+		<value id="44" label="44" />
+		<value id="45" label="45" />
+		<value id="46" label="46" />
+		<value id="47" label="47" />
+		<value id="48" label="48" />
+		<value id="49" label="49" />
+		<value id="50" label="50" />
+	</option>
+	<option key="parallel-n64-gliden64-OverscanRight" label="Overscan Offset (Right)" default="0" description="(GLideN64) Overscan Right Offset.">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="31" label="31" />
+		<value id="32" label="32" />
+		<value id="33" label="33" />
+		<value id="34" label="34" />
+		<value id="35" label="35" />
+		<value id="36" label="36" />
+		<value id="37" label="37" />
+		<value id="38" label="38" />
+		<value id="39" label="39" />
+		<value id="40" label="40" />
+		<value id="41" label="41" />
+		<value id="42" label="42" />
+		<value id="43" label="43" />
+		<value id="44" label="44" />
+		<value id="45" label="45" />
+		<value id="46" label="46" />
+		<value id="47" label="47" />
+		<value id="48" label="48" />
+		<value id="49" label="49" />
+		<value id="50" label="50" />
+	</option>
+	<option key="parallel-n64-gliden64-OverscanBottom" label="Overscan Offset (Bottom)" default="0" description="(GLideN64) Overscan Bottom Offset.">
+		<value id="0" label="0" />
+		<value id="1" label="1" />
+		<value id="2" label="2" />
+		<value id="3" label="3" />
+		<value id="4" label="4" />
+		<value id="5" label="5" />
+		<value id="6" label="6" />
+		<value id="7" label="7" />
+		<value id="8" label="8" />
+		<value id="9" label="9" />
+		<value id="10" label="10" />
+		<value id="11" label="11" />
+		<value id="12" label="12" />
+		<value id="13" label="13" />
+		<value id="14" label="14" />
+		<value id="15" label="15" />
+		<value id="16" label="16" />
+		<value id="17" label="17" />
+		<value id="18" label="18" />
+		<value id="19" label="19" />
+		<value id="20" label="20" />
+		<value id="21" label="21" />
+		<value id="22" label="22" />
+		<value id="23" label="23" />
+		<value id="24" label="24" />
+		<value id="25" label="25" />
+		<value id="26" label="26" />
+		<value id="27" label="27" />
+		<value id="28" label="28" />
+		<value id="29" label="29" />
+		<value id="30" label="30" />
+		<value id="31" label="31" />
+		<value id="32" label="32" />
+		<value id="33" label="33" />
+		<value id="34" label="34" />
+		<value id="35" label="35" />
+		<value id="36" label="36" />
+		<value id="37" label="37" />
+		<value id="38" label="38" />
+		<value id="39" label="39" />
+		<value id="40" label="40" />
+		<value id="41" label="41" />
+		<value id="42" label="42" />
+		<value id="43" label="43" />
+		<value id="44" label="44" />
+		<value id="45" label="45" />
+		<value id="46" label="46" />
+		<value id="47" label="47" />
+		<value id="48" label="48" />
+		<value id="49" label="49" />
+		<value id="50" label="50" />
+	</option>
+	<option key="parallel-n64-gliden64-txFilterMode" label="Texture filter" default="None" description="(GLideN64) Select Texture Filtering mode.">
+		<value id="None" label="None" />
+		<value id="Smooth filtering 1" label="Smooth filtering 1" />
+		<value id="Smooth filtering 2" label="Smooth filtering 2" />
+		<value id="Smooth filtering 3" label="Smooth filtering 3" />
+		<value id="Smooth filtering 4" label="Smooth filtering 4" />
+		<value id="Sharp filtering 1" label="Sharp filtering 1" />
+		<value id="Sharp filtering 2" label="Sharp filtering 2" />
+	</option>
+	<option key="parallel-n64-gliden64-txEnhancementMode" label="Texture Enhancement" default="None" description="(GLideN64) Various Texture Filters ('As-Is' will just cache).">
+		<value id="None" label="None" />
+		<value id="As Is" label="As Is" />
+		<value id="X2" label="X2" />
+		<value id="X2SAI" label="X2SAI" />
+		<value id="HQ2X" label="HQ2X" />
+		<value id="HQ2XS" label="HQ2XS" />
+		<value id="LQ2X" label="LQ2X" />
+		<value id="LQ2XS" label="LQ2XS" />
+		<value id="HQ4X" label="HQ4X" />
+		<value id="2xBRZ" label="2xBRZ" />
+		<value id="3xBRZ" label="3xBRZ" />
+		<value id="4xBRZ" label="4xBRZ" />
+		<value id="5xBRZ" label="5xBRZ" />
+		<value id="6xBRZ" label="6xBRZ" />
+	</option>
+	<option key="parallel-n64-gliden64-txFilterIgnoreBG" label="Don't filter background textures" default="True" description="(GLideN64) Ignore filtering for Background Textures.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="parallel-n64-gliden64-txHiresEnable" label="Use High-Res textures" default="False" description="(GLideN64) Enable High-Res Texture packs if available.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="parallel-n64-gliden64-txCacheCompression" label="Use High-Res Texture Cache Compression" default="True" description="(GLideN64) Compress created texture caches.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="parallel-n64-gliden64-txHiresFullAlphaChannel" label="Use High-Res Full Alpha Channel" default="False" description="(GLideN64) This should be enabled unless it's a old RICE Texture pack.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="parallel-n64-gliden64-EnableHiResAltCRC" label="Use alternative method for High-Res Checksums" default="False" description="(GLideN64) Use an alternative method for High-Res paletted textures CRC calculations.">
+		<value id="False" label="False" />
+		<value id="True" label="True" />
+	</option>
+	<option key="parallel-n64-gliden64-IniBehaviour" label="INI Behaviour" default="late" description="(GLideN64) Specifies INI Settings behaviour. This should really only contain essential options. Changing this can and will break ROM's, if the correct options aren't set manually. Some options may only be set via INI (fbInfoDisabled).">
+		<value id="late" label="Prioritize INI over Core Options" />
+		<value id="early" label="Prioritize Core Options over INI" />
+		<value id="disabled" label="Disable INI" />
+	</option>
+	<option key="parallel-n64-gliden64-LegacySm64ToolsHacks" label="Patch SM64 Hacks made with SM64 Editor" default="enabled" description="(GLideN64) Make plugin behave like Jabo in certain case to fix compatibility with legacy SM64 hacks. It adds undocumented behavior that may interfere with real N64 games (unlikely).">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="parallel-n64-gliden64-RemoveFBBlackBars" label="Fix VI Resolution" default="enabled" description="(GLideN64) Remove the black bars added by VI emulation of the FrameBuffer.">
+		<value id="enabled" label="enabled" />
+		<value id="disabled" label="disabled" />
+	</option>
+	<option key="parallel-n64-OverrideSaveType" label="Save type for unknown ROMs" default="NONE" description="Sets the save type used by unknown ROMs">
+		<value id="IGNORE" label="Do not force savetype" />
+		<value id="EEPROM_4KB" label="EEPROM (4kB)" />
+		<value id="EEPROM_16KB" label="EEPROM (16kB)" />
+		<value id="SRAM" label="SRAM" />
+		<value id="FLASH_RAM" label="FlashRAM" />
+		<value id="CONTROLLER_PACK" label="MemPak" />
+		<value id="NONE" label="Guess" />
+	</option>
+	<option key="parallel-n64-sdcard" label="Emulate flashcart SD drive" default="disabled">
+		<value id="disabled" label="Disabled" />
+		<value id="SummerCart64" label="SummerCart64" />
+	</option>
+	<option key="parallel-n64-rtc-savestate" label="Rollback N64 system clock on savestate load" default="disabled">
+		<value id="enabled" label="Yes" />
+		<value id="disabled" label="No" />
+	</option>
+</coreOptions>

@@ -1,5 +1,10 @@
 #!/bin/sh
 [ ! -e /storage/.please_resize_me ] || exit 1
-[ -e /storage/.retrorun-storage-layout ] || exit 0
+if [ ! -e /storage/.retrorun-storage-layout ]; then
+  [ "${1:-}" != --secondary ] || exit 1
+  exit 0
+fi
 . /usr/lib/retrorun-os/mount-games
-retrorun_select_games && retrorun_games_mounted
+if [ "${1:-}" = --secondary ]; then retrorun_secondary_mounted
+else retrorun_select_games && retrorun_games_mounted
+fi

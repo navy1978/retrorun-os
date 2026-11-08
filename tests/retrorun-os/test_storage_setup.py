@@ -31,7 +31,7 @@ class StorageSetupTests(unittest.TestCase):
         model=self.root/'model'; model.write_text('Anbernic RG351MP')
         probe=self.root/'probe'; probe.write_text('#!/bin/sh\ncase \"$2\" in TYPE) echo exfat;; LABEL) echo GAMES;; esac\n')
         probe.chmod(0o700)
-        hook=(SOURCES/'mount-games').read_text().replace('/proc/mounts',str(self.mounts))
+        hook=(SOURCES/'mount-games').read_text().replace('/usr/share/retrorun-os/storage-browser',str(self.root/'browser-mode')).replace('/proc/mounts',str(self.mounts))
         hook=hook.replace('/storage',str(self.storage)).replace('/flash',str(self.flash))
         hook=hook.replace('/dev/',str(dev)+'/').replace('/sys/class/block',str(self.root/'sys'))
         hook=hook.replace('/proc/device-tree/model',str(model)).replace('/usr/sbin/blkid',str(probe))
@@ -45,7 +45,7 @@ class StorageSetupTests(unittest.TestCase):
         helper=self.root/'firstboot'
         helper.write_text('#!/bin/sh\nprintf \'%s\\n\' "$*" >> "'+str(self.status_log)+'"\n')
         helper.chmod(0o700)
-        source=(SOURCES/'setup.sh').read_text().replace('/usr/lib/retrorun-os/games-ready',str(self.ready))
+        source=(SOURCES/'setup.sh').read_text().replace('/usr/share/retrorun-os/storage-browser',str(self.root/'browser-mode')).replace('/usr/lib/retrorun-os/mount-games',str(self.hook)).replace('/usr/lib/retrorun-os/games-ready',str(self.ready))
         source=source.replace('/usr/lib/retrorun-os/retrorun-firstboot',str(helper))
         source=source.replace('/usr/share/retrorun-os/systems.list',str(self.list))
         source=source.replace('/usr/config',str(self.config)).replace('/flash',str(self.flash)).replace('/storage',str(self.storage))
@@ -128,6 +128,32 @@ class StorageSetupTests(unittest.TestCase):
         self.assertTrue(marker.exists())
         self.assertIn('Setup stopped',self.status_log.read_text())
         self.assertNotIn('Setup complete',self.status_log.read_text())
+
+    def test_formatted_second_sd_creates_folders_and_preserves_existing_files(self):
+        self.new_layout(mounted=False)
+        dev=self.root/'dev'; (dev/'mmcblk1').touch(); (dev/'mmcblk1p1').touch()
+        node=self.root/'sys/mmcblk1/device'; node.mkdir(parents=True); (node/'type').write_text('SD')
+        with self.mounts.open('a') as mounted:
+            mounted.write(f'{dev}/mmcblk1p1 {self.storage}/roms exfat rw 0 0\n')
+        existing=self.storage/'roms/nes/owned.nes';existing.parent.mkdir(parents=True);existing.write_bytes(b'owned ROM')
+        save=self.storage/'roms/saves/nes/owned.srm';save.parent.mkdir(parents=True);save.write_bytes(b'owned save')
+        self.run_setup();self.run_setup()
+        for name in self.names:self.assertTrue((self.storage/'roms'/name).is_dir(),name)
+        self.assertEqual(existing.read_bytes(),b'owned ROM')
+        self.assertEqual(save.read_bytes(),b'owned save')
+        for name in ('bios','saves','screenshots'):
+            self.assertEqual(os.readlink(self.storage/name),'roms/'+name)
+
+    def test_unformatted_second_sd_does_not_create_game_tree(self):
+        self.new_layout(mounted=False)
+        (self.storage/'.retrorun-firstboot-pending').touch()
+        dev=self.root/'dev';(dev/'mmcblk1').touch()
+        node=self.root/'sys/mmcblk1/device';node.mkdir(parents=True);(node/'type').write_text('SD')
+        (self.root/'probe').write_text('#!/bin/sh\nexit 0\n')
+        self.run_setup()
+        self.assertEqual(list((self.storage/'roms').iterdir()),[])
+        self.assertFalse((self.storage/'bios').exists())
+        self.assertIn('GAMES is unavailable',self.status_log.read_text())
 
     def test_wrong_games_source_or_type_blocks_launcher(self):
         for device,kind in (('/dev/mmcblk1p3','exfat'),('/dev/mmcblk0p3','ext4')):

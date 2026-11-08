@@ -1,0 +1,37 @@
+diff --git a/gles2rice/src/RiceConfig.cpp b/gles2rice/src/RiceConfig.cpp
+index 237a4aa..9112a7e 100644
+--- a/gles2rice/src/RiceConfig.cpp
++++ b/gles2rice/src/RiceConfig.cpp
+@@ -418,10 +418,14 @@ static bool RiceCoreOptionEnabled(const char *value)
+           strcmp(value, "true") == 0;
+ }
+ 
++// Explicit menu choices override the ROM database; zero preserves ROM defaults.
++static unsigned riceScreenUpdateOverride = 0;
++
+ static void ApplyLibretroRiceSettings(void)
+ {
+    const char *value = NULL;
+    int v;
++   riceScreenUpdateOverride = 0;
+ 
+    /*
+     * FZ NativeConfigFiles.java writes Mipmapping=0 unconditionally.
+@@ -447,7 +451,7 @@ static void ApplyLibretroRiceSettings(void)
+    {
+       v = atoi(value);
+       if (v >= 0 && v <= 7)
+-         defaultRomOptions.screenUpdateSetting = (uint32_t)v;
++         riceScreenUpdateOverride = (unsigned)v;
+    }
+ 
+ }
+@@ -711,6 +715,8 @@ void GenerateCurrentRomOptions()
+     if( currentRomOptions.N64RenderToTextureEmuType == 0 )  currentRomOptions.N64RenderToTextureEmuType = defaultRomOptions.N64RenderToTextureEmuType;
+     else currentRomOptions.N64RenderToTextureEmuType--;
+     if( currentRomOptions.screenUpdateSetting == 0 )        currentRomOptions.screenUpdateSetting = defaultRomOptions.screenUpdateSetting;
++    if (riceScreenUpdateOverride != 0)
++        currentRomOptions.screenUpdateSetting = riceScreenUpdateOverride;
+     if( currentRomOptions.bNormalCombiner == 0 )            currentRomOptions.bNormalCombiner = defaultRomOptions.bNormalCombiner;
+     else currentRomOptions.bNormalCombiner--;
+     if( currentRomOptions.bNormalBlender == 0 )             currentRomOptions.bNormalBlender = defaultRomOptions.bNormalBlender;

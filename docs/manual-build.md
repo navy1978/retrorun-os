@@ -49,6 +49,19 @@ component snapshot, update the version/hash of all seven component recipes,
 and audit/test it before an image build. Never copy development binaries into
 an assembled release image as a substitute for that source update.
 
+From the OS checkout, export a clean, committed launcher checkout with:
+
+```sh
+python3 tools/export-retrorun-components.py /path/to/retrorun-launcher
+python3 -m unittest discover -s tests/retrorun-os -q
+```
+
+The exporter includes only Git-tracked source, records the exact launcher
+commit and file hashes in `SOURCE-MANIFEST.json`, produces a deterministic
+archive and updates all seven recipe pins. Review the archive and recipe
+changes together. Synchronize this coherent OS source to Linux before building;
+`CUSTOM_GIT_HASH` must identify the source actually used, not an older VM HEAD.
+
 Flash a backed-up or spare SD using the `.img.gz`. Flashing replaces its contents.
 Hardware first-boot testing is still required after software validation.
 
@@ -57,8 +70,11 @@ Hardware first-boot testing is still required after software validation.
 FBNeo, MAME 2003 Plus, NeoCD and Beetle NeoPop compile for RG351MP.
 Isolated initialization captures 17/38/6/1 general options respectively;
 FBNeo/MAME patches publish defaults before content, preserving game-time options.
-All 21 core/catalog hashes pass strict validation. Physical game tests remain.
+The factory image now includes 23 strictly validated core/catalog pairs, including
+ReARMed and Next. The installed candidates
+passed user testing, including Neo Geo, Neo Geo CD and the rebuilt PSP core.
+This does not replace first-boot validation of the next complete image.
 
-Before the next full image, export the current launcher component snapshot,
-update recipe pins and verify coherent source provenance. The separate core
+Before the next full image, verify the current launcher component snapshot,
+recipe pins and coherent source provenance on the build host. The separate core
 update is not a new OS image.

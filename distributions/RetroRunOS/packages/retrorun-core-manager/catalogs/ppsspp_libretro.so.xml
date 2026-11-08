@@ -1,11 +1,11 @@
 <?xml version="1.0"?>
-<coreOptions core="ppsspp_libretro.so" bytes="34561544" modified="1793881615000000000" extensions="elf|iso|cso|prx|pbp|chd" needFullpath="true" blockExtract="false" library="PPSSPP" version="v1.20.4">
+<coreOptions core="ppsspp_libretro.so" bytes="18757672" modified="1794123647577053509" extensions="elf|iso|cso|prx|pbp|chd" needFullpath="true" blockExtract="false" library="PPSSPP" version="v1.20.4" capture="init-only">
 	<option key="ppsspp_cpu_core" label="CPU Core" default="JIT">
 		<value id="JIT" label="Dynarec (JIT)" />
 		<value id="IR JIT" label="IR Interpreter" />
 		<value id="Interpreter" label="Interpreter" />
 	</option>
-	<option key="ppsspp_fast_memory" label="Fast Memory" default="enabled">
+	<option key="ppsspp_fast_memory" label="Fast Memory" default="enabled" description="Unstable.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
@@ -18,7 +18,7 @@
 		<value id="Host" label="Host" />
 		<value id="Simulate UMD delays" label="Simulate UMD delays" />
 	</option>
-	<option key="ppsspp_force_lag_sync" label="Force Real Clock Sync" default="disabled">
+	<option key="ppsspp_force_lag_sync" label="Force Real Clock Sync" default="disabled" description="Slower, less lag.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
@@ -43,7 +43,7 @@
 		<value id="888MHz" label="888MHz" />
 		<value id="999MHz" label="999MHz" />
 	</option>
-	<option key="ppsspp_memstick_inserted" label="Memory Stick Inserted" default="enabled">
+	<option key="ppsspp_memstick_inserted" label="Memory Stick Inserted" default="enabled" description="Some games require ejecting/inserting the Memory Stick.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
@@ -55,7 +55,7 @@
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="ppsspp_language" label="Game Language" default="Automatic">
+	<option key="ppsspp_language" label="Game Language" default="Automatic" description="'Automatic' will use the frontend language.">
 		<value id="Automatic" label="Automatic" />
 		<value id="English" label="English" />
 		<value id="Japanese" label="Japanese" />
@@ -74,17 +74,17 @@
 		<value id="psp_1000" label="PSP-1000" />
 		<value id="psp_2000_3000" label="PSP-2000/3000" />
 	</option>
-	<option key="ppsspp_backend" label="Backend" default="auto">
+	<option key="ppsspp_backend" label="Backend" default="auto" description="'Automatic' will use the frontend video driver. Core restart required.">
 		<value id="auto" label="Automatic" />
 		<value id="opengl" label="OpenGL" />
 		<value id="vulkan" label="Vulkan" />
 		<value id="none" label="None" />
 	</option>
-	<option key="ppsspp_software_rendering" label="Software Rendering" default="disabled">
+	<option key="ppsspp_software_rendering" label="Software Rendering" default="disabled" description="Slow, accurate. Core restart required.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="ppsspp_internal_resolution" label="Rendering Resolution" default="480x272">
+	<option key="ppsspp_internal_resolution" label="Rendering Resolution" default="480x272" description="Core restart required with Vulkan.">
 		<value id="480x272" label="1x (480x272)" />
 		<value id="960x544" label="2x (960x544)" />
 		<value id="1440x816" label="3x (1440x816)" />
@@ -96,13 +96,13 @@
 		<value id="4320x2448" label="9x (4320x2448)" />
 		<value id="4800x2720" label="10x (4800x2720)" />
 	</option>
-	<option key="ppsspp_mulitsample_level" label="MSAA Antialiasing" default="Disabled">
+	<option key="ppsspp_mulitsample_level" label="MSAA Antialiasing" default="Disabled" description="Vulkan only. Core restart required.">
 		<value id="Disabled" label="Disabled" />
 		<value id="x2" label="x2" />
 		<value id="x4" label="x4" />
 		<value id="x8" label="x8" />
 	</option>
-	<option key="ppsspp_cropto16x9" label="Crop to 16x9" default="enabled">
+	<option key="ppsspp_cropto16x9" label="Crop to 16x9" default="enabled" description="Remove one line from top and bottom to get exact 16:9. Core restart required with Vulkan.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
@@ -125,15 +125,15 @@
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="ppsspp_frame_duplication" label="Render Duplicate Frames to 60 Hz" default="enabled">
+	<option key="ppsspp_frame_duplication" label="Render Duplicate Frames to 60 Hz" default="enabled" description="Can make framerate smoother in games that run at lower framerates.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="ppsspp_detect_vsync_swap_interval" label="Detect Frame Rate Changes" default="disabled">
+	<option key="ppsspp_detect_vsync_swap_interval" label="Detect Frame Rate Changes" default="disabled" description="Notify frontend.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="ppsspp_inflight_frames" label="Buffer Graphics Commands" default="Up to 2">
+	<option key="ppsspp_inflight_frames" label="Buffer Graphics Commands" default="Up to 2" description="GL/Vulkan only, slower, less lag, restart.">
 		<value id="No buffer" label="No buffer" />
 		<value id="Up to 1" label="Up to 1" />
 		<value id="Up to 2" label="Up to 2" />
@@ -146,7 +146,7 @@
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="ppsspp_analog_deadzone" label="Analog Deadzone" default="0.0">
+	<option key="ppsspp_analog_deadzone" label="Analog Deadzone" default="0.0" description="Additional deadzone to apply after frontend input.">
 		<value id="0.0" label="0%" />
 		<value id="0.05" label="5%" />
 		<value id="0.10" label="10%" />
@@ -159,7 +159,7 @@
 		<value id="0.45" label="45%" />
 		<value id="0.50" label="50%" />
 	</option>
-	<option key="ppsspp_analog_sensitivity" label="Analog Axis Scale" default="1.00">
+	<option key="ppsspp_analog_sensitivity" label="Analog Axis Scale" default="1.00" description="Additional sensitivity factor to apply after frontend input.">
 		<value id="1.00" label="1.00" />
 		<value id="1.01" label="1.01" />
 		<value id="1.02" label="1.02" />
@@ -212,7 +212,7 @@
 		<value id="1.49" label="1.49" />
 		<value id="1.50" label="1.50" />
 	</option>
-	<option key="ppsspp_skip_buffer_effects" label="Skip Buffer Effects" default="disabled">
+	<option key="ppsspp_skip_buffer_effects" label="Skip Buffer Effects" default="disabled" description="Faster, but nothing may draw in some games.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
@@ -220,20 +220,20 @@
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="ppsspp_skip_gpu_readbacks" label="Skip GPU Readbacks" default="disabled">
+	<option key="ppsspp_skip_gpu_readbacks" label="Skip GPU Readbacks" default="disabled" description="Some games require GPU readbacks, so be careful.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="ppsspp_lazy_texture_caching" label="Lazy Texture Caching (Speedup)" default="disabled">
+	<option key="ppsspp_lazy_texture_caching" label="Lazy Texture Caching (Speedup)" default="disabled" description="Faster, but can cause text problems in a few games.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="ppsspp_spline_quality" label="Spline/Bezier Curves Quality" default="High">
+	<option key="ppsspp_spline_quality" label="Spline/Bezier Curves Quality" default="High" description="Only used by some games, controls smoothness of curves.">
 		<value id="Low" label="Low" />
 		<value id="Medium" label="Medium" />
 		<value id="High" label="High" />
 	</option>
-	<option key="ppsspp_lower_resolution_for_effects" label="Lower Resolution for Effects" default="disabled">
+	<option key="ppsspp_lower_resolution_for_effects" label="Lower Resolution for Effects" default="disabled" description="Reduces artifacts.">
 		<value id="disabled" label="disabled" />
 		<value id="Safe" label="Safe" />
 		<value id="Balanced" label="Balanced" />
@@ -243,11 +243,11 @@
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="ppsspp_software_skinning" label="Software Skinning" default="enabled">
+	<option key="ppsspp_software_skinning" label="Software Skinning" default="enabled" description="Combine skinned model draws on the CPU, faster in most games.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="ppsspp_hardware_tesselation" label="Hardware Tesselation" default="disabled">
+	<option key="ppsspp_hardware_tesselation" label="Hardware Tesselation" default="disabled" description="Uses hardware to make curves.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
@@ -257,18 +257,18 @@
 		<value id="bicubic" label="Bicubic" />
 		<value id="hybrid_bicubic" label="Hybrid + Bicubic" />
 	</option>
-	<option key="ppsspp_texture_scaling_level" label="Texture Upscaling Level" default="disabled">
+	<option key="ppsspp_texture_scaling_level" label="Texture Upscaling Level" default="disabled" description="CPU heavy, some scaling may be delayed to avoid stutter.">
 		<value id="disabled" label="disabled" />
 		<value id="2x" label="2x" />
 		<value id="3x" label="3x" />
 		<value id="4x" label="4x" />
 		<value id="5x" label="5x" />
 	</option>
-	<option key="ppsspp_texture_deposterize" label="Texture Deposterize" default="disabled">
+	<option key="ppsspp_texture_deposterize" label="Texture Deposterize" default="disabled" description="Fixes visual banding glitches in upscaled textures.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="ppsspp_texture_shader" label="Texture Shader" default="disabled">
+	<option key="ppsspp_texture_shader" label="Texture Shader" default="disabled" description="Vulkan only, overrides 'Texture Scaling Type'.">
 		<value id="disabled" label="disabled" />
 		<value id="2xBRZ" label="Tex2xBRZ" />
 		<value id="4xBRZ" label="Tex4xBRZ" />
@@ -287,7 +287,7 @@
 		<value id="Linear" label="Linear" />
 		<value id="Auto max quality" label="Auto max quality" />
 	</option>
-	<option key="ppsspp_smart_2d_texture_filtering" label="Smart 2D Texture Filtering" default="disabled">
+	<option key="ppsspp_smart_2d_texture_filtering" label="Smart 2D Texture Filtering" default="disabled" description="Gets rid of some visual artifacts caused by unnecessary texture filtering in some 2D games, by switching to nearest filtering.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>

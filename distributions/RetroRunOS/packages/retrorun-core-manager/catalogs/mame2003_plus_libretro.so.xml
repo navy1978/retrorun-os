@@ -1,27 +1,27 @@
 <?xml version="1.0"?>
-<coreOptions core="mame2003_plus_libretro.so" bytes="44698944" modified="1793878649000000000" extensions="zip" needFullpath="true" blockExtract="true" library="MAME 2003-Plus" version=" 363f640f" capture="init-only">
-	<option key="mame2003-plus_skip_disclaimer" label="Skip Disclaimer" default="disabled">
+<coreOptions core="mame2003_plus_libretro.so" bytes="41265064" modified="1794123727437097123" extensions="zip" needFullpath="true" blockExtract="true" library="MAME 2003-Plus" version=" 363f640f" capture="init-only">
+	<option key="mame2003-plus_skip_disclaimer" label="Skip Disclaimer" default="disabled" description="Bypasses a copyright warning from being displayed when loading content.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="mame2003-plus_skip_warnings" label="Skip Warnings" default="disabled">
+	<option key="mame2003-plus_skip_warnings" label="Skip Warnings" default="disabled" description="Bypasses a warning message from being displayed when loading content containing known issues.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="mame2003-plus_display_setup" label="Display MAME Menu" default="disabled">
+	<option key="mame2003-plus_display_setup" label="Display MAME Menu" default="disabled" description="Toggles the visibility of the internal MAME menu.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="mame2003-plus_mame_remapping" label="Legacy Remapping" default="enabled">
+	<option key="mame2003-plus_mame_remapping" label="Legacy Remapping" default="enabled" description="Restart core required. Enables MAME menu input remapping.">
 		<value id="enabled" label="enabled" />
 		<value id="disabled" label="disabled" />
 	</option>
-	<option key="mame2003-plus_autosave_hiscore" label="Autosave Hiscore" default="default">
+	<option key="mame2003-plus_autosave_hiscore" label="Autosave Hiscore" default="default" description="Recommended to use default which will save the hiscore when closing content. Recursively will save repeatedly the entire time during gameplay. Disabled will bypass the use of the hiscore.dat file entirely.">
 		<value id="default" label="default" />
 		<value id="recursively" label="recursively" />
 		<value id="disabled" label="disabled" />
 	</option>
-	<option key="mame2003-plus_nvram_bootstraps" label="NVRAM Bootstraps" default="enabled">
+	<option key="mame2003-plus_nvram_bootstraps" label="NVRAM Bootstraps" default="enabled" description="Used to automatically initialize games that otherwise require special startup procedures or configurations.">
 		<value id="enabled" label="enabled" />
 		<value id="disabled" label="disabled" />
 	</option>
@@ -33,26 +33,26 @@
 		<value id="enabled" label="enabled" />
 		<value id="disabled" label="disabled" />
 	</option>
-	<option key="mame2003-plus_xy_device" label="X-Y Device" default="mouse">
+	<option key="mame2003-plus_xy_device" label="X-Y Device" default="mouse" description="Selects a specific x-y coordinates input device to read.">
 		<value id="mouse" label="mouse" />
 		<value id="pointer" label="pointer" />
 		<value id="lightgun" label="lightgun" />
 		<value id="disabled" label="disabled" />
 	</option>
-	<option key="mame2003-plus_input_interface" label="Input Interface" default="simultaneous">
+	<option key="mame2003-plus_input_interface" label="Input Interface" default="simultaneous" description="Configures which input types are being read.">
 		<value id="simultaneous" label="simultaneous" />
 		<value id="retropad" label="retropad" />
 		<value id="keyboard" label="keyboard" />
 	</option>
-	<option key="mame2003-plus_four_way_emulation" label="4-Way Joystick Emulation on 8-Way Joysticks" default="disabled">
+	<option key="mame2003-plus_four_way_emulation" label="4-Way Joystick Emulation on 8-Way Joysticks" default="disabled" description="Emulates a joystick restricted to 4-way movement in 4-way games, either by ignoring diagonals altogether or simulating a joystick rotated by 45 degrees (in games like Q*bert).">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="mame2003-plus_crosshair_enabled" label="Show Lightgun Crosshairs" default="enabled">
+	<option key="mame2003-plus_crosshair_enabled" label="Show Lightgun Crosshairs" default="enabled" description="Displays a generic crosshair for each player.">
 		<value id="enabled" label="enabled" />
 		<value id="disabled" label="disabled" />
 	</option>
-	<option key="mame2003-plus_crosshair_appearance" label="Lightgun Crosshair Appearance" default="simple">
+	<option key="mame2003-plus_crosshair_appearance" label="Lightgun Crosshair Appearance" default="simple" description="Changes the appearance of the crosshairs for each player.">
 		<value id="simple" label="simple" />
 		<value id="enhanced" label="enhanced" />
 	</option>
@@ -60,35 +60,35 @@
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="mame2003-plus_dial_swap_xy" label="Swap X and Y Dial Axis" default="disabled">
+	<option key="mame2003-plus_dial_swap_xy" label="Swap X and Y Dial Axis" default="disabled" description="When enabled, the X axis will be returned for the Y axis and vice versa. This is useful when the device is improperly wired or the device does not support this feature in software.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="mame2003-plus_cheat_input_ports" label="Dip Switch/Cheat Input Ports" default="disabled">
+	<option key="mame2003-plus_cheat_input_ports" label="Dip Switch/Cheat Input Ports" default="disabled" description="Used to display fake dip switches and input control options within the MAME menu when available.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="mame2003-plus_override_ad_stick" label="Use Lightgun as an Analog Stick" default="disabled">
+	<option key="mame2003-plus_override_ad_stick" label="Use Lightgun as an Analog Stick" default="disabled" description="Restart core required. Allows the input from a lightgun to override games which use analog sticks.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="mame2003-plus_input_toggle" label="Allow Input Button to Act as a Toggle Switch" default="enabled">
+	<option key="mame2003-plus_input_toggle" label="Allow Input Button to Act as a Toggle Switch" default="enabled" description="Disable to use actual hardware such as a fixed position high/low shifter.">
 		<value id="enabled" label="enabled" />
 		<value id="disabled" label="disabled" />
 	</option>
-	<option key="mame2003-plus_digital_joy_centering" label="Center Joystick Axis for Digital Controls" default="enabled">
+	<option key="mame2003-plus_digital_joy_centering" label="Center Joystick Axis for Digital Controls" default="enabled" description="Emulates the center position of an analog joystick when using digital controls. Automatically returns the center position when no direction is being applied.">
 		<value id="enabled" label="enabled" />
 		<value id="disabled" label="disabled" />
 	</option>
-	<option key="mame2003-plus_use_samples" label="Use Samples" default="enabled">
+	<option key="mame2003-plus_use_samples" label="Use Samples" default="enabled" description="Restart core required. Allow audio sample files to be loaded when provided in the samples directory.">
 		<value id="enabled" label="enabled" />
 		<value id="disabled" label="disabled" />
 	</option>
-	<option key="mame2003-plus_use_alt_sound" label="Use CD Soundtrack" default="disabled">
+	<option key="mame2003-plus_use_alt_sound" label="Use CD Soundtrack" default="disabled" description="Restart core required. Replace original hardware sounds with optional audio sample files when provided in the samples directory.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="mame2003-plus_sample_rate" label="Sample Rate" default="48000">
+	<option key="mame2003-plus_sample_rate" label="Sample Rate" default="48000" description="Number of audio samples taken per second. Higher rates provide better quality audio.">
 		<value id="8000" label="8000 Hz" />
 		<value id="11025" label="11025 Hz" />
 		<value id="22050" label="22050 Hz" />
@@ -96,7 +96,7 @@
 		<value id="44100" label="44100 Hz" />
 		<value id="48000" label="48000 Hz" />
 	</option>
-	<option key="mame2003-plus_brightness" label="Brightness" default="1.0">
+	<option key="mame2003-plus_brightness" label="Brightness" default="1.0" description="Modifies the brightness level being used.">
 		<value id="0.2" label="0.2" />
 		<value id="0.3" label="0.3" />
 		<value id="0.4" label="0.4" />
@@ -117,7 +117,7 @@
 		<value id="1.9" label="1.9" />
 		<value id="2.0" label="2.0" />
 	</option>
-	<option key="mame2003-plus_gamma" label="Gamma Correction" default="1.0">
+	<option key="mame2003-plus_gamma" label="Gamma Correction" default="1.0" description="Modifies the gamma level being used.">
 		<value id="0.5" label="0.5" />
 		<value id="0.6" label="0.6" />
 		<value id="0.7" label="0.7" />
@@ -135,11 +135,11 @@
 		<value id="1.9" label="1.9" />
 		<value id="2.0" label="2.0" />
 	</option>
-	<option key="mame2003-plus_tate_mode" label="TATE Mode" default="disabled">
+	<option key="mame2003-plus_tate_mode" label="TATE Mode" default="disabled" description="When enabled, the display will be rotated to the orientation used by actual hardware.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="mame2003-plus_frameskip" label="Frameskip" default="disabled">
+	<option key="mame2003-plus_frameskip" label="Frameskip" default="disabled" description="Skips a number of frames from being displayed. Can be used to squeeze performance out of lower spec platforms.">
 		<value id="disabled" label="disabled" />
 		<value id="1" label="1" />
 		<value id="2" label="2" />
@@ -156,11 +156,11 @@
 		<value id="auto_aggressive" label="auto aggressive" />
 		<value id="auto_max" label="auto max" />
 	</option>
-	<option key="mame2003-plus_display_artwork" label="Display Artwork" default="enabled">
+	<option key="mame2003-plus_display_artwork" label="Display Artwork" default="enabled" description="Restart core required. Used to display custom artwork when available.">
 		<value id="enabled" label="enabled" />
 		<value id="disabled" label="disabled" />
 	</option>
-	<option key="mame2003-plus_art_resolution" label="Artwork Resolution Multiplier" default="1">
+	<option key="mame2003-plus_art_resolution" label="Artwork Resolution Multiplier" default="1" description="Restart core required. Increases the artwork resolution by the selected multiplier value.">
 		<value id="1" label="1" />
 		<value id="2" label="2" />
 		<value id="3" label="3" />
@@ -170,7 +170,7 @@
 		<value id="7" label="7" />
 		<value id="8" label="8" />
 	</option>
-	<option key="mame2003-plus_art_overlay_opacity" label="Artwork Hardcoded Overlay Opacity" default="default">
+	<option key="mame2003-plus_art_overlay_opacity" label="Artwork Hardcoded Overlay Opacity" default="default" description="Restart core required.">
 		<value id="default" label="default" />
 		<value id="0" label="0" />
 		<value id="1" label="1" />
@@ -201,7 +201,7 @@
 		<value id="50" label="50" />
 		<value id="70" label="70" />
 	</option>
-	<option key="mame2003-plus_vector_resolution" label="Vector Resolution" default="1024x768">
+	<option key="mame2003-plus_vector_resolution" label="Vector Resolution" default="1024x768" description="Restart core required.">
 		<value id="640x480" label="640x480" />
 		<value id="1024x768" label="1024x768" />
 		<value id="1280x960" label="1280x960" />
@@ -214,7 +214,7 @@
 		<value id="enabled" label="enabled" />
 		<value id="disabled" label="disabled" />
 	</option>
-	<option key="mame2003-plus_vector_beam_width" label="Vector Beam Width" default="2">
+	<option key="mame2003-plus_vector_beam_width" label="Vector Beam Width" default="2" description="Only used with antialiasing.">
 		<value id="1" label="1" />
 		<value id="1.2" label="1.2" />
 		<value id="1.4" label="1.4" />
@@ -258,7 +258,7 @@
 		<value id="2.5" label="2.5" />
 		<value id="3" label="3" />
 	</option>
-	<option key="mame2003-plus_neogeo_bios" label="Specify Neo Geo BIOS" default="default">
+	<option key="mame2003-plus_neogeo_bios" label="Specify Neo Geo BIOS" default="default" description="Restart core required. Select alternative bios files.">
 		<value id="default" label="default" />
 		<value id="euro" label="euro" />
 		<value id="euro-s1" label="euro-s1" />
@@ -276,7 +276,7 @@
 		<value id="debug" label="debug" />
 		<value id="asia-aes" label="asia-aes" />
 	</option>
-	<option key="mame2003-plus_stv_bios" label="Specify Sega ST-V BIOS" default="default">
+	<option key="mame2003-plus_stv_bios" label="Specify Sega ST-V BIOS" default="default" description="Restart core required. Select alternative bios files.">
 		<value id="default" label="default" />
 		<value id="japan" label="japan" />
 		<value id="japana" label="japana" />
@@ -285,7 +285,7 @@
 		<value id="taiwan" label="taiwan" />
 		<value id="europe" label="europe" />
 	</option>
-	<option key="mame2003-plus_cpu_clock_scale" label="CPU Clock Scale" default="default">
+	<option key="mame2003-plus_cpu_clock_scale" label="CPU Clock Scale" default="default" description="Used to under or over clock the emulated CPU by a specified percentage.">
 		<value id="default" label="default" />
 		<value id="25" label="25%" />
 		<value id="30" label="30%" />
