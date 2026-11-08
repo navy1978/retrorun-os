@@ -1,5 +1,5 @@
 PKG_NAME="retrorun"
-PKG_VERSION="3df7cbee19899aa5836f19e7e5e4d8e09ee127ed"
+PKG_VERSION="8aea716d4c6f3299e2f5362a271b833fd6f75fd2"
 PKG_LICENSE="GPLv2"
 PKG_SITE="https://github.com/navy1978/retrorun"
 PKG_URL="${PKG_SITE}.git"
