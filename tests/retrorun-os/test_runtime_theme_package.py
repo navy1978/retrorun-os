@@ -9,7 +9,7 @@ class RuntimeThemePackageTests(unittest.TestCase):
         pin,branch,deps=subprocess.check_output(['bash','-ec',script,'recipe',str(RECIPE)],text=True).splitlines()
         self.assertRegex(pin,r'^[0-9a-f]{40}$')
         self.assertEqual(branch,'fix/n64-threaded-input')
-        self.assertFalse(list((RECIPE.parent/'patches').glob('*.patch')), 'Pinned runtime already contains the old OS patches')
+        self.assertEqual({p.name for p in (RECIPE.parent/'patches').glob('*.patch')}, {'010-tate-arcade-orientation.patch'}, 'Only the new TATE fix may be applied; the historical patch stack is already in the pinned branch')
         self.assertIn('SDL2',deps.split());self.assertIn('openal-soft',deps.split());self.assertIn('libevdev',deps.split())
         self.assertIn('PLATFORM=linux-sdl2',RECIPE.read_text());self.assertIn('PLATFORM=linux-go2',RECIPE.read_text())
     def test_installs_sdl_under_standard_runtime_name(self):

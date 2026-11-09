@@ -23,13 +23,13 @@ if [ -f /usr/config/retrorun/retrorun.cfg ] && [ -f /storage/.config/retrorun/re
   /usr/lib/retrorun-os/merge-core-defaults /usr/config/retrorun/retrorun.cfg /storage/.config/retrorun/retrorun.cfg
 fi
 # Extend only known factory defaults, preserving custom profiles and core paths.
-if [ ! -e /storage/.config/retrorun-launcher/.system-profiles-v4 ] &&
+if [ ! -e /storage/.config/retrorun-launcher/.system-profiles-v5 ] &&
    [ -f /storage/.config/retrorun-launcher/es_systems.cfg ]; then
   /usr/bin/retrorun-library-service --operation upgrade-systems \
     --systems /usr/config/retrorun-launcher/es_systems.cfg \
     --config /storage/.config/retrorun-launcher/es_systems.cfg \
     --baseline /usr/share/retrorun-os/system-profile-baseline.xml
-  touch /storage/.config/retrorun-launcher/.system-profiles-v4
+  touch /storage/.config/retrorun-launcher/.system-profiles-v5
 fi
 
 if [ ! -f /storage/.ssh/authorized_keys ]; then

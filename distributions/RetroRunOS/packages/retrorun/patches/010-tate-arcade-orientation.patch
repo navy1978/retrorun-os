@@ -1,0 +1,152 @@
+diff --git a/src/video/aspect_viewport.h b/src/video/aspect_viewport.h
+index d8c418b..c9e5b48 100644
+--- a/src/video/aspect_viewport.h
++++ b/src/video/aspect_viewport.h
+@@ -29,8 +29,9 @@ inline AspectViewport fitAspect(int width,int height,float aspect){
+ inline bool fitNativePanel(bool nativePanel,bool tate,int displayWidth,int displayHeight,
+                            float requested,float core,int frameWidth,int frameHeight,
+                            AspectViewport& result){
+-    if(!nativePanel || tate)return false;
+-    result=fitAspect(displayWidth,displayHeight,resolvedAspect(requested,core,frameWidth,frameHeight));
++    if(!nativePanel)return false;
++    const float aspect=resolvedAspect(requested,core,frameWidth,frameHeight);
++    result=fitAspect(displayWidth,displayHeight,tate?1.f/aspect:aspect);
+     return true;
+ }
+ }
+diff --git a/src/video/video-helper.cpp b/src/video/video-helper.cpp
+index e406727..ddb3522 100755
+--- a/src/video/video-helper.cpp
++++ b/src/video/video-helper.cpp
+@@ -223,9 +223,13 @@ rr_rotation_t getRotation()
+     // SET_ROTATION is declined by this frontend. MAME 2003-Plus consequently
+     // rotates its software frame internally; applying the legacy portrait
+     // quarter-turn here rotates it twice. Keep only the panel transform when
+-    // the user has not explicitly requested Tate.
+-    if(!isTate() && coreName=="MAME 2003-Plus")
+-        return hasDeviceRotatedScreen()?RR_ROTATION_DEGREES_0:RR_ROTATION_DEGREES_270;
++    // the user has not explicitly requested Tate. Explicit Tate adds just one
++    // quarter-turn to that already-oriented frame, as for landscape games.
++    if(coreName=="MAME 2003-Plus") {
++        if(!isTate())return hasDeviceRotatedScreen()?RR_ROTATION_DEGREES_0:RR_ROTATION_DEGREES_270;
++        if(tateState==REVERSED)return hasDeviceRotatedScreen()?RR_ROTATION_DEGREES_90:RR_ROTATION_DEGREES_0;
++        return hasDeviceRotatedScreen()?RR_ROTATION_DEGREES_270:RR_ROTATION_DEGREES_180;
++    }
+ 
+     if (isGameVertical) // portrait
+     {
+diff --git a/src/video/video.cpp b/src/video/video.cpp
+index cc0de2e..8febffb 100755
+--- a/src/video/video.cpp
++++ b/src/video/video.cpp
+@@ -649,7 +649,7 @@ void prepareScreen(int width, int height, bool apply_pixel_perfect)
+     // Native panels must fit both landscape and portrait games. The legacy
+     // portrait branch left a zero viewport when core/display ratios were equal.
+     rr::AspectViewport viewport;
+-    if(rr::fitNativePanel(hasDeviceRotatedScreen(),isTate(),
++    if(rr::fitNativePanel(hasDeviceRotatedScreen() && (!isTate() || coreName=="MAME 2003-Plus" || coreName=="FinalBurn Neo"),isTate(),
+             rr_display_width_get(display),rr_display_height_get(display),
+             aspect_ratio,game_aspect_ratio,width,height,viewport)){
+         aspect_ratio=rr::resolvedAspect(aspect_ratio,game_aspect_ratio,width,height);
+diff --git a/tests/Makefile b/tests/Makefile
+index 9f8f298..a7465f0 100644
+--- a/tests/Makefile
++++ b/tests/Makefile
+@@ -69,6 +69,7 @@ run: all
+ 	./pending_video_updates_test
+ 	./aspect_viewport_test
+ 	python3 portrait_rotation_test.py
++	python3 tate_input_test.py
+ 	./openal_prebuffer_test
+ 	./go2_crt_test
+ 	./go2_scanlines_test
+diff --git a/tests/aspect_viewport_test.cpp b/tests/aspect_viewport_test.cpp
+index e8fe8c7..3e9f73f 100644
+--- a/tests/aspect_viewport_test.cpp
++++ b/tests/aspect_viewport_test.cpp
+@@ -11,7 +11,12 @@ int main(){
+  assert(native.width==640 && native.height==360);
+  assert(rr::fitNativePanel(true,false,640,480,0,4.f/3.f,384,224,native));
+  assert(native.width==640 && native.height==480);
+- assert(!rr::fitNativePanel(true,true,640,480,0,.75f,224,384,native));
++ assert(rr::fitNativePanel(true,true,640,480,0,.75f,224,384,native));
++ assert(native.x==0 && native.y==0 && native.width==640 && native.height==480);
++ assert(rr::fitNativePanel(true,true,640,480,0,224.f/384.f,224,384,native));
++ assert(native.width==640 && native.height==373 && native.y==53);
++ assert(rr::fitNativePanel(true,true,640,480,0,4.f/3.f,384,224,native));
++ assert(native.width==360 && native.height==480 && native.x==140);
+  assert(!rr::fitNativePanel(false,false,640,480,0,.75f,224,384,native));
+  const auto dosMenu=rr::fitAspect(640,480,768.f/528.f);assert(dosMenu.x==0 && dosMenu.y==20 && dosMenu.width==640 && dosMenu.height==440);
+  const auto nes=rr::fitAspect(640,480,rr::resolvedAspect(0,8.f/7.f,256,224));
+diff --git a/tests/portrait_rotation_test.py b/tests/portrait_rotation_test.py
+index 0f07adf..80730c4 100644
+--- a/tests/portrait_rotation_test.py
++++ b/tests/portrait_rotation_test.py
+@@ -27,10 +27,15 @@ int main(){
+  isGameVertical=true;native=false;
+  assert(getRotation()==RR_ROTATION_DEGREES_270); // Existing panel transform.
+  native=true;tateState=ENABLED;
+- assert(getRotation()==RR_ROTATION_DEGREES_180);
+- tateState=REVERSED;assert(getRotation()==RR_ROTATION_DEGREES_0);
++ assert(getRotation()==RR_ROTATION_DEGREES_270);
++ tateState=REVERSED;assert(getRotation()==RR_ROTATION_DEGREES_90);
++ native=false;assert(getRotation()==RR_ROTATION_DEGREES_0);
++ tateState=ENABLED;assert(getRotation()==RR_ROTATION_DEGREES_180);
++ native=true;
+  tateState=DISABLED;coreName="FinalBurn Neo";
+- assert(getRotation()==RR_ROTATION_DEGREES_270); // Unrelated cores unchanged.
++ assert(getRotation()==RR_ROTATION_DEGREES_270); // Existing FBNeo orientation.
++ tateState=ENABLED;assert(getRotation()==RR_ROTATION_DEGREES_180);
++ tateState=REVERSED;assert(getRotation()==RR_ROTATION_DEGREES_0);
+ }
+ '''
+ with tempfile.TemporaryDirectory(prefix='rr-portrait-rotation-') as temporary:
+@@ -38,4 +43,7 @@ with tempfile.TemporaryDirectory(prefix='rr-portrait-rotation-') as temporary:
+     cpp.write_text(fixture+body+checks)
+     subprocess.run([os.environ.get('CXX','c++'),'-std=c++17',str(cpp),'-o',str(binary)],check=True)
+     subprocess.run([str(binary)],check=True)
++    cpp.write_text('#define RR_PLATFORM_SDL\n'+fixture+body+r'int main(){coreName="MAME 2003-Plus";isGameVertical=true;assert(getRotation()==RR_ROTATION_DEGREES_0);tateState=ENABLED;assert(getRotation()==RR_ROTATION_DEGREES_90);tateState=REVERSED;assert(getRotation()==RR_ROTATION_DEGREES_270);}')
++    subprocess.run([os.environ.get('CXX','c++'),'-std=c++17',str(cpp),'-o',str(binary)],check=True)
++    subprocess.run([str(binary)],check=True)
+ print('Actual GO2 rotation: MAME portrait/landscape, panel transforms, Tate and unrelated cores passed')
+--- /dev/null
++++ b/tests/tate_input_test.py
+@@ -0,0 +1,38 @@
++"""Exercise the actual digital and analog-to-digital TATE mappings."""
++from pathlib import Path
++import os,subprocess,tempfile
++source=(Path(__file__).resolve().parents[1]/'src/input/input.cpp').read_text()
++def body(start,end):return source[source.index(start):source.index(end,source.index(start))]
++functions=body('static bool analogToDigitalDirectionPressed','bool input_exit_requested')+body('rr_button_state_t getInputUp()','rr_button_state_t getInputA()')
++fixture=r'''
++#include <cassert>
++enum {DISABLED,ENABLED,REVERSED};int tateState=DISABLED;
++bool isTate(){return tateState!=DISABLED;}
++struct rr_thumb_t{float x,y;};
++using rr_button_state_t=int;int physical=0;void* gamepadState=nullptr;
++int upButton=1,downButton=2,leftButton=3,rightButton=4;
++enum {RETRO_DEVICE_ID_JOYPAD_UP=1,RETRO_DEVICE_ID_JOYPAD_DOWN,RETRO_DEVICE_ID_JOYPAD_LEFT,RETRO_DEVICE_ID_JOYPAD_RIGHT};
++int rr_input_state_button_get(void*,int button){return button==physical;}
++'''
++checks=r'''
++int main(){
++ for(int mode:{DISABLED,ENABLED,REVERSED}){
++  tateState=mode;
++  const int expected[3][4]={{1,2,3,4},{3,4,2,1},{4,3,1,2}};
++  for(int direction=1;direction<=4;++direction){
++   physical=expected[mode][direction-1];
++   int digital=direction==1?getInputUp():direction==2?getInputDown():direction==3?getInputLeft():getInputRight();
++   assert(digital);
++   rr_thumb_t thumb{physical==3?-1.f:physical==4?1.f:0.f,physical==1?-1.f:physical==2?1.f:0.f};
++   assert(analogToDigitalDirectionPressed(thumb,direction));
++   assert(!analogToDigitalDirectionPressed({-thumb.x,-thumb.y},direction));
++  }
++ }
++}
++'''
++with tempfile.TemporaryDirectory() as temporary:
++ cpp=Path(temporary)/'input.cpp';binary=Path(temporary)/'input'
++ cpp.write_text('#include <initializer_list>\n'+fixture+functions+checks)
++ subprocess.run([os.environ.get('CXX','c++'),'-std=c++17',str(cpp),'-o',str(binary)],check=True)
++ subprocess.run([str(binary)],check=True)
++print('Actual D-pad/analog direction mappings agree for normal, TATE and reverse TATE')

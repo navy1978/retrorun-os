@@ -91,7 +91,24 @@ else:
     require('/usr/bin/rclone')
     require('/usr/share/licenses/rclone/upstream-README.txt')
     require('/usr/bin/retrorun-manual-viewer')
-    require('/usr/lib/libretrorun-frontend-backend.so.4')
+    require('/usr/bin/retrorun-arcade-check')
+    for core in ('fbneo_libretro.so','mame2003_plus_libretro.so'):
+        require('/usr/share/retrorun-arcade-check/'+core+'/index.xml')
+        require('/usr/share/retrorun-arcade-check/'+core+'/records.bin')
+        index = target('/usr/share/retrorun-arcade-check/'+core+'/index.xml')
+        records = target('/usr/share/retrorun-arcade-check/'+core+'/records.bin')
+        binary = target('/system/cores/'+core)
+        if index and records and binary:
+            try:
+                metadata = ET.parse(index).getroot()
+                if (metadata.tag != 'arcadeDat' or metadata.get('version') != '1'
+                    or metadata.get('core') != core or not metadata.get('revision')
+                    or metadata.get('coreSha256') != hashlib.sha256(binary.read_bytes()).hexdigest()
+                    or metadata.get('dataSha256') != hashlib.sha256(records.read_bytes()).hexdigest()):
+                    errors.append('Arcade DAT/core identity mismatch: '+core)
+            except (OSError, ET.ParseError):
+                errors.append('Invalid arcade DAT index: '+core)
+    require('/usr/lib/libretrorun-frontend-backend.so.5')
     for path in (
         '/usr/share/retrorun-launcher/freegames/catalog.json',
         '/usr/share/retrorun-launcher/demoscene/catalog.json',

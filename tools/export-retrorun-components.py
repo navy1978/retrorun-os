@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export a clean launcher Git revision and update its seven OS source pins."""
+"""Export a clean launcher Git revision and update its eight OS source pins."""
 import argparse
 import hashlib
 import io
@@ -75,8 +75,8 @@ def main():
         text = re.sub(r'^PKG_VERSION="[^"]+"', f'PKG_VERSION="{version}"', text, flags=re.M)
         text = re.sub(r'^PKG_SHA256="[^"]+"', f'PKG_SHA256="{checksum}"', text, flags=re.M)
         recipes.append((recipe, text))
-    if len(recipes) != 7:
-        parser.error(f'expected seven component recipes, found {len(recipes)}')
+    if len(recipes) != 8:
+        parser.error(f'expected eight component recipes, found {len(recipes)}')
     if destination.exists() and destination.read_bytes() != payload:
         parser.error(f'existing archive differs: {destination}')
     destination.write_bytes(payload)

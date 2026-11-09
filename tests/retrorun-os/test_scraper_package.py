@@ -46,4 +46,5 @@ class ScraperPackageTests(unittest.TestCase):
         self.assertIn('-DRETRORUN_BUILD_SCRAPER=OFF',options)
         self.assertFalse({'curl','openssl','zlib','retrorun-scraper'} & set(deps.split()))
         system = (ROOT/'distributions/RetroRunOS/packages/retrorun-system/package.mk').read_text()
-        self.assertIn('retrorun-launcher retrorun-scraper',system)
+        deps, _, _ = fields(ROOT/'distributions/RetroRunOS/packages/retrorun-system/package.mk')
+        self.assertTrue({'retrorun-launcher','retrorun-scraper','retrorun-arcade-check'} <= set(deps.split()))

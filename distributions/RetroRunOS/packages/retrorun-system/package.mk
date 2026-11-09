@@ -4,7 +4,7 @@ PKG_LICENSE="GPL-2.0-or-later"
 PKG_TOOLCHAIN="manual"
 # Kernel exFAT support is built in. Prepare the small native format/check tools
 # without enabling the inherited EXFAT option's second, overlapping tool suite.
-PKG_DEPENDS_TARGET="toolchain mpv rclone retrorun retrorun-launcher retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ntfs-3g_ntfsprogs ${RETRORUN_CORES}"
+PKG_DEPENDS_TARGET="toolchain mpv rclone retrorun retrorun-launcher retrorun-arcade-check retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ntfs-3g_ntfsprogs ${RETRORUN_CORES}"
 PKG_LONGDESC="Minimal RetroRun OS configuration and boot integration"
 PKG_NEED_UNPACK="${PKG_DIR}/sources ${DISTRO_DIR}/${DISTRO}/cores-base.conf ${DISTRO_DIR}/${DISTRO}/options ${ROOT}/tools/generate-retrorun-systems.py ${ROOT}/tools/prepare-retrorun-core-options.py ${ROOT}/tools/prepare-retrorun-core-defaults.py ${ROOT}/packages/games/tools/retrorun/retrorun.cfg ${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs"
 configure_target() { :; }
@@ -39,6 +39,31 @@ post_install() {
     [ ! -f "${core}" ] || mv "${core}" "${INSTALL}/system/cores/"
   done
   rmdir "${INSTALL}/usr/lib/libretro"
+  # Cores are already stripped by their package builds: bind official DATs to
+  # these exact installed bytes, never to a generic core filename/version label.
+  for package in fbneo mame2003-plus; do
+    source="$(get_build_dir "${package}")"
+    revision="$(get_pkg_version "${package}")"
+    if [ "${package}" = fbneo ]; then
+      core=fbneo_libretro.so
+      dat="${source}/dats/FinalBurn Neo (ClrMame Pro XML, Arcade only).dat"
+      url="https://github.com/libretro/FBNeo/tree/${revision}/dats"
+    else
+      core=mame2003_plus_libretro.so
+      dat="${source}/metadata/mame2003-plus.xml"
+      url="https://github.com/libretro/mame2003-plus-libretro/blob/${revision}/metadata/mame2003-plus.xml"
+    fi
+    "${TOOLCHAIN}/bin/python3" "${SYSROOT_PREFIX}/usr/lib/retrorun-build/compile-arcade-dat.py" \
+      --dat "${dat}" --core "${INSTALL}/system/cores/${core}" \
+      --out "${INSTALL}/usr/share/retrorun-arcade-check/${core}" \
+      --revision "${revision}" --source-url "${url}" \
+      || die "Cannot bind official arcade DAT to installed ${core}"
+    mkdir -p "${INSTALL}/usr/share/licenses/retrorun-arcade-check/dats"
+    cp "${source}/LICENSE.md" "${INSTALL}/usr/share/licenses/retrorun-arcade-check/dats/${package}-LICENSE.md"
+    if [ "${package}" = fbneo ]; then
+      cp "${source}/src/license.txt" "${INSTALL}/usr/share/licenses/retrorun-arcade-check/dats/fbneo-license.txt"
+    fi
+  done
   "${TOOLCHAIN}/bin/python3" "${ROOT}/tools/prepare-retrorun-core-options.py" \
     "${INSTALL}" "${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs" \
     || die "RetroRun core option catalogs do not match installed cores"
