@@ -1,20 +1,11 @@
 --- a/video/decode/vd_lavc.c
 +++ b/video/decode/vd_lavc.c
-@@ -347,7 +347,9 @@
-                 // Usually we want to prefer using hw_frames_ctx for true
-                 // hwaccels only, but we actually don't have any way to detect
-                 // those, so always use hw_frames_ctx if offered.
+@@ -350 +350,3 @@
 -                if (cfg->methods & AV_CODEC_HW_CONFIG_METHOD_HW_FRAMES_CTX) {
 +                if ((cfg->methods & AV_CODEC_HW_CONFIG_METHOD_HW_FRAMES_CTX) &&
 +                    !(wrapper && strcmp(wrapper, "rkmpp") == 0 &&
 +                      (cfg->methods & AV_CODEC_HW_CONFIG_METHOD_HW_DEVICE_CTX))) {
-                     info.use_hw_frames = true;
-                 } else {
-                     info.use_hw_device = true;
-@@ -446,6 +448,17 @@
- 
-         const struct mp_hwdec_ctx *hw_ctx =
-             hwdec_devices_get_by_imgfmt(ctx->hwdec_devs, imgfmt);
+@@ -448,0 +451,11 @@
 +        if (hw_ctx && hwdec->codec->wrapper_name &&
 +            strcmp(hwdec->codec->wrapper_name, "rkmpp") == 0) {
 +            AVHWDeviceContext *render_dev = (void *)hw_ctx->av_device_ref->data;
@@ -26,6 +17,3 @@
 +                return ref;
 +            }
 +        }
-         return hw_ctx ? av_buffer_ref(hw_ctx->av_device_ref) : NULL;
-     }
- 
