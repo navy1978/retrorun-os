@@ -1,0 +1,31 @@
+--- a/video/decode/vd_lavc.c
++++ b/video/decode/vd_lavc.c
+@@ -347,7 +347,9 @@
+                 // Usually we want to prefer using hw_frames_ctx for true
+                 // hwaccels only, but we actually don't have any way to detect
+                 // those, so always use hw_frames_ctx if offered.
+-                if (cfg->methods & AV_CODEC_HW_CONFIG_METHOD_HW_FRAMES_CTX) {
++                if ((cfg->methods & AV_CODEC_HW_CONFIG_METHOD_HW_FRAMES_CTX) &&
++                    !(wrapper && strcmp(wrapper, "rkmpp") == 0 &&
++                      (cfg->methods & AV_CODEC_HW_CONFIG_METHOD_HW_DEVICE_CTX))) {
+                     info.use_hw_frames = true;
+                 } else {
+                     info.use_hw_device = true;
+@@ -446,6 +448,17 @@
+ 
+         const struct mp_hwdec_ctx *hw_ctx =
+             hwdec_devices_get_by_imgfmt(ctx->hwdec_devs, imgfmt);
++        if (hw_ctx && hwdec->codec->wrapper_name &&
++            strcmp(hwdec->codec->wrapper_name, "rkmpp") == 0) {
++            AVHWDeviceContext *render_dev = (void *)hw_ctx->av_device_ref->data;
++            if (render_dev->type != hwdec->lavc_device) {
++                /* The renderer imports DRM PRIME images, while the newer
++                 * MPP codec owns a distinct RKMPP decoder device. */
++                AVBufferRef *ref = NULL;
++                av_hwdevice_ctx_create(&ref, hwdec->lavc_device, NULL, NULL, 0);
++                return ref;
++            }
++        }
+         return hw_ctx ? av_buffer_ref(hw_ctx->av_device_ref) : NULL;
+     }
+ 
