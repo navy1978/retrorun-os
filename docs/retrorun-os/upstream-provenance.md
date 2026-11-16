@@ -1,7 +1,10 @@
 # Upstream provenance and cleanup — 1.0.0-rc.1
 
-RetroRun OS is a distinct product, with its own SDL2 frontend, runtime integration
-and service packages. It is not a clean-room rewrite of the entire operating system.
+RetroRun OS is derived from [AmberELEC](https://github.com/AmberELEC/AmberELEC),
+including its Linux build system, package infrastructure and Rockchip/RG351MP
+hardware integration. AmberELEC is the technical foundation of this distribution.
+RetroRun OS supplies its own SDL2 frontend, runtime integration and selected
+service packages. Maintenance and releases are handled by the RetroRun OS project.
 
 ## Removed or corrected product leftovers
 
@@ -34,8 +37,8 @@ Do not blindly delete every AmberELEC filename/string. Some are functional paths
 source URLs, patch contexts or copyright notices. Unselected global package recipes have been removed using the evaluated RG351MP
 dependency closure, including host/bootstrap/unpack dependencies. See
 [package audit](package-audit.md). Source-tree size and installed-image size are
-reported separately. The RC image passed automated root/dependency checks; fresh-card hardware
-validation remains pending.
+reported separately. RC candidates pass automated root/dependency checks, while
+each changed image still needs its own fresh-card hardware acceptance.
 
 ## Attribution and Git
 

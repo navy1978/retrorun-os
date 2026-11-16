@@ -85,15 +85,16 @@ if [ "${PKG_NAME}" = libsamplerate ]; then
 fi
 
 if [ "${PKG_NAME}" = linux ]; then
-  PKG_NEED_UNPACK+=" ${ROOT}/packages/sysutils/util-linux ${ROOT}/packages/virtual/initramfs"
+  PKG_NEED_UNPACK+=" ${ROOT}/packages/sysutils/util-linux ${ROOT}/packages/virtual/initramfs ${DISTRO_DIR}/${DISTRO}/splash ${ROOT}/tools/prepare-retrorun-splash.py"
 fi
 if [ "${PKG_NAME}" = linux ] && [ -n "${RETRORUN_OS_SDK}" ]; then
   # The compiler runtime is part of the built-in initramfs as well as SYSTEM.
   PKG_NEED_UNPACK+=" ${DISTRO_DIR}/${DISTRO}/packages/glibc"
 fi
 if [ "${PKG_NAME}" = plymouth-lite ]; then
-  PKG_STAMP+=" retrorunos-logo-aspect-v1"
+  PKG_STAMP+=" retrorunos-logo-corner-alpha-v2"
+  PKG_NEED_UNPACK+=" ${DISTRO_DIR}/${DISTRO}/splash ${ROOT}/tools/prepare-retrorun-splash.py"
   post_patch() {
-    sed -i 's/image = ply_image_resize(image, buffer->area.width, buffer->area.height);/double scale = MIN((double)buffer->area.width \/ ply_image_get_width(image), (double)buffer->area.height \/ ply_image_get_height(image));\n  image = ply_image_resize(image, (long)(ply_image_get_width(image)*scale), (long)(ply_image_get_height(image)*scale));/' "${PKG_BUILD}/ply-image.c"
+    python3 "${ROOT}/tools/prepare-retrorun-splash.py" "${PKG_BUILD}" "${DISTRO_DIR}/${DISTRO}/splash"
   }
 fi

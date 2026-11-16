@@ -12,6 +12,14 @@ import re
 import xml.etree.ElementTree as ET
 
 
+def state_identity(data):
+    """Existing RetroRun RRIDENTITY1 FNV-1a64, computed once at image build."""
+    value = 14695981039346656037
+    for byte in data:
+        value = ((value ^ byte) * 1099511628211) & 0xffffffffffffffff
+    return f'{value:016x}'
+
+
 def prepare(root, templates):
     root, templates = Path(root), Path(templates)
     manifest = json.loads((templates/'manifest.json').read_text())
@@ -29,7 +37,8 @@ def prepare(root, templates):
         catalog = templates/(name+'.xml')
         if not core.is_file() or core.is_symlink() or not catalog.is_file() or catalog.stat().st_size > 128*1024:
             raise ValueError('Invalid core/catalog file: '+name)
-        digest = hashlib.sha256(core.read_bytes()).hexdigest()
+        binary = core.read_bytes()
+        digest = hashlib.sha256(binary).hexdigest()
         if digest != record['core_sha256']:
             raise ValueError('Core changed; regenerate option audit: '+name)
         data = catalog.read_bytes()
@@ -39,6 +48,8 @@ def prepare(root, templates):
         if tree.tag != 'coreOptions' or tree.get('core') != name or len(tree.findall('option')) != record['options']:
             raise ValueError('Invalid audited catalog: '+name)
         stamp = core.stat()
+        # SHA-256 was verified above; do not trust stale template identities.
+        tree.set('identity', state_identity(binary))
         tree.set('bytes', str(stamp.st_size))
         # SquashFS stores second-resolution inode times. The runtime compares
         # against that read-only inode; assembled-root validation uses the same.

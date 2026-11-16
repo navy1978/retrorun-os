@@ -29,7 +29,10 @@ if [ -n "$RETRORUN_OS_SDK" ]; then
   if [ ! -e build.RetroRunOS-RK3326.aarch64/toolchain ]; then
     ln -s ../build.RetroRunOS-RG351MP.aarch64/toolchain build.RetroRunOS-RK3326.aarch64/toolchain
   fi
-  "$target/toolchain/bin/python3" -c 'import jinja2, markupsafe, elftools'
+  # A seeded Python may retain its donor RUNPATH. Resolve host SDK libraries
+  # for this bootstrap check only; do not leak them into target execution.
+  LD_LIBRARY_PATH="$target/toolchain/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
+    "$target/toolchain/bin/python3" -c 'import jinja2, markupsafe, elftools'
   {
     printf 'SDK donor: %s\n' "$sdk"
     "$target/toolchain/bin/aarch64-libreelec-linux-gnueabi-g++" --version | head -n 1

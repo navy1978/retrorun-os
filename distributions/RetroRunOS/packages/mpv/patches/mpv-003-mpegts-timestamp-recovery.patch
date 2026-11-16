@@ -1,0 +1,75 @@
+--- a/demux/demux_lavf.c
++++ b/demux/demux_lavf.c
+@@ -86,0 +87 @@
++    float ts_discontinuity_threshold;
+@@ -112,0 +114 @@
++        {"demuxer-lavf-ts-discontinuity-threshold", OPT_FLOAT(ts_discontinuity_threshold), M_RANGE(0, 60)},
+@@ -217,0 +220,34 @@
++
++// BEGIN RETRORUN TS DISCONTINUITY HELPER
++// Packet DTS discontinuity correction, opt-in for known broken MPEG-TS input.
++// Like FFmpeg's input discontinuity correction, one shared offset applies to
++// every stream. PTS-DTS distance (including B-frame reorder) remains unchanged.
++struct rr_tsfix { double offset; unsigned corrections; };
++struct rr_ts_clock { double next; bool valid; };
++static double rr_tsfix_packet(struct rr_tsfix *fix, struct rr_ts_clock *clock,
++                             double threshold, double *pts, bool has_pts,
++                             double *dts, bool has_dts, double duration)
++{
++    if (!(threshold > 0) || !isfinite(threshold)) return 0;
++    has_pts = has_pts && isfinite(*pts);
++    has_dts = has_dts && isfinite(*dts);
++    if (has_pts) *pts += fix->offset;
++    if (has_dts) *dts += fix->offset;
++    double delta = 0;
++    if (clock && has_dts && clock->valid) {
++        double gap = *dts - clock->next;
++        if (isfinite(gap) && fabs(gap) > threshold) {
++            delta = gap;
++            fix->offset -= gap;
++            *dts -= gap;
++            if (has_pts) *pts -= gap;
++            fix->corrections++;
++        }
++    }
++    if (clock) {
++        clock->valid = has_dts && isfinite(duration) && duration > 0 && duration < 1;
++        if (clock->valid) clock->next = *dts + duration;
++    }
++    return delta;
++}
++// END RETRORUN TS DISCONTINUITY HELPER
+@@ -223,0 +260 @@
++    struct rr_ts_clock ts_clock;
+@@ -248,0 +286 @@
++    struct rr_tsfix ts_fix;
+@@ -1228,0 +1267,17 @@
++    // Explicit opt-in for discontinuous MPEG-TS feeds. Never derive timing from
++    // wall clock or source row/frame order. One shared offset keeps A/V aligned.
++    if (priv->opts->ts_discontinuity_threshold > 0 && !priv->linearize_ts &&
++        (priv->avif_flags & AVFMT_TS_DISCONT) &&
++        matches_avinputformat_name(priv, "mpegts")) {
++        bool av = stream->type == STREAM_AUDIO || stream->type == STREAM_VIDEO;
++        double delta = rr_tsfix_packet(&priv->ts_fix, av ? &info->ts_clock : NULL,
++            priv->opts->ts_discontinuity_threshold, &dp->pts, dp->pts != MP_NOPTS_VALUE,
++            &dp->dts, dp->dts != MP_NOPTS_VALUE, dp->duration);
++        if (delta) {
++            priv->any_ts_fixed = true;
++            unsigned n = priv->ts_fix.corrections;
++            if (n <= 2 || !(n & (n - 1)))
++                MP_WARN(demux, "Corrected MPEG-TS clock gap %.3f s (%u total)\n", delta, n);
++        }
++    }
++
+@@ -1331,0 +1387,2 @@
++    if (!(flags & SEEK_FACTOR) && !(avsflags & AVSEEK_FLAG_BYTE) && priv->ts_fix.corrections)
++        seek_pts_av -= llrint(priv->ts_fix.offset * AV_TIME_BASE);
+@@ -1340,0 +1398,4 @@
++    if (r >= 0) {
++        for (int n = 0; n < priv->num_streams; n++)
++            priv->streams[n]->ts_clock.valid = false;
++    }
+@@ -1352,0 +1414,3 @@
++    lavf_priv_t *priv = demuxer->priv;
++    for (int n = 0; n < priv->num_streams; n++)
++        priv->streams[n]->ts_clock.valid = false;

@@ -34,6 +34,7 @@ class CoreManagerPackageTests(unittest.TestCase):
         self.assertEqual(module.prepare(self.image,self.templates),1)
         catalog=self.image/'usr/share/retrorun-core-manager/core-options/fixture_libretro.so.xml'
         root=ET.parse(catalog).getroot()
+        self.assertEqual(root.get('identity'),'bf1adf24655868ee')
         self.assertEqual(root.get('bytes'),str(before.st_size))
         self.assertEqual(root.get('modified'),'1700000000000000000')
         self.assertEqual(self.core.stat().st_mtime_ns,before.st_mtime_ns)

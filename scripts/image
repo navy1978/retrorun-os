@@ -129,6 +129,9 @@ done
 # Build image contents
 MTADDONBUILD=no start_multithread_build image || die "Parallel build failure - see log for details. Time of failure: $(date)"
 
+# A cached kernel build may not have populated the staging directory in this
+# invocation. Materialize early-boot files through normal package installation.
+${SCRIPTS}/install initramfs || die "Unable to prepare image initramfs"
 echo "Successful build!  Building image root..." >&2
 
 # Create legacy sym links

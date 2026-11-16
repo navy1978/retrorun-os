@@ -88,6 +88,12 @@ else:
         except (ValueError, KeyError):
             errors.append('Invalid hardware database build manifest')
     require('/usr/bin/mpv')
+    for path in ('/usr/lib/librockchip_mpp.so.1', '/usr/lib/libavcodec.so.60',
+                 '/usr/lib/libavformat.so.60', '/usr/lib/libavutil.so.58',
+                 '/usr/share/licenses/rkmpp/Apache-2.0',
+                 '/usr/share/licenses/ffmpeg/COPYING.GPLv3',
+                 '/usr/share/licenses/mpv/LICENSE.GPL'):
+        require(path)
     require('/usr/bin/rclone')
     require('/usr/share/licenses/rclone/upstream-README.txt')
     require('/usr/bin/retrorun-manual-viewer')
@@ -108,7 +114,7 @@ else:
                     errors.append('Arcade DAT/core identity mismatch: '+core)
             except (OSError, ET.ParseError):
                 errors.append('Invalid arcade DAT index: '+core)
-    require('/usr/lib/libretrorun-frontend-backend.so.5')
+    require('/usr/lib/libretrorun-frontend-backend.so.7')
     for path in (
         '/usr/share/retrorun-launcher/freegames/catalog.json',
         '/usr/share/retrorun-launcher/demoscene/catalog.json',
@@ -182,7 +188,8 @@ else:
                     errors.append('Missing core option catalog: '+name)
                     continue
                 metadata = ET.parse(catalog).getroot()
-                if (metadata.get('core') != name or metadata.get('bytes') != str(core.stat().st_size)
+                if (metadata.get('core') != name or not re.fullmatch(r'[0-9a-f]{16}', metadata.get('identity', ''))
+                    or metadata.get('bytes') != str(core.stat().st_size)
                     or metadata.get('modified') != str(core.stat().st_mtime_ns//1_000_000_000*1_000_000_000)
                     or len(metadata.findall('option')) != records[name]['options']
                     or hashlib.sha256(core.read_bytes()).hexdigest() != records[name]['core_sha256']):

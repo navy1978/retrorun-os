@@ -1,7 +1,8 @@
 # RG351MP media candidate — 9 November 2026
 
-The following stack was built separately and tested on RG351MP. It is an accepted
-runtime candidate, **not yet wired into the production OS package recipes**.
+The following stack was built separately and tested on RG351MP. The 10 November test-image recipes now package this stack directly under
+`distributions/RetroRunOS/packages/{rkmpp,ffmpeg,mpv}`. The image still requires
+clean-card hardware acceptance; it is not a universal stream compatibility claim.
 Do not mix these libraries into an already-running player or upgrade MPP alone
 under the old FFmpeg: that combination stalled in hardware decode tests.
 
@@ -35,7 +36,7 @@ Build constraints used for the candidate:
   compiler and linker. Keep the existing GCC 15 union-padding compatibility flag.
 - Stage the player and its MPP/FFmpeg libraries together in an isolated prefix.
   Set its library path only for this player, never system-wide.
-- Deploy the launcher and matching frontend-backend ABI 6 together. The buffer
+- Deploy the launcher and matching frontend-backend ABI 7 together. The buffer
   controller belongs to that backend; a GUI-only update is insufficient.
 
 Measured checks: an 88-second GPU zero-copy 1080p sample run ended normally without
@@ -49,8 +50,12 @@ live observation recorded 23 samples with hardware decode, no cache pauses or
 frame drops and absolute A/V offset below 1 ms. This short observation does not
 prove that adaptive buffering caused the improvement or that every stream works.
 
-Before release: convert this candidate into reproducible, scoped OS package
-recipes, build the dependency closure, retain licenses, test longer live/VOD
+Before release: validate the complete packaged dependency closure and licenses,
+and test longer live/VOD
 sessions, corrupted/discontinuous inputs and other supported formats. Build and
 physically verify a complete image; the temporary runtime overlay is insufficient.
 Do not distribute captured subscription streams, source URLs or credentials.
+
+The MPP packaging patch fixes debug-flag removal so it cannot truncate a
+`-gnueabi` toolchain path. It changes build configuration only. Media builds
+retain ordinary floating-point semantics instead of the global fast-math profile.

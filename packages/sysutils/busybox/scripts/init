@@ -476,6 +476,16 @@ set_consolefont() {
   fi
 }
 
+retrorun_boot_info() {
+  # RG351MP uses the existing 20-pixel Terminus console font. Anchor four
+  # lines above the bottom and omit the final newline: never scroll the logo.
+  local first_row=$(( ${1:-480} / 20 - 3 ))
+  [ "$first_row" -ge 1 ] || first_row=1
+  printf '\033[0;37m\033[%s;1H\033[2K  Device:  %.52s\n\033[2K  Image:   %.52s\n\033[2K  Version: %.52s\n\033[2K  Built:   %.52s' \
+    "$first_row" "$S_DEVICE" "${COREELEC_DEVICE:-${LIBREELEC_ARCH:-$DEVICE}}" \
+    "${VERSION} (${BUILD_ID:0:7})" "$BUILD_DATE"
+}
+
 load_splash() {
   local set_default_res=no
   local vres
@@ -552,11 +562,23 @@ load_splash() {
 
       source /sysroot/etc/os-release
 
+      # Provisioning owns the first-start display. Never flash the normal
+      # logo/diagnostics before the storage/setup stages replace the screen.
+      if [ "$ID" = "retrorunos" ] && [ -e /storage/.retrorun-firstboot-pending ]; then
+        /sysroot/usr/lib/retrorun-os/retrorun-firstboot --root /sysroot 2 \
+          "Preparing first start" "Checking the image and storage layout" || :
+        return
+      fi
+
       [ "$ID" = "retrorunos" ] || ply-image /sysroot/usr/config/splash/blank.png > /dev/null 2>&1
       if [ -n "$SPLASHIMAGE" -a -f "$SPLASHIMAGE" ]; then
         ply-image $SPLASHIMAGE > /dev/null 2>&1
       fi
-      [ "$ID" = "retrorunos" ] || echo -en "\033[10000H\033[2K  Device:  ${S_DEVICE}\n  Image:   ${COREELEC_DEVICE}\n  Version: ${VERSION} (${BUILD_ID:0:7})\n  Built:   ${BUILD_DATE}\n" >/dev/console
+      if [ "$ID" = "retrorunos" ]; then
+        retrorun_boot_info "${vres:-480}" > /dev/console
+      else
+        echo -en "\033[10000H\033[2K  Device:  ${S_DEVICE}\n  Image:   ${COREELEC_DEVICE}\n  Version: ${VERSION} (${BUILD_ID:0:7})\n  Built:   ${BUILD_DATE}\n" >/dev/console
+      fi
 
       debug_msg "Framebuffer vertical res: $vres"
       debug_msg "Framebuffer splash image: $SPLASHIMAGE"

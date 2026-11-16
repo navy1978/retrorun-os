@@ -392,8 +392,8 @@
       "init": "",
       "name": "ffmpeg",
       "section": "",
-      "source": "packages/multimedia/ffmpeg",
-      "target": "toolchain zlib bzip2 openssl speex rkmpp libdrm libdrm dav1d",
+      "source": "distributions/RetroRunOS/packages/ffmpeg",
+      "target": "toolchain zlib bzip2 openssl rkmpp libdrm",
       "unpack": ""
     },
     "flex": {
@@ -1041,7 +1041,7 @@
       "init": "",
       "name": "mpv",
       "section": "",
-      "source": "packages/multimedia/mpv",
+      "source": "distributions/RetroRunOS/packages/mpv",
       "target": "toolchain ffmpeg SDL2 libdrm alsa-lib libass libmali waf:host",
       "unpack": ""
     },
@@ -1536,8 +1536,8 @@
       "init": "",
       "name": "rkmpp",
       "section": "",
-      "source": "packages/multimedia/rkmpp",
-      "target": "toolchain libdrm",
+      "source": "distributions/RetroRunOS/packages/rkmpp",
+      "target": "toolchain libdrm linux",
       "unpack": ""
     },
     "sed": {

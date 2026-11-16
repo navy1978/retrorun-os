@@ -1,14 +1,14 @@
 # Desktop-readable storage and first-start status
 
-New images use a dedicated exFAT GAMES partition. Alpha2 successfully created
-GAMES on the physical RG351MP, but normal boot exposed a missing `blkid`
-executable in the initramfs. Alpha3 includes that command and validates its
-presence at image build time. Alpha4 then exposed BusyBox standalone ash choosing
-its own `blkid` applet, which does not implement the value-only options expected
-by the mount hook. Alpha5 explicitly invokes `/usr/sbin/blkid` for both probes.
-Two real RG351MP restarts passed, including one after retiring the temporary
-GAMES recovery service. No partition or game data was reformatted for the update.
-Existing alpha1 cards are not migrated in place.
+New images use private ext4 STORAGE and a desktop-readable exFAT GAMES
+partition on SD1. First-start preparation creates GAMES and reboots; normal
+boots preserve existing data. Older ext4-only installations are not migrated
+implicitly. Back up existing cards before flashing an image.
+
+The previous candidate passed physical first-start testing. The latest boot-polish
+candidate still requires its own fresh-card acceptance. See the
+[release checklist](release-validation.md); historical alpha results are not
+proof that a new image has passed hardware validation.
 
 ## Layout and desktop paths
 

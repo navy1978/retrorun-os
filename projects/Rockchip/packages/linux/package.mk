@@ -200,6 +200,10 @@ make_target() {
 
   ( cd ${ROOT}
     rm -rf ${BUILD}/initramfs
+    # The payload was removed: cached install stamps cannot prove it exists.
+    # Keep target-root stamps; only re-materialize the early-boot packages.
+    find "${STAMPS_INSTALL}" -type f -name install_init -delete 2>/dev/null || true
+    rm -f "${STAMPS_INSTALL}/initramfs/install_target"
     ${SCRIPTS}/install initramfs || die "Unable to build kernel initramfs"
   )
   pkg_lock_status "ACTIVE" "linux:target" "build"

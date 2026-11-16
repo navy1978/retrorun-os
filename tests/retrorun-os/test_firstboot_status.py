@@ -43,10 +43,10 @@ class FirstbootStatusTests(unittest.TestCase):
     def test_progress_and_unknown_progress(self):
         pixels=self.render()
         at=lambda data,x,y:data[(y*640+x)*3:(y*640+x)*3+3]
-        self.assertEqual(at(pixels,100,385),bytes.fromhex('e61937'))
-        self.assertEqual(at(pixels,500,385),bytes.fromhex('303034'))
+        self.assertEqual(at(pixels,100,385),bytes.fromhex('eeeeee'))
+        self.assertEqual(at(pixels,500,385),bytes.fromhex('303030'))
         pixels=self.render('-')
-        self.assertEqual(at(pixels,100,385),bytes.fromhex('303034'))
+        self.assertEqual(at(pixels,100,385),bytes.fromhex('303030'))
 
     def test_device_mismatch_and_version_are_reflected_in_output(self):
         matching=self.render()
@@ -56,6 +56,13 @@ class FirstbootStatusTests(unittest.TestCase):
         # Fixture glyphs share shapes, so use different length to detect metadata changes.
         (self.fixture/'etc/os-release').write_text('VERSION="1"\n')
         self.assertNotEqual(matching,self.render())
+
+    def test_first_start_uses_only_white_and_gray(self):
+        for model in (b'Anbernic RG351MP\0',b'Another device\0'):
+            self.model.write_bytes(model)
+            pixels=self.render()
+            self.assertTrue(all(pixels[i]==pixels[i+1]==pixels[i+2]
+                                for i in range(0,len(pixels),3)))
 
     def test_invalid_progress_or_font_fails_without_output(self):
         for value in ('-1','101','oops'):

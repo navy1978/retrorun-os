@@ -4,9 +4,12 @@ The launcher keeps its SDL controller mapping while an external mpv process owns
 the display/audio. Player control and the small information/loading panel use
 mpv JSON IPC; no libmpv, new decoder implementation, webview or Lua is required.
 
-For RG351MP, FFmpeg enables the existing Rockchip MPP package and libdrm. The
+For RG351MP, the 10 November test image packages MPP 1.1.0, FFmpeg Rockchip
+6.1 and the existing mpv 0.35 source with RKMPP device-context compatibility
+fixes. See [exact sources and validation limits](media-candidate/README.md).
+FFmpeg enables the Rockchip MPP package and libdrm. The
 vendor 4.4 kernel exposes `/dev/vpu_service`; the pinned MPP source supports both
-this legacy interface and RK3326. Other devices' FFmpeg flags remain unchanged.
+this legacy interface and RK3326. Only RG351MP is covered by the current test-image procedure.
 mpv enables EGL/DRM GPU output, allowing DRM PRIME decoded frames to reach the
 GPU without a software copy. The legacy-GBM patch makes newer modifier entry
 points optional, retaining the existing non-modifier surface path for vendor
@@ -27,6 +30,6 @@ Two scripted B-exit cycles restored identical 640×480 launcher list/selection
 pixels. The OSD was inspected at native resolution with synthetic channel/battery
 data; the actual launcher samples the real battery using its existing backend.
 
-The existing mpv 0.35 / FFmpeg 4.4 baseline still needs a separate maintenance and
-security review before 1.0. No kernel update, source-export/pin consolidation or
-new factory image is implied by the private test-SD deployment.
+The pinned mpv 0.35 source still needs a separate maintenance and security review
+before 1.0. The packaged November test image includes the newer decoder stack
+without runtime overlays; clean-card hardware verification remains required.

@@ -4,15 +4,24 @@ A lightweight Linux operating system for retro handhelds, built around
 **RetroRun Launcher** and the **RetroRun libretro runtime**. Designed for fast,
 controller-first navigation with a small, readable SDL2 interface.
 
+**RetroRun OS is derived from [AmberELEC](https://github.com/AmberELEC/AmberELEC).**
+Its build system, package infrastructure and much of the Rockchip/RG351MP
+boot, kernel and hardware integration come from AmberELEC and its upstreams.
+RetroRun OS adds its own launcher, runtime integration and selected system
+services. It is an independently maintained distribution. Original authorship,
+copyright headers and component licenses are retained; see
+[upstream provenance](docs/retrorun-os/upstream-provenance.md).
+
 The current reference device is the **Anbernic RG351MP**: RK3326, 640×480.
 Other devices are not yet validated for this release.
 
 ## Release status
 
 **1.0.0-rc.1** is a release candidate, not the final 1.0 release.
-The complete RG351MP image has been built and passed automated package,
-shared-library and core-catalog checks. Testing a freshly flashed SD card on
-hardware remains the next acceptance step.
+Complete RG351MP candidates have been built and passed automated image,
+shared-library and core-catalog checks. The preceding candidate received positive
+physical feedback; the latest first-boot/cursor refinements still require their
+own clean-card test. RC status does not certify every core, stream or device.
 
 ## Features
 
@@ -23,6 +32,9 @@ hardware remains the next acceptance step.
 - File management, archive extraction, diagnostics and backup/restore tools.
 - A generic Internet Archive browser with explicit, user-selected downloads.
 - Optional Media playback through mpv, M3U playlists and cached XMLTV EPG.
+- Download-only Demo Scene videos, Free Games and the Emulator Test Suite.
+- A separate first-start preparation screen, then a compact logo and image
+  diagnostics on normal boots; see [boot presentation](docs/retrorun-os/boot-screen.md).
 
 The interface uses a dark background, white text, red focus indicators and gold
 status accents, with layouts optimized for the handheld display.
@@ -58,6 +70,19 @@ scripts are not distributed with the project.
 
 Full images are built on Linux using `tools/build-retrorun-os.sh`.
 No automated release workflow is currently configured for this repository.
+
+### Which project should I build?
+
+| Project | Output | Instructions |
+| --- | --- | --- |
+| RetroRun OS | Complete RG351MP SD image and update archive | [Linux image build](docs/manual-build.md) |
+| RetroRun Launcher | SDL interface, shared backend and on-demand workers | [Launcher source](https://github.com/navy1978/retrorun-launcher) |
+| RetroRun | Standalone libretro runtime, GO2 and SDL2 variants | [Runtime source](https://github.com/navy1978/retrorun) |
+
+For an image matching the tested firmware, use the component versions and hashes
+in this repository's package recipes. A desktop launcher or standalone runtime
+build does not produce an operating-system image. See
+[release validation](docs/retrorun-os/release-validation.md) before distributing a build.
 
 ## Licenses and credits
 

@@ -148,20 +148,20 @@ int main(int argc,char **argv) {
     FILE *model=fopen(model_path,"rb");
     if (model) { size_t n=fread(detected,1,sizeof detected-1,model); detected[n]=0; fclose(model); }
     int match=*expected && !strcmp(expected,detected);
-    const uint32_t white=0xeeeeee, gray=0xaaaaaa, red=0xe61937;
+    const uint32_t white=0xeeeeee, gray=0xaaaaaa;
     char line[240];
-    rect(0,0,640,480,0x08080a);
-    text(28,22,"RetroRun",2,white); text(28+9*(int)font.width*2,22,"OS",2,red);
-    text(28,76,"FIRST START",1,red);
+    rect(0,0,640,480,0x080808);
+    text(28,22,"RetroRun",2,white); text(28+9*(int)font.width*2,22,"OS",2,white);
+    text(28,76,"FIRST START",1,white);
     snprintf(line,sizeof line,"Version: %s",version); text(28,116,line,1,white);
     snprintf(line,sizeof line,"Detected: %s",detected); text(28,148,line,1,white);
     snprintf(line,sizeof line,"Image: %s / %s",target,arch); text(28,180,line,1,white);
     snprintf(line,sizeof line,"Type: %s / %s",kind,profile); text(28,212,line,1,gray);
-    text(28,244,match?"Device match: CONFIRMED":"Device match: NOT CONFIRMED",1,match?white:red);
+    text(28,244,match?"Device match: CONFIRMED":"Device match: NOT CONFIRMED",1,white);
     rect(28,284,584,1,0x444444);
-    text(28,302,argv[first+1],1,(!match || !strcmp(argv[first+1],"Setup stopped"))?red:white);
+    text(28,302,argv[first+1],1,white);
     if (argc-first==3) text(28,334,argv[first+2],1,gray);
-    rect(28,380,584,16,0x303034); rect(28,380,(int)(584*percent/100),16,red);
+    rect(28,380,584,16,0x303030); rect(28,380,(int)(584*percent/100),16,white);
     if (working) snprintf(line,sizeof line,"Working - please wait");
     else snprintf(line,sizeof line,"Setup stages: %ld%%",percent);
     text(28,408,line,1,white);

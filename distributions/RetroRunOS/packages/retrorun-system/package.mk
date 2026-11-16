@@ -93,7 +93,7 @@ defaults.ctl.card 0
   printf '\nPasswordAuthentication yes\nKbdInteractiveAuthentication no\nPermitRootLogin yes\nStrictModes yes\n' >> "${INSTALL}/etc/ssh/sshd_config"
   sed -i '/^ConditionKernelCommandLine=/d; /^ConditionPathExists=/d; /^Description=/a After=userconfig.service\nRequires=userconfig.service' "${INSTALL}/usr/lib/systemd/system/sshd.service"
   # The profile supplies the device before RetroRun's early hardware detection.
-  printf 'DEVICE_NAME=%s\n' "${DEVICE}" > "${INSTALL}/usr/share/retrorun-os/device.env"
+  printf 'DEVICE_NAME=%s\nRETRORUN_MPV_TS_RECOVERY=1\n' "${DEVICE}" > "${INSTALL}/usr/share/retrorun-os/device.env"
   # These services are not part of the prototype's functionality.
   for service in add-entropy.service add-random-at-shutdown.service debug-shell.service debugconfig.service shell.service show-version.service systemd-timesyncd-setup.service wait-time-sync.service; do
     find "${INSTALL}/usr/lib/systemd/system" -type l -name "${service}" -delete

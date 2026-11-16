@@ -1,0 +1,8 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -127 +127 @@
+-    string(REGEX REPLACE "-g[^ ]*" "" TMP "${CMAKE_C_FLAGS}")
++    string(REGEX REPLACE "(^| )-g[^ ]*" " " TMP "${CMAKE_C_FLAGS}")
+@@ -129 +129 @@
+-    string(REGEX REPLACE "-g[^ ]*" "" TMP "${CMAKE_CXX_FLAGS}")
++    string(REGEX REPLACE "(^| )-g[^ ]*" " " TMP "${CMAKE_CXX_FLAGS}")

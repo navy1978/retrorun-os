@@ -1,0 +1,19 @@
+--- a/video/decode/vd_lavc.c
++++ b/video/decode/vd_lavc.c
+@@ -350 +350,3 @@
+-                if (cfg->methods & AV_CODEC_HW_CONFIG_METHOD_HW_FRAMES_CTX) {
++                if ((cfg->methods & AV_CODEC_HW_CONFIG_METHOD_HW_FRAMES_CTX) &&
++                    !(wrapper && strcmp(wrapper, "rkmpp") == 0 &&
++                      (cfg->methods & AV_CODEC_HW_CONFIG_METHOD_HW_DEVICE_CTX))) {
+@@ -448,0 +451,11 @@
++        if (hw_ctx && hwdec->codec->wrapper_name &&
++            strcmp(hwdec->codec->wrapper_name, "rkmpp") == 0) {
++            AVHWDeviceContext *render_dev = (void *)hw_ctx->av_device_ref->data;
++            if (render_dev->type != hwdec->lavc_device) {
++                /* The renderer imports DRM PRIME images, while the newer
++                 * MPP codec owns a distinct RKMPP decoder device. */
++                AVBufferRef *ref = NULL;
++                av_hwdevice_ctx_create(&ref, hwdec->lavc_device, NULL, NULL, 0);
++                return ref;
++            }
++        }

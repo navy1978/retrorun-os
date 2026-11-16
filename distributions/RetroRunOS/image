@@ -8,7 +8,7 @@ done
 rm -f "${INSTALL}/usr/bin/speexenc" "${INSTALL}/usr/bin/speexdec"
 # Keep only the font used by the launcher, with package licenses retained.
 find "${INSTALL}/usr/share/fonts" -type f ! -name LiberationSans-Regular.ttf -delete
-# Disable informational splash text without adding any artificial splash delay.
+# Early boot shows the corner logo and device/image/version/build information.
 # Shader/overlay/theme assets are absent because their packages are not selected.
 printf '%s\n' "target=${DEVICE}" "architecture=${TARGET_ARCH}" \
   "model=${RETRORUN_EXPECTED_MODEL}" 'kind=Full SD image' 'profile=Minimal' \

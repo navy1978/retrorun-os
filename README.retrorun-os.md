@@ -1,5 +1,9 @@
 # Building RetroRun OS
 
+RetroRun OS is derived from [AmberELEC](https://github.com/AmberELEC/AmberELEC),
+whose build system, package infrastructure and device integration form its foundation.
+RetroRun OS is independently maintained; upstream authorship and license notices are retained.
+
 See the [project overview](README.md) for the current product and release status.
 The source version is `1.0.0-rc.1`; the complete RG351MP image has been built and its automated checks passed.
 Fresh-card physical acceptance is still required before publishing the candidate. Historical alpha image results
@@ -64,8 +68,10 @@ boot creates GAMES and restarts with a setup screen. Existing ext4 cards are not
 implicitly migrated. Use a separate test SD and preserve user data. Building does
 not flash a card. Kernel/U-Boot changes require real RG351MP boot validation.
 
-The current power-button policy is clean poweroff, not automatic game-state save
-or suspend. Second-SD support remains a separate implementation/validation task.
+The short power-button action requests suspend; a long press requests poweroff.
+Launcher suspend/wake has been tested; game suspend and extended sleep still require
+hardware validation. SD2 storage policies are implemented; validate card selection
+and foreign-card handling on the release image before relying on them.
 
 Before publishing the RC, verify:
 
@@ -84,11 +90,13 @@ The RC source snapshot is not a full-image validation result. Historical alpha
 measurements are not RC boot/performance evidence. Record actual build and
 hardware results before claiming readiness for final 1.0.0.
 
-## Consolidated runtime
+## Packaged runtime
 
-The RG351MP image uses the SDL2/GLES RetroRun runtime, pinned to a reviewed commit
-on `feature/osd-themes`. The OS sets `retrorun_osd_theme = retrorun`; standalone
-RetroRun retains Classic. Upstream master is not merged by the OS build. ZIP,
-slot-resume, screenshot/state identity and hotkey support are in that source
-revision rather than reapplied as duplicate OS patches. The native GO2 viewport
-patch is retained for the alternate source path and does not change SDL geometry.
+The runtime recipe pins its own source revision independently of the launcher.
+It builds native GO2 and SDL2 executables. `/usr/bin/retrorun` points to
+`retrorun-go2`, the default used by the configured systems; `retrorun-sdl2`
+is also installed. Consult `distributions/RetroRunOS/packages/retrorun/package.mk`
+for the authoritative revision and package patches.
+
+See the [complete build guide](docs/manual-build.md) and
+[release validation checklist](docs/retrorun-os/release-validation.md).
