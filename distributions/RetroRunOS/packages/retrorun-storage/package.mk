@@ -20,6 +20,6 @@ makeinstall_target() {
   cp retrorun-sd2 retrorun-storage-plan retrorun-firstboot "${INSTALL}/usr/lib/retrorun-os/"
   local status_font=ter-v20n.psf
   [ "${DEVICE}" != RG351P ] || status_font=ter-v16n.psf
-  cp "$(get_build_dir terminus-font)/${status_font}" "${INSTALL}/usr/share/retrorun-os/firstboot.psf"
+  cp "$(get_build_dir terminus-font)/${status_font}" "${INSTALL}/usr/share/retrorun-os/firstboot.psf" || die "Cannot install first-start status font"
   cp "$(get_build_dir terminus-font)/OFL.TXT" "${INSTALL}/usr/share/licenses/terminus-font/"
 }

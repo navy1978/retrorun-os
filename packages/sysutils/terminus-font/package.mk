@@ -22,6 +22,7 @@ configure_init() {
 
 make_init() {
   make ter-v14n.psf
+  if [ "${DISTRO}" = RetroRunOS ]; then make ter-v16n.psf; fi
   make ter-v20n.psf
   make ter-v32n.psf
 }
