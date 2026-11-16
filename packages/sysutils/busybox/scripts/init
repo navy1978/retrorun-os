@@ -480,10 +480,12 @@ retrorun_boot_info() {
   # RG351MP uses the existing 20-pixel Terminus console font. Anchor four
   # lines above the bottom and omit the final newline: never scroll the logo.
   local first_row=$(( ${1:-480} / 20 - 3 ))
+  local value_width=52
+  [ "${1:-480}" -ne 320 ] || value_width=34
   [ "$first_row" -ge 1 ] || first_row=1
-  printf '\033[0;37m\033[%s;1H\033[2K  Device:  %.52s\n\033[2K  Image:   %.52s\n\033[2K  Version: %.52s\n\033[2K  Built:   %.52s' \
-    "$first_row" "$S_DEVICE" "${COREELEC_DEVICE:-${LIBREELEC_ARCH:-$DEVICE}}" \
-    "${VERSION} (${BUILD_ID:0:7})" "$BUILD_DATE"
+  printf '\033[0;37m\033[%s;1H\033[2K  Device:  %.*s\n\033[2K  Image:   %.*s\n\033[2K  Version: %.*s\n\033[2K  Built:   %.*s' \
+    "$first_row" "$value_width" "$S_DEVICE" "$value_width" "${COREELEC_DEVICE:-${LIBREELEC_ARCH:-$DEVICE}}" \
+    "$value_width" "${VERSION} (${BUILD_ID:0:7})" "$value_width" "$BUILD_DATE"
 }
 
 load_splash() {
@@ -561,6 +563,9 @@ load_splash() {
       fi
 
       source /sysroot/etc/os-release
+      if [ "$ID" = "retrorunos" ] && [ "$DEVICE" = "Anbernic RG351P" ]; then
+        setfont -C /dev/tty0 ter-v20n.psf
+      fi
 
       # Provisioning owns the first-start display. Never flash the normal
       # logo/diagnostics before the storage/setup stages replace the screen.

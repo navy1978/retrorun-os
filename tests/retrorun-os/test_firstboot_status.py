@@ -64,6 +64,18 @@ class FirstbootStatusTests(unittest.TestCase):
             self.assertTrue(all(pixels[i]==pixels[i+1]==pixels[i+2]
                                 for i in range(0,len(pixels),3)))
 
+    def test_rg351p_uses_native_landscape_canvas(self):
+        self.info.write_text('target=RG351P\narchitecture=aarch64\nmodel=Anbernic RG351P\n')
+        self.model.write_bytes(b'Anbernic RG351P\0')
+        subprocess.run([str(self.binary),'--preview',str(self.fixture),str(self.output),'50','Preparing storage','Please wait'],check=True)
+        data=self.output.read_bytes()
+        self.assertTrue(data.startswith(b'P6\n480 320\n255\n'))
+        pixels=data.split(b'\n',3)[3]
+        self.assertEqual(len(pixels),480*320*3)
+        at=lambda x,y:pixels[(y*480+x)*3:(y*480+x)*3+3]
+        self.assertEqual(at(100,250),bytes.fromhex('eeeeee'))
+        self.assertEqual(at(400,250),bytes.fromhex('303030'))
+
     def test_invalid_progress_or_font_fails_without_output(self):
         for value in ('-1','101','oops'):
             self.render(value,success=False)

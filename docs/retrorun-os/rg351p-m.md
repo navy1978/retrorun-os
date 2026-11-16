@@ -15,3 +15,5 @@ Write the `.img.gz` using an image writer (or decompress to `.img` first). The w
 The RG351MP launcher changes were physically accepted before this build. The P/M image is a trial: first boot, orientation, controls, audio, networking, games and media playback still require testing on an actual RG351P/M. A successful build or 480×320 UI fixture does not establish hardware compatibility.
 
 References: [AmberELEC RG351P options](https://github.com/AmberELEC/AmberELEC/blob/dev/projects/Rockchip/devices/RG351P/options), [AmberELEC installation](https://amberelec.org/installation). Original copyright and license notices remain in their source projects.
+
+The P/M first-start status is rendered directly at 480×320 with the 16-pixel Terminus font and then rotated pixel-for-pixel to the panel. Normal boot diagnostics use the 20-pixel console font, with metadata bounded to the 48 available columns. No 640×480 status downscaling is used on P/M. Compact launcher viewports use one scrolling caption line to preserve illustration space.

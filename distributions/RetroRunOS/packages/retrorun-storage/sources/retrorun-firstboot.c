@@ -19,6 +19,7 @@
 struct font { unsigned width, height, stride, bytes; const unsigned char *glyphs; };
 static unsigned char font_data[65536];
 static uint32_t canvas[640 * 480];
+static unsigned canvas_width=640, canvas_height=480;
 static struct font font;
 static uint32_t le32(const unsigned char *p) {
     return (uint32_t)p[0] | (uint32_t)p[1]<<8 | (uint32_t)p[2]<<16 | (uint32_t)p[3]<<24;
@@ -61,12 +62,12 @@ static int load_font(const char *root) {
     font.glyphs=font_data+offset; return 1;
 }
 static void rect(int x,int y,int width,int height,uint32_t color) {
-    for (int row=y;row<y+height && row<480;++row)
-        for (int col=x;col<x+width && col<640;++col)
-            if (row>=0 && col>=0) canvas[row*640+col]=color;
+    for (int row=y;row<y+height && row<(int)canvas_height;++row)
+        for (int col=x;col<x+width && col<(int)canvas_width;++col)
+            if (row>=0 && col>=0) canvas[row*canvas_width+col]=color;
 }
 static void text(int x,int y,const char *s,unsigned scale,uint32_t color) {
-    for (;*s && x+(int)(font.width*scale)<=612;++s,x+=(int)(font.width*scale)) {
+    for (;*s && x+(int)(font.width*scale)<=(int)canvas_width-28;++s,x+=(int)(font.width*scale)) {
         unsigned c=(unsigned char)*s; if (c<32 || c>126) c='?';
         const unsigned char *glyph=font.glyphs+c*font.bytes;
         for (unsigned row=0;row<font.height;++row)
@@ -77,8 +78,8 @@ static void text(int x,int y,const char *s,unsigned scale,uint32_t color) {
 }
 static int preview(const char *path) {
     FILE *out=fopen(path,"wb"); if (!out) return 0;
-    fprintf(out,"P6\n640 480\n255\n");
-    for (size_t i=0;i<640*480;++i) {
+    fprintf(out,"P6\n%u %u\n255\n",canvas_width,canvas_height);
+    for (size_t i=0;i<(size_t)canvas_width*canvas_height;++i) {
         unsigned char pixel[3]={(unsigned char)(canvas[i]>>16),(unsigned char)(canvas[i]>>8),(unsigned char)canvas[i]};
         if (fwrite(pixel,1,3,out)!=3) { fclose(out); return 0; }
     }
@@ -112,9 +113,9 @@ static int framebuffer(void) {
         for (unsigned y=0;y<var.yres;++y) for (unsigned x=0;x<var.xres;++x) {
             /* RG351P/M: the landscape UI is scanned out rotated 270 degrees,
              * matching AmberELEC fbcon and SDL KMSDRM orientation. */
-            unsigned sx=var.xres==320?639-y*640/var.yres:x;
-            unsigned sy=var.xres==320?x*480/var.xres:y;
-            uint32_t rgb=canvas[sy*640+sx];
+            unsigned sx=var.xres==320?canvas_width-1-y*canvas_width/var.yres:x;
+            unsigned sy=var.xres==320?x*canvas_height/var.xres:y;
+            uint32_t rgb=canvas[sy*canvas_width+sx];
             uint32_t packed=channel((rgb>>16)&255,var.red)|channel((rgb>>8)&255,var.green)|
                             channel(rgb&255,var.blue)|channel(255,var.transp);
             memcpy(pixels+page+(size_t)y*fixed.line_length+x*bytes,&packed,bytes);
@@ -151,25 +152,32 @@ int main(int argc,char **argv) {
     if (!path_for(model_path,sizeof model_path,output?root:"","/proc/device-tree/model")) return 1;
     FILE *model=fopen(model_path,"rb");
     if (model) { size_t n=fread(detected,1,sizeof detected-1,model); detected[n]=0; fclose(model); }
+    const int compact=!strcmp(expected,"Anbernic RG351P");
+    if(compact){canvas_width=480;canvas_height=320;}
     int match=*expected && !strcmp(expected,detected);
     const uint32_t white=0xeeeeee, gray=0xaaaaaa;
     char line[240];
-    rect(0,0,640,480,0x080808);
-    text(28,22,"RetroRun",2,white); text(28+9*(int)font.width*2,22,"OS",2,white);
-    text(28,76,"FIRST START",1,white);
-    snprintf(line,sizeof line,"Version: %s",version); text(28,116,line,1,white);
-    snprintf(line,sizeof line,"Detected: %s",detected); text(28,148,line,1,white);
-    snprintf(line,sizeof line,"Image: %s / %s",target,arch); text(28,180,line,1,white);
-    snprintf(line,sizeof line,"Type: %s / %s",kind,profile); text(28,212,line,1,gray);
-    text(28,244,match?"Device match: CONFIRMED":"Device match: NOT CONFIRMED",1,white);
-    rect(28,284,584,1,0x444444);
-    text(28,302,argv[first+1],1,white);
-    if (argc-first==3) text(28,334,argv[first+2],1,gray);
-    rect(28,380,584,16,0x303030); rect(28,380,(int)(584*percent/100),16,white);
+    const int left=compact?16:28, right=(int)canvas_width-left, bar=right-left;
+    const int title=compact?12:22, subtitle=compact?52:76;
+    const int metadata=compact?78:116, step=compact?20:32;
+    const int divider=compact?182:284, stage=compact?194:302, detail=compact?216:334;
+    const int progress=compact?244:380, percent_y=compact?268:408, footer=compact?296:442;
+    rect(0,0,canvas_width,canvas_height,0x080808);
+    text(left,title,"RetroRun",2,white); text(left+9*(int)font.width*2,title,"OS",2,white);
+    text(left,subtitle,"FIRST START",1,white);
+    snprintf(line,sizeof line,"Version: %s",version); text(left,metadata,line,1,white);
+    snprintf(line,sizeof line,"Detected: %s",detected); text(left,metadata+step,line,1,white);
+    snprintf(line,sizeof line,"Image: %s / %s",target,arch); text(left,metadata+step*2,line,1,white);
+    snprintf(line,sizeof line,"Type: %s / %s",kind,profile); text(left,metadata+step*3,line,1,gray);
+    text(left,metadata+step*4,match?"Device match: CONFIRMED":"Device match: NOT CONFIRMED",1,white);
+    rect(left,divider,bar,1,0x444444);
+    text(left,stage,argv[first+1],1,white);
+    if (argc-first==3) text(left,detail,argv[first+2],1,gray);
+    rect(left,progress,bar,compact?12:16,0x303030); rect(left,progress,(int)(bar*percent/100),compact?12:16,white);
     if (working) snprintf(line,sizeof line,"Working - please wait");
     else snprintf(line,sizeof line,"Setup stages: %ld%%",percent);
-    text(28,408,line,1,white);
-    text(28,442,match?"Keep power connected during setup.":"Check the image target before continuing.",1,gray);
+    text(left,percent_y,line,1,white);
+    text(left,footer,match?"Keep power connected during setup.":"Check the image target before continuing.",1,gray);
     if (output) return preview(output)?0:1;
 #ifdef __linux__
     return framebuffer()?0:1;

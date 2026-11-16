@@ -106,6 +106,16 @@ int main(void) {
         clean = re.sub(rb'\x1b\[[0-9;]*[A-Za-z]', b'', output)
         self.assertTrue(all(len(line)<=64 for line in clean.splitlines()))
 
+    def test_portrait_board_console_metadata_fits_native_columns(self):
+        source=(ROOT/'packages/sysutils/busybox/scripts/init').read_text()
+        start=source.index('retrorun_boot_info() {')
+        function=source[start:source.index('\nload_splash() {',start)]
+        output=subprocess.check_output(['bash','-c',function+'\nretrorun_boot_info 320'],env=dict(os.environ,S_DEVICE='Anbernic RG351P',VERSION='V'*100,BUILD_DATE='B'*100))
+        self.assertIn(b'\x1b[13;1H',output)
+        clean=re.sub(rb'\x1b\[[0-9;]*[A-Za-z]',b'',output)
+        self.assertEqual(output.count(b'\n'),3)
+        self.assertTrue(all(len(line)<=48 for line in clean.splitlines()))
+
     def test_long_build_metadata_is_bounded(self):
         source = (ROOT/'packages/sysutils/busybox/scripts/init').read_text()
         start = source.index('retrorun_boot_info() {')
