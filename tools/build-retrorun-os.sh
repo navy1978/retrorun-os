@@ -1,8 +1,9 @@
 #!/bin/bash
-# Build only the RG351MP minimal profile, without unconditional package cleaning.
+# Build the selected RG351MP or RG351P/M minimal profile, without unconditional package cleaning.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export DISTRO=RetroRunOS PROJECT=Rockchip DEVICE=RG351MP ARCH=aarch64
+export DISTRO=RetroRunOS PROJECT=Rockchip DEVICE=${DEVICE:-RG351MP} ARCH=aarch64
+case "$DEVICE" in RG351MP|RG351P) ;; *) echo "Unsupported RetroRun OS device: $DEVICE" >&2; exit 2;; esac
 export THREADCOUNT=${THREADCOUNT:-3}
 export CONCURRENCY_MAKE_LEVEL=${CONCURRENCY_MAKE_LEVEL:-4}
 export RETRORUN_OS_SDK=${RETRORUN_OS_SDK:-}
@@ -10,7 +11,7 @@ export RETRORUN_OS_SOURCE_CACHE=${RETRORUN_OS_SOURCE_CACHE:-}
 export RETRORUN_OS_SSH_KEY=${RETRORUN_OS_SSH_KEY:-}
 if [ -n "$RETRORUN_OS_SDK" ]; then
   sdk=$(realpath "$RETRORUN_OS_SDK")
-  target="$PWD/build.RetroRunOS-RG351MP.aarch64"
+  target="$PWD/build.RetroRunOS-${DEVICE}.aarch64"
   test -x "$sdk/bin/aarch64-libreelec-linux-gnueabi-g++"
   test -f "$sdk/aarch64-libreelec-linux-gnueabi/sysroot/usr/lib/libc.so.6"
   mkdir -p "$target"
@@ -27,7 +28,7 @@ if [ -n "$RETRORUN_OS_SDK" ]; then
   touch "$target/.seeded"
   mkdir -p build.RetroRunOS-RK3326.aarch64
   if [ ! -e build.RetroRunOS-RK3326.aarch64/toolchain ]; then
-    ln -s ../build.RetroRunOS-RG351MP.aarch64/toolchain build.RetroRunOS-RK3326.aarch64/toolchain
+    ln -s "../build.RetroRunOS-${DEVICE}.aarch64/toolchain" build.RetroRunOS-RK3326.aarch64/toolchain
   fi
   # A seeded Python may retain its donor RUNPATH. Resolve host SDK libraries
   # for this bootstrap check only; do not leak them into target execution.

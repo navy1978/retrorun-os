@@ -19,6 +19,11 @@ if [ "${DEVICE}" = "RG351P" ] || [ "${DEVICE}" = "RG552" ]; then
   PKG_PATCH_DIRS="rotation"
 fi
 
+if [ "${DISTRO}" = RetroRunOS ]; then
+  # The panel-rotation patch is selected by device, not by source archive.
+  PKG_STAMP+=" retrorunos-kmsdrm-${PKG_PATCH_DIRS:-native}"
+fi
+
 pre_make_host() {
   sed -i "s| -lrga||g" ${PKG_BUILD}/CMakeLists.txt
 }

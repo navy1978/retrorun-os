@@ -6,7 +6,7 @@ PKG_TOOLCHAIN="manual"
 # without enabling the inherited EXFAT option's second, overlapping tool suite.
 PKG_DEPENDS_TARGET="toolchain mpv rclone retrorun retrorun-launcher retrorun-arcade-check retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ntfs-3g_ntfsprogs ${RETRORUN_CORES}"
 PKG_LONGDESC="Minimal RetroRun OS configuration and boot integration"
-PKG_NEED_UNPACK="${PKG_DIR}/sources ${DISTRO_DIR}/${DISTRO}/cores-base.conf ${DISTRO_DIR}/${DISTRO}/options ${ROOT}/tools/generate-retrorun-systems.py ${ROOT}/tools/prepare-retrorun-core-options.py ${ROOT}/tools/prepare-retrorun-core-defaults.py ${ROOT}/packages/games/tools/retrorun/retrorun.cfg ${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs"
+PKG_NEED_UNPACK="${PKG_DIR}/sources ${DISTRO_DIR}/${DISTRO}/cores-base.conf ${DISTRO_DIR}/${DISTRO}/options ${DISTRO_DIR}/${DISTRO}/device-options ${ROOT}/tools/generate-retrorun-systems.py ${ROOT}/tools/prepare-retrorun-core-options.py ${ROOT}/tools/prepare-retrorun-core-defaults.py ${ROOT}/packages/games/tools/retrorun/retrorun.cfg ${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs"
 configure_target() { :; }
 make_target() { :; }
 makeinstall_target() {
@@ -14,6 +14,7 @@ makeinstall_target() {
   cp es_systems.cfg "${INSTALL}/usr/config/retrorun-launcher/"
   cp retrorun-profiles.xml "${INSTALL}/usr/config/retrorun-launcher/"
   cp retrorun.cfg "${INSTALL}/usr/config/retrorun/"
+  sed -i "s/^retrorun_device_name = .*/retrorun_device_name = ${DEVICE}/" "${INSTALL}/usr/config/retrorun/retrorun.cfg"
   cp "${PKG_DIR}/sources/SDL_GameControllerDB/gamecontrollerdb.txt" "${INSTALL}/usr/config/SDL-GameControllerDB/"
   touch "${INSTALL}/usr/share/retrorun-os/storage-browser"
   cp storage-roots "${INSTALL}/usr/share/retrorun-os/"
@@ -67,10 +68,11 @@ post_install() {
   "${TOOLCHAIN}/bin/python3" "${ROOT}/tools/prepare-retrorun-core-options.py" \
     "${INSTALL}" "${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs" \
     || die "RetroRun core option catalogs do not match installed cores"
+  sed "s/^retrorun_device_name = .*/retrorun_device_name = ${DEVICE}/" "${PKG_DIR}/sources/retrorun-platform.cfg" > "${PKG_BUILD}/retrorun-platform-device.cfg"
   "${TOOLCHAIN}/bin/python3" "${ROOT}/tools/prepare-retrorun-core-defaults.py" \
     --reference "${ROOT}/packages/games/tools/retrorun/retrorun.cfg" \
     --catalogs "${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs" \
-    --platform "${PKG_DIR}/sources/retrorun-platform.cfg" \
+    --platform "${PKG_BUILD}/retrorun-platform-device.cfg" \
     --output "${INSTALL}/usr/config/retrorun/retrorun.cfg" \
     || die "RetroRun core defaults import failed"
   ln -sfn /storage/roms "${INSTALL}/roms"

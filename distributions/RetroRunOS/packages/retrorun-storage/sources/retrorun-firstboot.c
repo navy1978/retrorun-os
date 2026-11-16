@@ -95,7 +95,7 @@ static int framebuffer(void) {
     if (ioctl(fd,FBIOGET_FSCREENINFO,&fixed) || ioctl(fd,FBIOGET_VSCREENINFO,&var) ||
         fixed.type!=FB_TYPE_PACKED_PIXELS ||
         (fixed.visual!=FB_VISUAL_TRUECOLOR && fixed.visual!=FB_VISUAL_DIRECTCOLOR) ||
-        (var.bits_per_pixel!=16 && var.bits_per_pixel!=32) || var.xres!=640 || var.yres!=480 ||
+        (var.bits_per_pixel!=16 && var.bits_per_pixel!=32) || !((var.xres==640 && var.yres==480) || (var.xres==320 && var.yres==480)) ||
         !fixed.smem_len || fixed.smem_len>64u*1024u*1024u ||
         fixed.line_length<var.xres*(var.bits_per_pixel/8) ||
         (uint64_t)fixed.line_length*var.yres>fixed.smem_len) { close(fd); return 0; }
@@ -108,9 +108,13 @@ static int framebuffer(void) {
     unsigned bytes=var.bits_per_pixel/8;
     // Repeat the visible surface for framebuffer pages; fbdev write, rather than
     // mmap, updates the RK3326 boot buffer correctly during display handoff.
-    for (size_t page=0;page+(size_t)fixed.line_length*480<=fixed.smem_len;page+=(size_t)fixed.line_length*480)
-        for (unsigned y=0;y<480;++y) for (unsigned x=0;x<640;++x) {
-            uint32_t rgb=canvas[y*640+x];
+    for (size_t page=0;page+(size_t)fixed.line_length*var.yres<=fixed.smem_len;page+=(size_t)fixed.line_length*var.yres)
+        for (unsigned y=0;y<var.yres;++y) for (unsigned x=0;x<var.xres;++x) {
+            /* RG351P/M: the landscape UI is scanned out rotated 270 degrees,
+             * matching AmberELEC fbcon and SDL KMSDRM orientation. */
+            unsigned sx=var.xres==320?639-y*640/var.yres:x;
+            unsigned sy=var.xres==320?x*480/var.xres:y;
+            uint32_t rgb=canvas[sy*640+sx];
             uint32_t packed=channel((rgb>>16)&255,var.red)|channel((rgb>>8)&255,var.green)|
                             channel(rgb&255,var.blue)|channel(255,var.transp);
             memcpy(pixels+page+(size_t)y*fixed.line_length+x*bytes,&packed,bytes);
