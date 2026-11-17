@@ -17,3 +17,14 @@ The RG351MP launcher changes were physically accepted before this build. The P/M
 References: [AmberELEC RG351P options](https://github.com/AmberELEC/AmberELEC/blob/dev/projects/Rockchip/devices/RG351P/options), [AmberELEC installation](https://amberelec.org/installation). Original copyright and license notices remain in their source projects.
 
 The P/M first-start status is rendered directly at 480×320 with the 16-pixel Terminus font and then rotated pixel-for-pixel to the panel. Normal boot diagnostics use the 20-pixel console font, with metadata bounded to the 48 available columns. No 640×480 status downscaling is used on P/M. Compact launcher viewports use one scrolling caption line to preserve illustration space.
+
+P/M brightness uses L3 + L1 (lower) / R1 (raise), handled by retrorun-device
+for menus and games. The launcher and video player display backlight feedback.
+The analogue wheel does not expose a reliable digital position; software volume
+controls and their feedback remain available separately.
+
+The wheel profile starts codec playback at full software gain when no explicit
+software volume has been saved (237/237, -6.75dB on the checked P codec). The old
+raw60% level was -42.13dB before wheel attenuation. Explicit software settings
+remain available. The device daemon also exposes bounded P/M PWM rumble pulses
+through a local abstract datagram endpoint; it leaves the backlight PWM alone.

@@ -1,9 +1,9 @@
 PKG_NAME="retrorun-device"
-PKG_VERSION="0.1.3"
+PKG_VERSION="0.1.5"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_DEPENDS_TARGET="toolchain alsa-lib"
 PKG_TOOLCHAIN="manual"
-PKG_LONGDESC="RG351MP volume/brightness keys and low-battery LED"
+PKG_LONGDESC="RG351P/M/MP volume and brightness shortcuts and low-battery LED"
 configure_target() { :; }
 make_target() {
   ${CC} ${CFLAGS} -Os -Wall -Wextra -o retrorun-device retrorun-device.c ${LDFLAGS} -lasound

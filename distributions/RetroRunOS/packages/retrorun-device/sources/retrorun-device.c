@@ -2,6 +2,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include <alsa/asoundlib.h>
 #include <dirent.h>
+#include <stddef.h>
 #include <fcntl.h>
 #include <linux/input.h>
 #include <poll.h>
@@ -20,7 +21,7 @@ static volatile sig_atomic_t stopping;
 static snd_mixer_t *mixer;
 static snd_mixer_elem_t *volume, *route;
 static long volume_min, volume_max;
-static int fn_pressed, headphones;
+static int fn_pressed, headphones, wheel_device;
 static int volume_socket = -1;
 static void stop(int sig) { (void)sig; stopping = 1; }
 static long read_number(const char *path, long fallback) {
@@ -34,6 +35,36 @@ static void write_number(const char *path, long value) {
 static long milliseconds(void) {
     struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
     return t.tv_sec * 1000L + t.tv_nsec / 1000000L;
+}
+static const char *motor_path="/sys/class/pwm/pwmchip0/pwm0/duty_cycle";
+static int motor_socket=-1;
+static long motor_until=0;
+static void motor_stop(void){if(motor_socket>=0)write_number(motor_path,1000000);motor_until=0;}
+static void motor_tick(long now){if(motor_until && now>=motor_until)motor_stop();}
+static void motor_init(void){
+    if(!wheel_device || read_number("/sys/class/pwm/pwmchip0/pwm0/period",0)!=1000000 || read_number("/sys/class/pwm/pwmchip0/pwm0/enable",0)!=1)return;
+    char polarity[32]={0};FILE *file=fopen("/sys/class/pwm/pwmchip0/pwm0/polarity","r");
+    if(!file)return;
+    fscanf(file,"%31s",polarity);fclose(file);
+    if(strcmp(polarity,"inversed"))return;
+    int test=open(motor_path,O_WRONLY|O_CLOEXEC);if(test<0)return;close(test);
+    struct sockaddr_un address={.sun_family=AF_UNIX};const char *endpoint="retrorun-pwm-rumble";
+    memcpy(address.sun_path+1,endpoint,strlen(endpoint));
+    motor_socket=socket(AF_UNIX,SOCK_DGRAM|SOCK_NONBLOCK|SOCK_CLOEXEC,0);
+    if(motor_socket<0)return;
+    if(bind(motor_socket,(struct sockaddr*)&address,offsetof(struct sockaddr_un,sun_path)+1+strlen(endpoint))<0){close(motor_socket);motor_socket=-1;return;}
+    motor_stop();fprintf(stderr,"P/M PWM rumble available\n");
+}
+static void motor_commands(void){
+    for(int i=0;i<16;++i){
+        char message[64]={0},extra=0;ssize_t size=recv(motor_socket,message,sizeof(message)-1,MSG_DONTWAIT|MSG_TRUNC);
+        if(size<0)break;
+        if(size==0 || size>=(ssize_t)sizeof(message) || strlen(message)!=(size_t)size)continue;
+        unsigned duration=0,strength=0;
+        if(sscanf(message,"RRPWM1 %u %u %c",&duration,&strength,&extra)!=2 || duration>1000 || strength>65535)continue;
+        if(!duration || !strength){motor_stop();continue;}
+        write_number(motor_path,1000000-(long)(900000ULL*strength/65535));motor_until=milliseconds()+duration;
+    }
 }
 static void publish_volume(long value) {
     if (volume_max <= volume_min) return;
@@ -75,7 +106,11 @@ static void init_audio(void) {
     audio_route(headphones);
     if (volume) {
         snd_mixer_selem_get_playback_volume_range(volume, &volume_min, &volume_max);
-        snd_mixer_selem_set_playback_volume_all(volume, volume_min + (volume_max-volume_min)*60/100);
+        // P/M's wheel attenuates after the codec. The old raw60% setting
+        // produced about -42dB before the wheel; max is still below 0dB.
+        long level=(volume_max-volume_min)*(wheel_device?100:60)/100;
+        if(wheel_device){long remembered=read_number("/storage/.config/retrorun-launcher/audio-volume.state",-1);if(remembered>0 && remembered<=volume_max-volume_min)level=remembered;}
+        snd_mixer_selem_set_playback_volume_all(volume, volume_min + level);
     }
 }
 static void adjust(int direction) {
@@ -112,7 +147,7 @@ static int inputs(struct pollfd *fds) {
         ioctl(fd, EVIOCGNAME(sizeof(name)), name);
         unsigned long sw = 0;
         ioctl(fd, EVIOCGBIT(EV_SW, sizeof(sw)), &sw);
-        if (strstr(name, "rg351") || strstr(name, "GO-Super") || (sw & (1UL<<SW_HEADPHONE_INSERT))) {
+        if (strstr(name, "rg351") || strstr(name, "GO-Super") || (wheel_device && !strcmp(name,"OpenSimHardware OSH PB Controller")) || (sw & (1UL<<SW_HEADPHONE_INSERT))) {
             fds[count++] = (struct pollfd){.fd=fd, .events=POLLIN};
             fprintf(stderr, "Monitoring %s (%s)\n", path, name);
             if (sw & (1UL<<SW_HEADPHONE_INSERT)) {
@@ -148,10 +183,13 @@ static void brightness_state(int restore) {
 }
 int main(void) {
     signal(SIGTERM, stop); signal(SIGINT, stop);
+    FILE *model=fopen("/proc/device-tree/model","r");
+    if(model){char name[80]={0};fread(name,1,sizeof(name)-1,model);fclose(model);wheel_device=!strcmp(name,"Anbernic RG351P") || !strcmp(name,"Anbernic RG351M");}
+    motor_init();
     brightness_state(1);
     // The first input enumeration below samples the jack before opening the
     // mixer. Avoid a speculative SPK -> HP switch during every boot.
-    struct pollfd fds[9]; int count = 0; long next_led = 0;
+    struct pollfd fds[10]; int count = 0; long next_led = 0;
     int hotplug = -1;
     while (!stopping) {
         if (hotplug < 0) {
@@ -164,13 +202,17 @@ int main(void) {
             count = inputs(fds);
         }
         long now = milliseconds();
+        motor_tick(now);
         if (now >= next_led) { battery_led(); next_led = now+15000; }
         if (!mixer) init_audio();
         int timeout = (int)(next_led-now);
         if ((!count || !mixer || hotplug < 0) && timeout > 1000) timeout = 1000;
+        if(motor_until && motor_until-now<timeout)timeout=(int)(motor_until-now);
+        fds[count+1]=(struct pollfd){.fd=motor_socket,.events=POLLIN};
         fds[count] = (struct pollfd){.fd=hotplug, .events=POLLIN};
-        int ready = poll(fds, (nfds_t)count+1, timeout);
+        int ready = poll(fds, (nfds_t)count+2, timeout);
         if (ready < 0) continue;
+        if(fds[count+1].revents & POLLIN)motor_commands();
         int reconnect = count == 0;
         if (fds[count].revents & POLLIN) {
             char changes[4096];
@@ -183,7 +225,14 @@ int main(void) {
             while ((bytes = read(fds[i].fd, events, sizeof(events))) > 0) {
                 for (size_t j = 0; j < (size_t)bytes/sizeof(events[0]); ++j) {
                     struct input_event *event = events+j;
-                    if (event->type == EV_KEY && event->code == BTN_TRIGGER_HAPPY4) fn_pressed = event->value != 0;
+                    if (event->type == EV_KEY && event->code == (wheel_device?BTN_TL2:BTN_TRIGGER_HAPPY4)) fn_pressed = event->value != 0;
+                    // OSH PB USB button order: b8=L3(code312), b4=L1(308), b5=R1(309).
+                    // P/M uses an analogue volume wheel, so reserve L3+shoulders
+                    // for brightness, as on AmberELEC. MP's R3+volume is unchanged.
+                    if(wheel_device && fn_pressed && event->type==EV_KEY && event->value){
+                        if(event->code==BTN_WEST)adjust(-1);
+                        if(event->code==BTN_Z)adjust(1);
+                    }
                     if (event->type == EV_KEY && event->value && event->code == KEY_VOLUMEUP) adjust(1);
                     if (event->type == EV_KEY && event->value && event->code == KEY_VOLUMEDOWN) adjust(-1);
                     if (event->type == EV_SW && event->code == SW_HEADPHONE_INSERT) {
@@ -198,6 +247,7 @@ int main(void) {
         }
     }
     for (int i = 0; i < count; ++i) close(fds[i].fd);
+    motor_stop();if(motor_socket>=0)close(motor_socket);
     if (hotplug >= 0) close(hotplug);
     if (mixer) snd_mixer_close(mixer);
     if (volume_socket >= 0) close(volume_socket);

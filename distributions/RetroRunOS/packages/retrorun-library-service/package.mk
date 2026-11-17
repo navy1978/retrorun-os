@@ -1,11 +1,11 @@
 # Independent backend: no SDL, UI assets or resident systemd service.
 PKG_NAME="retrorun-library-service"
-PKG_VERSION="1.0.0-rc.1-g205539962329"
+PKG_VERSION="1.0.0-rc.1-g2ed208bb11f4"
 PKG_LICENSE="GPL-3.0"
 PKG_SITE="https://github.com/navy1978/retrorun-launcher"
 PKG_URL="file://${DISTRO_DIR}/${DISTRO}/sources/retrorun-components/retrorun-components-${PKG_VERSION}.tar.xz"
 PKG_SOURCE_DIR="retrorun-components-${PKG_VERSION}"
-PKG_SHA256="6c5fb4bab19dc0b0e46349542c6889752fedd28a252c2b26d97cff174c8713de"
+PKG_SHA256="19980c7a5b598c286120e8d3ba172373cc6d9ac5ab016ee1a0a0f7aad63dc2d7"
 PKG_DEPENDS_TARGET="toolchain pugixml"
 PKG_TOOLCHAIN="cmake"
 PKG_LONGDESC="On-demand cached library search and measured activity completion"

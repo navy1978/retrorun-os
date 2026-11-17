@@ -16,7 +16,9 @@ class AudioInitializationTests(unittest.TestCase):
 typedef int snd_mixer_t;
 typedef int snd_mixer_elem_t;
 #define SND_MIXER_SCHN_FRONT_LEFT 0
-static int objects[3], headphones, chosen=-1, gain, routes, fail;
+static int objects[3], headphones, chosen=-1, gain, routes, fail, wheel_device;
+static long saved_level=-1;
+static long read_number(const char *p,long fallback){(void)p;return saved_level<0?fallback:saved_level;}
 static long volume_min,volume_max;
 static snd_mixer_t *mixer;
 static snd_mixer_elem_t *volume,*route;
@@ -43,6 +45,9 @@ int main(void){
   assert(chosen==jack && routes==1);
   assert(gain==142); /* routing reset must not leave the DAC at 245 (>237 max) */
  }
+ wheel_device=1;init_audio();assert(gain==237); /* wheel gets a full codec signal */
+ saved_level=180;init_audio();assert(gain==180); /* explicit software choice survives */
+ saved_level=999;init_audio();assert(gain==237); /* invalid saved gain is ignored */
  fail=1;mixer=NULL;volume=NULL;route=NULL;routes=0;init_audio();assert(routes==0);
  return 0;
 }
