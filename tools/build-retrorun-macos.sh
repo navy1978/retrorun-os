@@ -14,7 +14,7 @@ project=/home/navy78/retrorun-os-rg351p
 mkdir -p "$client"
 # Prevent Mac sleep throughout compilation and transfer; stop only our own helper.
 /usr/bin/caffeinate -i -w $$ >/dev/null 2>&1 &
-ssh_args=(-i "$key" -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=yes -o HostKeyAlias="${RETRORUN_VM_HOST_KEY_ALIAS:-192.168.64.6}")
+ssh_args=(-i "$key" -o LogLevel=ERROR -o BatchMode=yes -o ConnectTimeout=8 -o StrictHostKeyChecking=yes -o HostKeyAlias="${RETRORUN_VM_HOST_KEY_ALIAS:-192.168.64.6}")
 utm=/Applications/UTM.app/Contents/MacOS/utmctl
 if [[ -x $utm ]]; then
  if "$utm" list | /usr/bin/awk -v id="$vm_id" '$1==id && $2=="stopped" {found=1} END{exit !found}'; then
