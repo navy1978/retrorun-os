@@ -91,7 +91,7 @@ mount_retrorun_secondary
         self.assertEqual(result.returncode,0,result.stderr)
         log=self.log.read_text()
         self.assertIn(str(self.root/'dev'/name),log)
-        self.assertIn('-t '+kind+' -o rw,noatime,nodev,nosuid,noexec',log)
+        self.assertIn('-t '+kind+' -o rw,noatime,nodev,nosuid,exec',log)
         if kind=='ext4': self.assertNotIn('fmask',log)
         self.assertEqual(subprocess.run([*shlex.split(os.environ.get('RR_TEST_SHELL','sh')),str(self.ready)]).returncode,0)
 

@@ -1,0 +1,265 @@
+diff --git a/src/core/core_loader.cpp b/src/core/core_loader.cpp
+index cd130b5..8ab5c28 100644
+--- a/src/core/core_loader.cpp
++++ b/src/core/core_loader.cpp
+@@ -1,3 +1,4 @@
++#include "contentless_game.h"
+ /*
+ retrorun - libretro frontend for Anbernic Devices
+ Copyright (C) 2020  OtherCrashOverride
+@@ -50,6 +51,7 @@ extern const char *opt_systemdir;
+ // --- Extern variable definitions ---
+ 
+ RetroCore g_retro;
++static ContentlessGame contentlessGame;
+ retro_hw_context_reset_t retro_context_reset;
+ retro_hw_context_reset_t retro_context_destroy;
+ 
+@@ -241,6 +243,8 @@ bool core_environment(unsigned cmd, void *data)
+     bool *bval;
+     switch (cmd)
+     {
++    case RETRO_ENVIRONMENT_SET_SUPPORT_NO_GAME:
++        return contentlessGame.advertise(data);
+     case 0x800003: // RETRO_ENVIRONMENT_GET_CLEAR_ALL_THREAD_WAITS_CB (RetroArch private)
+         if (!data) return false;
+         *static_cast<retro_environment_t*>(data)=clear_retroarch_thread_waits;
+@@ -679,6 +683,7 @@ void core_load(const char *sofile)
+     void (*set_audio_sample)(retro_audio_sample_t) = NULL;
+     void (*set_audio_sample_batch)(retro_audio_sample_batch_t) = NULL;
+ 
++    contentlessGame=ContentlessGame{};
+     memset(&g_retro, 0, sizeof(g_retro));
+     g_retro.handle = dlopen(sofile, RTLD_LAZY);
+ 
+@@ -809,6 +814,11 @@ void core_load_game(const char *filename)
+     struct retro_system_av_info av = {geom, timing};
+     struct retro_system_info system = {0, 0, 0, false, false};
+     g_retro.retro_get_system_info(&system);
++    bool loaded=false;
++    if(!filename){
++        if(!contentlessGame.supported){logger.log(Logger::ERR,"Core does not support running without content");rr_runtime_fail(RR_EXIT_CONTENT_REJECTED);}
++        loaded=contentlessGame.load(g_retro.retro_load_game);
++    }else{
+     struct stat contentStat{};
+     if(!filename || stat(filename,&contentStat) || !S_ISREG(contentStat.st_mode) || contentStat.st_size<=0){
+         logger.log(Logger::ERR,"Content is missing, empty or not a readable regular file");rr_runtime_fail(RR_EXIT_CONTENT_READ);
+@@ -828,7 +838,6 @@ void core_load_game(const char *filename)
+     struct retro_game_info info = {game_archive.path().c_str(), 0, 0, NULL};
+     std::unique_ptr<FILE, decltype(&fclose)> file(fopen(info.path, "rb"), &fclose);
+     std::unique_ptr<void, decltype(&free)> data(nullptr, &free);
+-    bool loaded = false;
+     bool contentRead = false;
+     if (file && fseek(file.get(), 0, SEEK_END) == 0)
+     {
+@@ -852,10 +861,11 @@ void core_load_game(const char *filename)
+     file.reset();
+     data.reset();
+     if(!contentRead){game_archive.reset();logger.log(Logger::ERR,"Cannot read content file");rr_runtime_fail(RR_EXIT_CONTENT_READ);}
++    }
+     if (!loaded)
+     {
+         game_archive.reset();
+-        logger.log(Logger::ERR, "The core failed to load content '%s'.", filename);
++        logger.log(Logger::ERR, "The core failed to load content '%s'.", filename?filename:"<no content>");
+         rr_runtime_fail(RR_EXIT_CONTENT_REJECTED);
+     }
+     g_retro.game_loaded = true;
+diff --git a/src/globals.h b/src/globals.h
+index f3a36a8..33c6a42 100755
+--- a/src/globals.h
++++ b/src/globals.h
+@@ -147,6 +147,7 @@ extern int audioCounter;
+ extern int audioCounterSkip;
+ 
+ extern bool opt_triggers;
++extern bool opt_no_content;
+ extern bool gpio_joypad;
+ extern bool adaptiveFps;
+ extern bool swapL1R1WithL2R2;
+diff --git a/src/main.cpp b/src/main.cpp
+index a6580d7..a5d1596 100755
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -82,6 +82,7 @@ const char *opt_systemdir = ".";
+ int opt_backlight = -1;
+ int opt_volume = -1;
+ bool opt_restart = false;
++bool opt_no_content = false;
+ const char *arg_core = "";
+ const char *arg_rom = "";
+ int exitFlag = -1;
+@@ -263,6 +264,7 @@ static struct option longopts[] = {
+     {"restart", no_argument, NULL, 'r'},
+     {"resume-slot", required_argument, NULL, 1005},
+     {"start-new", no_argument, NULL, 1006},
++    {"no-content", no_argument, NULL, 1007},
+     {"triggers", no_argument, NULL, 't'},
+     {"analog", no_argument, NULL, 'n'},
+     {"analog-to-digital", required_argument, NULL, 'A'},
+@@ -733,6 +735,9 @@ int retrorun_main(int argc, char *argv[])
+                 return RR_EXIT_ARGUMENTS;
+             }
+             break;
++        case 1007:
++            opt_no_content=true;
++            break;
+         case 1006:
+             opt_restart=true;
+             break;
+@@ -819,7 +824,7 @@ int retrorun_main(int argc, char *argv[])
+     int remaining_index = optind;
+     logger.log(Logger::DEB, "remaining_args=%d", remaining_args);
+ 
+-    if (remaining_args != 2)
++    if (remaining_args != (opt_no_content?1:2))
+     {
+         logger.log(Logger::ERR,
+                    "Usage: %s [--benchmark seconds] [--benchmark-warmup seconds] [--benchmark-json file] "
+@@ -837,7 +842,8 @@ int retrorun_main(int argc, char *argv[])
+ 
+     const int coreArgumentIndex = remaining_index;
+     arg_core = argv[remaining_index++];
+-    arg_rom = argv[remaining_index++];
++    // Keep a stable per-core save/menu identity without manufacturing ROM data.
++    arg_rom = opt_no_content?arg_core:argv[remaining_index++];
+ 
+     try{rr_platform_preinit();input_gamepad_read();}catch(const std::exception& error){logger.log(Logger::ERR,"Platform initialization failed: %s",error.what());return RR_EXIT_PLATFORM;}
+     // Native controller discovery installs legacy signal handlers; the main
+@@ -887,7 +893,7 @@ int retrorun_main(int argc, char *argv[])
+         threadedN64!=conf_map.end() && threadedN64->second=="True" &&
+         (n64Rdp==conf_map.end() || n64Rdp->second=="gliden64");
+     core_input_configure_early(earlyThreadedN64);
+-    core_load_game(arg_rom);
++    core_load_game(opt_no_content?nullptr:arg_rom);
+     const std::string flycastFrameSkipping = flycastFrameSkippingMode();
+     const bool reportFlycastAudioQueuePressure =
+         isFlycast() && g_retro.flycast_retrorun_set_audio_queue_status_v1 &&
+@@ -899,7 +905,7 @@ int retrorun_main(int argc, char *argv[])
+                    reportFlycastAudioQueuePressure ? "enabled" : "disabled",
+                    flycastFrameSkipping.c_str());
+     }
+-    achievements_init(arg_rom);
++    achievements_init(opt_no_content?"":arg_rom);
+     decoration_init(arg_rom);
+     decoration_catalog_init();
+     network_status_refresh();
+diff --git a/src/video/aspect_viewport.h b/src/video/aspect_viewport.h
+index d8c418b..6d9ee33 100644
+--- a/src/video/aspect_viewport.h
++++ b/src/video/aspect_viewport.h
+@@ -24,6 +24,11 @@ inline AspectViewport fitAspect(int width,int height,float aspect){
+     else r.height=std::clamp(int(std::lround(width/aspect)),1,height);
+     r.x=(width-r.width)/2;r.y=(height-r.height)/2;return r;
+ }
++// Fit the source aspect in scanout coordinates after the panel quarter-turn.
++inline AspectViewport fitPresentedAspect(int width,int height,float aspect,bool quarterTurn){
++    aspect=resolvedAspect(aspect,0,width,height);
++    return fitAspect(width,height,quarterTurn?1.f/aspect:aspect);
++}
+ // Native landscape-panel fitting applies to portrait games too. In particular,
+ // a 3:4 game must not fall through a legacy reciprocal-aspect equality gap.
+ inline bool fitNativePanel(bool nativePanel,bool tate,int displayWidth,int displayHeight,
+diff --git a/src/video/video.cpp b/src/video/video.cpp
+index cc0de2e..e9ab9b1 100755
+--- a/src/video/video.cpp
++++ b/src/video/video.cpp
+@@ -639,6 +639,18 @@ void prepareScreen(int width, int height, bool apply_pixel_perfect)
+             return;
+         }
+     
++#ifndef RR_PLATFORM_SDL
++        // Contentless games can have tall geometry without arcade rotation.
++        if(opt_no_content){
++            isGameVertical=false;
++            const auto rotation=getRotation();
++            const bool quarter=rotation==RR_ROTATION_DEGREES_90 || rotation==RR_ROTATION_DEGREES_270;
++            const auto viewport=rr::fitPresentedAspect(rr_display_width_get(display),rr_display_height_get(display),
++                rr::resolvedAspect(aspect_ratio,game_aspect_ratio,width,height),quarter);
++            x=viewport.x;y=viewport.y;w=viewport.width;h=viewport.height;
++            return;
++        }
++#endif
+         if (apply_pixel_perfect && pixel_perfect)
+         {
+             prepareScreenPixelPerfect(width,height);
+diff --git a/tests/Makefile b/tests/Makefile
+index 9f8f298..1f837f7 100644
+--- a/tests/Makefile
++++ b/tests/Makefile
+@@ -10,7 +10,7 @@ COMMON_FLAGS := $(CXXFLAGS) $(SANITIZER) $(INCLUDES) -pthread
+ 
+ .PHONY: all run clean
+ 
+-all: openal_prebuffer_test async_input_snapshot_test shutdown_signal_test pending_video_updates_test aspect_viewport_test go2_crt_test go2_scanlines_test startup_loading_animator_test vfs_test profile_settings_test osd_theme_test state_identity_test catalog_precedence_test state_preview_test archive_content_test benchmark_test audio_worker_test transition_test config_file_test flycast_game_catalog_test core_option_resolution_test video_multithread_mode_test
++all: contentless_viewport_test contentless_game_test openal_prebuffer_test async_input_snapshot_test shutdown_signal_test pending_video_updates_test aspect_viewport_test go2_crt_test go2_scanlines_test startup_loading_animator_test vfs_test profile_settings_test osd_theme_test state_identity_test catalog_precedence_test state_preview_test archive_content_test benchmark_test audio_worker_test transition_test config_file_test flycast_game_catalog_test core_option_resolution_test video_multithread_mode_test
+ 
+ shutdown_signal_test: shutdown_signal_test.cpp $(ROOT)/src/platform/shutdown_signal.h
+ 	$(CXX) $(COMMON_FLAGS) shutdown_signal_test.cpp -o $@
+@@ -64,6 +64,8 @@ profile_settings_test: profile_settings_test.cpp $(ROOT)/src/config/profile_sett
+ 	$(CXX) $(COMMON_FLAGS) profile_settings_test.cpp -o $@
+ 
+ run: all
++	./contentless_viewport_test
++	./contentless_game_test
+ 	./async_input_snapshot_test
+ 	./shutdown_signal_test
+ 	./pending_video_updates_test
+@@ -89,7 +91,7 @@ run: all
+ 	./video_multithread_mode_test
+ 
+ clean:
+-	rm -f openal_prebuffer_test async_input_snapshot_test shutdown_signal_test pending_video_updates_test aspect_viewport_test go2_crt_test go2_scanlines_test startup_loading_animator_test vfs_test profile_settings_test osd_theme_test state_identity_test catalog_precedence_test state_preview_test archive_content_test archive_unzip.o archive_ioapi.o benchmark_test audio_worker_test transition_test config_file_test flycast_game_catalog_test core_option_resolution_test video_multithread_mode_test benchmark-result-1.json benchmark-result-2.json transition-test.state
++	rm -f contentless_viewport_test contentless_game_test openal_prebuffer_test async_input_snapshot_test shutdown_signal_test pending_video_updates_test aspect_viewport_test go2_crt_test go2_scanlines_test startup_loading_animator_test vfs_test profile_settings_test osd_theme_test state_identity_test catalog_precedence_test state_preview_test archive_content_test archive_unzip.o archive_ioapi.o benchmark_test audio_worker_test transition_test config_file_test flycast_game_catalog_test core_option_resolution_test video_multithread_mode_test benchmark-result-1.json benchmark-result-2.json transition-test.state
+ 
+ archive_unzip.o: $(ROOT)/deps/minizip/unzip.c
+ 	$(CC) $(CPPFLAGS) $(CFLAGS) $(SANITIZER) -std=c99 -D_POSIX_C_SOURCE=200809L -DNOUNCRYPT -c $< -o $@
+@@ -120,3 +122,9 @@ async_input_snapshot_test: async_input_snapshot_test.cpp $(ROOT)/src/input/async
+ 
+ openal_prebuffer_test: openal_prebuffer_test.cpp $(ROOT)/src/go2/prebuffer_policy.h
+ 	$(CXX) $(COMMON_FLAGS) openal_prebuffer_test.cpp -o $@
++
++contentless_game_test: contentless_game_test.cpp $(ROOT)/src/core/contentless_game.h
++	$(CXX) $(COMMON_FLAGS) contentless_game_test.cpp -o $@
++
++contentless_viewport_test: contentless_viewport_test.cpp $(ROOT)/src/video/aspect_viewport.h
++	$(CXX) $(COMMON_FLAGS) contentless_viewport_test.cpp -o $@
+diff --git a/src/core/contentless_game.h b/src/core/contentless_game.h
+new file mode 100644
+index 0000000..221b47e
+--- /dev/null
++++ b/src/core/contentless_game.h
+@@ -0,0 +1,7 @@
++#pragma once
++#include "libretro.h"
++struct ContentlessGame {
++    bool supported=false;
++    bool advertise(void* value){if(!value)return false;supported=*static_cast<const bool*>(value);return true;}
++    bool load(bool (*callback)(const retro_game_info*)){return supported && callback && callback(nullptr);}
++};
+diff --git a/tests/contentless_game_test.cpp b/tests/contentless_game_test.cpp
+new file mode 100644
+index 0000000..e9ebd87
+--- /dev/null
++++ b/tests/contentless_game_test.cpp
+@@ -0,0 +1,6 @@
++#include "core/contentless_game.h"
++#include <cassert>
++static int calls=0;
++static bool accept(const retro_game_info* info){assert(info==nullptr);++calls;return true;}
++static bool reject(const retro_game_info* info){assert(info==nullptr);++calls;return false;}
++int main(){ContentlessGame game;assert(!game.load(accept)&&calls==0);assert(!game.advertise(nullptr));bool yes=true;assert(game.advertise(&yes));assert(game.load(accept)&&calls==1);assert(!game.load(reject)&&calls==2);bool no=false;assert(game.advertise(&no));assert(!game.load(accept)&&calls==2);}
+diff --git a/tests/contentless_viewport_test.cpp b/tests/contentless_viewport_test.cpp
+new file mode 100644
+index 0000000..08781db
+--- /dev/null
++++ b/tests/contentless_viewport_test.cpp
+@@ -0,0 +1,8 @@
++#include "video/aspect_viewport.h"
++#include <cassert>
++int main(){
++ const auto p=rr::fitPresentedAspect(320,480,.75f,true);assert(p.x==0&&p.y==120&&p.width==320&&p.height==240);
++ const auto mp=rr::fitPresentedAspect(640,480,.75f,false);assert(mp.x==140&&mp.y==0&&mp.width==360&&mp.height==480);
++ const auto pWide=rr::fitPresentedAspect(320,480,4.f/3.f,true);assert(pWide.width==320&&pWide.height==427);
++ const auto tate=rr::fitPresentedAspect(320,480,.75f,false);assert(tate.width==320&&tate.height==427);
++}

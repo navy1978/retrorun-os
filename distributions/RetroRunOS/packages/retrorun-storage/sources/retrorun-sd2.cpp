@@ -260,7 +260,7 @@ void prepare(const Paths& p,const std::string& token){
     close(target.value);target.value=-1;
     const auto root=p.roots/card.cid;fs::create_directories(root);
     if(read(p.sys/name/"device/cid",64)!=card.cid)throw std::runtime_error("SD2 changed before mounting");
-    if(mount((p.dev/partition).c_str(),root.c_str(),"exfat",MS_NODEV|MS_NOSUID|MS_NOEXEC|MS_NOATIME,"fmask=0133,dmask=0022"))throw std::runtime_error("Cannot mount prepared SD2");
+    if(mount((p.dev/partition).c_str(),root.c_str(),"exfat",MS_NODEV|MS_NOSUID|MS_NOATIME,"fmask=0022,dmask=0022"))throw std::runtime_error("Cannot mount prepared SD2");
     for(const auto& folder:{"bios","saves","screenshots","scripts","media"})fs::create_directories(root/folder);
     std::istringstream systems(read(p.systems,8192));std::string system;
     while(std::getline(systems,system)){

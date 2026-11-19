@@ -1,0 +1,20 @@
+#!/bin/sh
+# PortMaster requires genuine Bash; BusyBox's bash applet is insufficient.
+if [ -z "${BASH_VERSION:-}" ]; then
+  RETRORUN_BASH=${RETRORUN_BASH:-/usr/bin/retrorun-bash}
+  if [ ! -x "$RETRORUN_BASH" ]; then RETRORUN_BASH="$(dirname "$0")/portmaster-integration/bash"; fi
+  export RETRORUN_BASH
+  exec "$RETRORUN_BASH" "$0" "$@"
+fi
+# SPDX-License-Identifier: MIT
+set -eu
+[ "$#" = 2 ] || exit 2
+root=$(realpath "$1")
+script=$(realpath "$2")
+[ "$(dirname "$script")" = "$root" ] && [ -f "$script" ] || exit 2
+case "$script" in *.sh|*.SH) ;; *) exit 2;; esac
+export RETRORUN_PORTS_ROOT="$root"
+export SDL_GAMECONTROLLERCONFIG_FILE=/storage/.config/SDL-GameControllerDB/gamecontrollerdb.txt
+export BASH_ENV="${RETRORUN_PM_INTEGRATION:-/usr/lib/retrorun-portmaster}/compat-env.sh"
+cd "$root"
+exec "${RETRORUN_BASH:-/usr/bin/retrorun-bash}" "$script"

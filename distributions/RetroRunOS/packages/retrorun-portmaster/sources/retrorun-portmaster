@@ -1,0 +1,53 @@
+#!/bin/sh
+# PortMaster requires genuine Bash; BusyBox's bash applet is insufficient.
+if [ -z "${BASH_VERSION:-}" ]; then
+  RETRORUN_BASH=${RETRORUN_BASH:-/usr/bin/retrorun-bash}
+  if [ ! -x "$RETRORUN_BASH" ]; then RETRORUN_BASH="$(dirname "$0")/portmaster-integration/bash"; fi
+  export RETRORUN_BASH
+  exec "$RETRORUN_BASH" "$0" "$@"
+fi
+# SPDX-License-Identifier: MIT
+set -eu
+root=${1:-/storage/roms/ports}
+case "$root" in /*/ports) ;; *) echo "Invalid ports folder" >&2; exit 2;; esac
+seed=${RETRORUN_PM_SEED:-/usr/share/retrorun-portmaster/PortMaster}
+pm=${RETRORUN_PM_HOME:-/storage/roms/ports/PortMaster}
+integration=${RETRORUN_PM_INTEGRATION:-/usr/lib/retrorun-portmaster}
+mkdir -p "$root" "$(dirname "$pm")"
+if [ ! -e "$pm" ]; then
+  staging=$(mktemp -d "${pm}.XXXXXX")
+  trap 'rm -rf "$staging"' EXIT
+  cp -R "$seed/." "$staging/"
+  mv "$staging" "$pm"
+  trap - EXIT
+fi
+[ -f "$pm/pugwash" ] || { echo "Incomplete PortMaster installation" >&2; exit 1; }
+export RETRORUN_PORTS_ROOT="$root"
+export HM_PORTS_DIR="$root" HM_SCRIPTS_DIR="$root" HM_TOOLS_DIR="$(dirname "$pm")"
+export PYTHONPATH="$integration:$pm/pylibs:$pm/exlibs${PYTHONPATH:+:$PYTHONPATH}"
+export SDL_GAMECONTROLLERCONFIG_FILE=/storage/.config/SDL-GameControllerDB/gamecontrollerdb.txt
+export PYSDL2_DLL_PATH=${PYSDL2_DLL_PATH:-/usr/lib}
+cd "$pm"
+# Expand upstream Python modules before sitecustomize imports the adapter.
+if [ -f pylibs.zip ]; then
+  PYTHONPATH= python3 -S -m zipfile -e pylibs.zip .
+  rm pylibs.zip
+fi
+chmod +x gptokeyb gptokeyb2 oga_controls 7zzs.aarch64
+# Persistent scripts source this file too. Reapply after manager updates.
+while :; do
+  if ! grep -q 'RetroRunOS ports environment hook' control.txt; then
+    printf '\n# RetroRunOS ports environment hook\n. "${RETRORUN_PM_INTEGRATION:-/usr/lib/retrorun-portmaster}/ports-env.sh"\n' >> control.txt
+  fi
+  # Upstream probes optional commands and unset variables deliberately.
+  set +eu
+  source ./control.txt
+  get_controls
+  source "$integration/ports-env.sh"
+  rm -f .pugwash-reboot
+  python3 ./pugwash
+  status=$?
+  [ "$status" -eq 0 ] || exit "$status"
+  [ -f .pugwash-reboot ] || break
+  if [ -f pylibs.zip ]; then PYTHONPATH= python3 -S -m zipfile -e pylibs.zip .; rm pylibs.zip; fi
+done

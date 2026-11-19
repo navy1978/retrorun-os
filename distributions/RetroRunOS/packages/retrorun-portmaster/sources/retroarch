@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""Translate the supported RetroArch launch subset to RetroRun FE."""
+import os,sys
+from pathlib import Path
+
+def request(argv):
+    core=None;content=None;config=None;overrides={};i=0
+    while i<len(argv):
+        option=argv[i];i+=1
+        if option in ('-L','--libretro','-c','--config','--save','--system'):
+            if i==len(argv):raise ValueError('Missing value for '+option)
+            value=argv[i];i+=1
+            if option in ('-L','--libretro'):core=value
+            elif option in ('-c','--config'):config=value
+            else:overrides[option]=value
+        elif option in ('-f','--fullscreen','-v','--verbose'):pass
+        elif option=='--':
+            rest=argv[i:]
+            if len(rest)>1 or content is not None:raise ValueError('Expected one content file')
+            content=rest[0] if rest else None;break
+        elif option.startswith('-'):raise ValueError('Unsupported RetroArch option: '+option)
+        elif content is None:content=option
+        else:raise ValueError('Multiple content files are not supported')
+    if not core:raise ValueError('A libretro core is required (-L)')
+    core=str(Path(core).resolve())
+    if not Path(core).is_file():raise ValueError('Core not found: '+core)
+    values={}
+    if config:
+        for line in Path(config).read_text().splitlines():
+            key,sep,value=line.partition('=')
+            if sep and key.strip() in ('savefile_directory','savestate_directory','system_directory'):
+                value=value.strip().strip('"')
+                if value and value!='default':
+                    path=Path(value).expanduser();values[key.strip()]=str(path if path.is_absolute() else Path(config).resolve().parent/path)
+    save=overrides.get('--save',values.get('savefile_directory',str(Path(os.environ.get('RETRORUN_PORT_SAVES','/storage/roms/gamedata/ports'))/Path(core).name.split('_libretro')[0])))
+    states=values.get('savestate_directory')
+    if states and states!=save:raise ValueError('Separate save-state and save-file directories are not supported by RetroRun')
+    system=overrides.get('--system',values.get('system_directory','/storage/roms/bios'))
+    runtime=os.environ.get('RETRORUN_FE_RUNTIME','/usr/bin/retrorun-go2')
+    args=[runtime,'-s',save,'-d',system]
+    native_config=Path(os.environ.get('RETRORUN_FE_CONFIG','/storage/.config/retrorun/retrorun.cfg'))
+    if native_config.is_file():args+=['-c',str(native_config)]
+    if content is None:args+=['--no-content',core]
+    else:
+        content=str(Path(content).resolve())
+        if not Path(content).is_file():raise ValueError('Content not found: '+content)
+        args+=[core,content]
+    return args,save
+
+def main():
+    try:
+        args,save=request(sys.argv[1:]);Path(save).mkdir(parents=True,exist_ok=True)
+        os.execv(args[0],args)
+    except (ValueError,OSError) as error:
+        print('RetroRun compatibility: '+str(error),file=sys.stderr);return 64
+if __name__=='__main__':sys.exit(main())

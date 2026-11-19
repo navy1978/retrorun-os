@@ -68,8 +68,8 @@ mount_retrorun_games() {
   retrorun_select_games || return 1
   mkdir -p /storage/roms
   case "$rr_type" in
-    exfat) rr_options=rw,noatime,nodev,nosuid,noexec,fmask=0133,dmask=0022;;
-    ext4) rr_options=rw,noatime,nodev,nosuid,noexec;;
+    exfat) rr_options=rw,noatime,nodev,nosuid,exec,fmask=0022,dmask=0022;;
+    ext4) rr_options=rw,noatime,nodev,nosuid,exec;;
     *) return 1;;
   esac
   mount -t "$rr_type" -o "$rr_options" "$rr_games" /storage/roms || return 1
@@ -152,8 +152,8 @@ mount_retrorun_secondary() {
      [ "$(head -c 80 "$rr_secondary_root/.retrorun-sd2" 2>/dev/null)" = "RETRORUN-SD2-v1 $rr_cid" ]; then
     umount "$rr_secondary_root" || return 1
     case "$rr_secondary_type" in
-      ext4) rr_options=rw,noatime,nodev,nosuid,noexec;;
-      exfat|vfat) rr_options=rw,noatime,nodev,nosuid,noexec,fmask=0133,dmask=0022;;
+      ext4) rr_options=rw,noatime,nodev,nosuid,exec;;
+      exfat|vfat) rr_options=rw,noatime,nodev,nosuid,exec,fmask=0022,dmask=0022;;
     esac
     mount -t "$rr_secondary_type" -o "$rr_options" "$rr_secondary_games" "$rr_secondary_root" || return 1
   fi

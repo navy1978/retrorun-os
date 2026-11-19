@@ -8,7 +8,8 @@ PKG_DEPENDS_TARGET="toolchain SDL2 libpng curl zlib libdrm libevdev librga opena
 PKG_TOOLCHAIN="manual"
 # The pinned branch includes managed settings, loading UI, effects and shutdown.
 # Do not reapply the historical 001-009 patch stack to these sources.
-# Scoped 010 adds TATE presentation; 011 adds the matching launcher palettes.
+# Scoped 010 adds TATE presentation; 011 adds launcher palettes;
+# 012 supports contentless libretro ports with panel-aware aspect fitting.
 PKG_LONGDESC="RetroRun Classic GO2 and optional SDL2/GLES runtimes with built-in OSD themes"
 configure_target() { :; }
 make_target() {
