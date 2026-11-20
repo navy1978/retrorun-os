@@ -1,0 +1,135 @@
+diff --git a/src/main.cpp b/src/main.cpp
+index a5d1596..3cea652 100755
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -48,6 +48,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
+ #include "menu/menu_item.h"
+ #include "menu/menu_manager.h"
+ #include "benchmark.h"
++#include "core/run_boundary.h"
+ 
+ #ifdef RR_PLATFORM_SDL
+ #include <SDL.h>
+@@ -955,7 +956,7 @@ int retrorun_main(int argc, char *argv[])
+             {
+                 sleep(1);
+                 rr_input_trace::hit(rr_input_trace::RunEnter);
+-                g_retro.retro_run();
++                rr::runCoreFrame(g_retro.retro_run);
+                 rr_input_trace::hit(rr_input_trace::RunExit);
+             }
+             if(resumeSlot>0 && resumeSlot<=3)currentSlot=resumeSlot;
+@@ -1538,7 +1539,7 @@ int retrorun_main(int argc, char *argv[])
+             }
+             core_input_begin_frame();
+             rr_input_trace::hit(rr_input_trace::RunEnter);
+-            g_retro.retro_run();
++            rr::runCoreFrame(g_retro.retro_run);
+             rr_input_trace::hit(rr_input_trace::RunExit);
+             // Core error screens may skip their input callback entirely.
+             core_input_poll_fallback();
+diff --git a/tests/Makefile b/tests/Makefile
+index 72e5e89..75e2304 100644
+--- a/tests/Makefile
++++ b/tests/Makefile
+@@ -10,7 +10,7 @@ COMMON_FLAGS := $(CXXFLAGS) $(SANITIZER) $(INCLUDES) -pthread
+ 
+ .PHONY: all run clean
+ 
+-all: contentless_viewport_test contentless_game_test openal_prebuffer_test async_input_snapshot_test shutdown_signal_test pending_video_updates_test aspect_viewport_test go2_crt_test go2_scanlines_test startup_loading_animator_test vfs_test profile_settings_test osd_theme_test state_identity_test catalog_precedence_test state_preview_test archive_content_test benchmark_test audio_worker_test transition_test config_file_test flycast_game_catalog_test core_option_resolution_test video_multithread_mode_test
++all: core_run_boundary_test contentless_viewport_test contentless_game_test openal_prebuffer_test async_input_snapshot_test shutdown_signal_test pending_video_updates_test aspect_viewport_test go2_crt_test go2_scanlines_test startup_loading_animator_test vfs_test profile_settings_test osd_theme_test state_identity_test catalog_precedence_test state_preview_test archive_content_test benchmark_test audio_worker_test transition_test config_file_test flycast_game_catalog_test core_option_resolution_test video_multithread_mode_test
+ 
+ shutdown_signal_test: shutdown_signal_test.cpp $(ROOT)/src/platform/shutdown_signal.h
+ 	$(CXX) $(COMMON_FLAGS) shutdown_signal_test.cpp -o $@
+@@ -64,6 +64,7 @@ profile_settings_test: profile_settings_test.cpp $(ROOT)/src/config/profile_sett
+ 	$(CXX) $(COMMON_FLAGS) profile_settings_test.cpp -o $@
+ 
+ run: all
++	./core_run_boundary_test
+ 	python3 screenshot_rotation_test.py
+ 	./contentless_viewport_test
+ 	./contentless_game_test
+@@ -92,7 +93,7 @@ run: all
+ 	./video_multithread_mode_test
+ 
+ clean:
+-	rm -f contentless_viewport_test contentless_game_test openal_prebuffer_test async_input_snapshot_test shutdown_signal_test pending_video_updates_test aspect_viewport_test go2_crt_test go2_scanlines_test startup_loading_animator_test vfs_test profile_settings_test osd_theme_test state_identity_test catalog_precedence_test state_preview_test archive_content_test archive_unzip.o archive_ioapi.o benchmark_test audio_worker_test transition_test config_file_test flycast_game_catalog_test core_option_resolution_test video_multithread_mode_test benchmark-result-1.json benchmark-result-2.json transition-test.state
++	rm -f core_run_boundary_test contentless_viewport_test contentless_game_test openal_prebuffer_test async_input_snapshot_test shutdown_signal_test pending_video_updates_test aspect_viewport_test go2_crt_test go2_scanlines_test startup_loading_animator_test vfs_test profile_settings_test osd_theme_test state_identity_test catalog_precedence_test state_preview_test archive_content_test archive_unzip.o archive_ioapi.o benchmark_test audio_worker_test transition_test config_file_test flycast_game_catalog_test core_option_resolution_test video_multithread_mode_test benchmark-result-1.json benchmark-result-2.json transition-test.state
+ 
+ archive_unzip.o: $(ROOT)/deps/minizip/unzip.c
+ 	$(CC) $(CPPFLAGS) $(CFLAGS) $(SANITIZER) -std=c99 -D_POSIX_C_SOURCE=200809L -DNOUNCRYPT -c $< -o $@
+@@ -129,3 +130,6 @@ contentless_game_test: contentless_game_test.cpp $(ROOT)/src/core/contentless_ga
+ 
+ contentless_viewport_test: contentless_viewport_test.cpp $(ROOT)/src/video/aspect_viewport.h
+ 	$(CXX) $(COMMON_FLAGS) contentless_viewport_test.cpp -o $@
++
++core_run_boundary_test: core_run_boundary_test.cpp ../src/core/run_boundary.h
++	$(CXX) $(COMMON_FLAGS) core_run_boundary_test.cpp -o $@
+diff --git a/src/core/run_boundary.h b/src/core/run_boundary.h
+new file mode 100644
+index 0000000..7ae2bdc
+--- /dev/null
++++ b/src/core/run_boundary.h
+@@ -0,0 +1,17 @@
++// SPDX-License-Identifier: GPL-2.0-or-later
++#pragma once
++
++namespace rr {
++#if defined(__aarch64__) && defined(__GNUC__)
++// Some legacy ARM64 core assembly uses v8-v15 without restoring their low
++// 64 bits. Keep frontend timing/math values safe across the external callback.
++// The clobbers make the compiler save/restore the ABI-preserved d8-d15 here;
++// noinline keeps that protection at the callback boundary under LTO.
++__attribute__((noinline)) inline void runCoreFrame(void (*run)()) {
++    run();
++    asm volatile("" ::: "v8", "v9", "v10", "v11", "v12", "v13", "v14", "v15", "memory");
++}
++#else
++inline void runCoreFrame(void (*run)()) { run(); }
++#endif
++}
+diff --git a/tests/core_run_boundary_test.cpp b/tests/core_run_boundary_test.cpp
+new file mode 100644
+index 0000000..8f9bbc7
+--- /dev/null
++++ b/tests/core_run_boundary_test.cpp
+@@ -0,0 +1,39 @@
++#include "core/run_boundary.h"
++#include <cassert>
++#include <cstdint>
++#include <cstring>
++#include <iostream>
++namespace {
++unsigned calls;
++void normalRun(){++calls;}
++#if defined(__aarch64__) && defined(__GNUC__)
++// Deliberately violate AAPCS64 as legacy handwritten core assembly can do.
++extern "C" void brokenRun();
++#ifdef __APPLE__
++#define BROKEN_NAME "_brokenRun"
++#else
++#define BROKEN_NAME "brokenRun"
++#endif
++asm(".text\n.global " BROKEN_NAME "\n" BROKEN_NAME ":\n"
++    "movi v8.16b, #0\nmovi v9.16b, #0\nmovi v10.16b, #0\nmovi v11.16b, #0\n"
++    "movi v12.16b, #0\nmovi v13.16b, #0\nmovi v14.16b, #0\nmovi v15.16b, #0\nret\n");
++__attribute__((noinline)) void unprotected(void (*run)()){run();}
++__attribute__((noinline)) bool preserved(void (*invoke)(void (*)())){
++    const uint64_t before[8]={11,22,33,44,55,66,77,88};uint64_t after[8]{};
++    asm volatile("ldp d8,d9,[%0]\nldp d10,d11,[%0,#16]\nldp d12,d13,[%0,#32]\nldp d14,d15,[%0,#48]"
++                 ::"r"(before):"v8","v9","v10","v11","v12","v13","v14","v15","memory");
++    invoke(brokenRun);
++    asm volatile("stp d8,d9,[%0]\nstp d10,d11,[%0,#16]\nstp d12,d13,[%0,#32]\nstp d14,d15,[%0,#48]"
++                 ::"r"(after):"memory");
++    return std::memcmp(before,after,sizeof before)==0;
++}
++#endif
++}
++int main(){
++    rr::runCoreFrame(normalRun);assert(calls==1);
++#if defined(__aarch64__) && defined(__GNUC__)
++    assert(!preserved(unprotected));
++    assert(preserved(rr::runCoreFrame));
++#endif
++    std::cout<<"Core frame callback count and ARM64 SIMD boundary preservation passed\n";
++}

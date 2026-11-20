@@ -179,10 +179,15 @@ physical hardware acceptance.
 - [x] Nuove anteprime SaveState senza rotazione fisica del pannello; Tate
   conservato, test automatici e build ARM passati.
 - [ ] Confermare su hardware le anteprime P/MP e i menu storage della nuova build.
-- [ ] FPS a zero segnalati in FE: non riprodotti nel test Tekken con contatore
-  attivo (57–60 nel primo test, 56–60 con nuova FE/core originale).
-  Distinguere overlay, Info e fase di pausa;
-  registrare contesto prima di modificare il calcolo.
+- [x] FPS a zero durante la partita PSX riprodotti dal SaveState dell'utente.
+  Nel codice ARM64 del core alcuni registri numerici del chiamante non vengono
+  conservati. FE ora protegge d8–d15 al confine della chiamata `retro_run`;
+  calcolo FPS e core rimangono invariati. Sullo stesso stato: prima zeri alternati
+  a 60, dopo 60 stabili dopo il caricamento, con circa 480 frame elaborati in
+  entrambe le prove da 8 secondi. Originale SaveState verificato invariato.
+  Test ABI intenzionalmente non conforme passa su macOS/Linux ARM64; verifica
+  diretta del core: 59/60 frame alterano registri senza guardia, 0/60 con guardia.
+- [ ] Accettazione manuale del contatore in partita e regressione su altri core.
 - [ ] Nuova immagine consolidata e prova da boot pulito: i test tramite override
   non sostituiscono l'accettazione dell'immagine. Menu/OSD dei port senza ROM
   sproporzionati restano un punto distinto, precedentemente rinviato.

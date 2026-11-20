@@ -9,7 +9,7 @@ class RuntimeThemePackageTests(unittest.TestCase):
         pin,branch,deps=subprocess.check_output(['bash','-ec',script,'recipe',str(RECIPE)],text=True).splitlines()
         self.assertRegex(pin,r'^[0-9a-f]{40}$')
         self.assertEqual(branch,'fix/n64-threaded-input')
-        self.assertEqual({p.name for p in (RECIPE.parent/'patches').glob('*.patch')}, {'010-tate-arcade-orientation.patch','011-launcher-palettes.patch','012-contentless-cores.patch','013-logical-screenshot-rotation.patch','014-stock-pcsx-file-io.patch'}, 'Only scoped geometry, palette, contentless-core, screenshot and core compatibility fixes may be applied; the historical stack is already in the pinned branch')
+        self.assertEqual({p.name for p in (RECIPE.parent/'patches').glob('*.patch')}, {'010-tate-arcade-orientation.patch','011-launcher-palettes.patch','012-contentless-cores.patch','013-logical-screenshot-rotation.patch','014-stock-pcsx-file-io.patch','015-arm64-core-simd-boundary.patch'}, 'Only scoped geometry, palette, contentless-core, screenshot and core compatibility fixes may be applied; the historical stack is already in the pinned branch')
         self.assertIn('SDL2',deps.split());self.assertIn('openal-soft',deps.split());self.assertIn('libevdev',deps.split())
         self.assertIn('PLATFORM=linux-sdl2',RECIPE.read_text());self.assertIn('PLATFORM=linux-go2',RECIPE.read_text())
     def test_installs_sdl_under_standard_runtime_name(self):

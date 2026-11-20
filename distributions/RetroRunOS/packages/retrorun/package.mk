@@ -12,6 +12,7 @@ PKG_TOOLCHAIN="manual"
 # 012 supports contentless libretro ports with panel-aware aspect fitting.
 # 013 removes physical panel rotation from screenshots and save-state previews.
 # 014 keeps unmodified PCSX cores compatible through their internal file I/O.
+# 015 protects frontend numeric registers across ARM64 core frame callbacks.
 PKG_LONGDESC="RetroRun Classic GO2 and optional SDL2/GLES runtimes with built-in OSD themes"
 configure_target() { :; }
 make_target() {
