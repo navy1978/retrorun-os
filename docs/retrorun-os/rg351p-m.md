@@ -36,8 +36,10 @@ usable volume; this change does not amplify PCM. Other board profiles retain
 their speaker/headphone routing. A reported left/right imbalance remains under
 investigation; no automatic balance correction is applied.
 
-The pinned PCSX core carries a build patch for its stdio seek adapter. VFS
-callbacks return the resulting position; the adapter must translate that to
-stdio's zero-success status. `tools/verify-pcsx-vfs-seek.py PCSX_SOURCE` tests the
-actual adapter without ROMs or BIOS. Tekken 3 CUE/BIN boot was verified on P;
-other disc formats and full gameplay remain in the release checklist.
+RetroRun FE declines the optional VFS interface for PCSX-ReARMed, allowing
+unmodified distributed cores to use their internal file implementation. Their
+legacy stdio adapter expects a zero seek-success status, whereas frontend VFS
+callbacks return the resulting position. VFS remains available to other cores,
+including Stella, which requires it. No PCSX core patch is needed in this image.
+The runtime negotiates this policy by library identity before registering
+callbacks, independently of the core filename.

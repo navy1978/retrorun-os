@@ -166,9 +166,11 @@ physical hardware acceptance.
   confronto FBNeo/NeoGeo sulla stessa scena.
 - [x] Riprodotto e corretto l'avvio PSX CUE/BIN: l'adattatore stdio del core
   interpretava una posizione VFS non nulla come errore. FE conserva il contratto
-  VFS; la patch di compilazione PCSX normalizza solo il risultato stdio.
-  Test sul corpo reale della funzione fallisce prima e passa dopo; Tekken 3 USA
-  con BIOS USA completa 600 frame sulla P. Build canonica e catalogo ri-auditati.
+  VFS per gli altri core; per PCSX declina l’interfaccia opzionale, usando il
+  percorso interno del core. Il core distribuito resta originale, senza patch
+  PCSX richiesta ad AmberELEC. Test con core originale: disco sintetico caricato,
+  120 frame FE in VM e controllo Stella con VFS mantenuto passati.
+  Prova finale Tekken sulla P con questa nuova FE ancora da completare.
 - [ ] Estendere PSX a gameplay, salvataggi e CHD/PBP/M3U; non dedurre la
   compatibilità di tutti i giochi dalla prova di avvio di Tekken.
 - [x] UI storage basata su capacità condivise: niente SD2 fisica su P/M,

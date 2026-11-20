@@ -1,0 +1,82 @@
+diff --git a/src/core/core_loader.cpp b/src/core/core_loader.cpp
+index 8ab5c28..6e7157b 100644
+--- a/src/core/core_loader.cpp
++++ b/src/core/core_loader.cpp
+@@ -60,6 +60,7 @@ retro_hw_context_reset_t retro_context_destroy;
+ static struct retro_perf_counter *perf_counters[MAX_COUNTERS];
+ static int perf_counter_count = 0;
+ static rr::ArchiveContent game_archive;
++static std::string vfsCoreLibraryName;
+ void core_discard_prepared_content() noexcept {game_archive.reset();}
+ 
+ typedef std::map<std::string, std::string> varmap_t;
+@@ -289,7 +290,8 @@ bool core_environment(unsigned cmd, void *data)
+     }
+ 
+     case RETRO_ENVIRONMENT_GET_VFS_INTERFACE:
+-        return rr::vfs::provide(static_cast<retro_vfs_interface_info*>(data));
++        return rr::vfs::provideForCore(vfsCoreLibraryName.c_str(),
++            static_cast<retro_vfs_interface_info*>(data));
+ 
+     case RETRO_ENVIRONMENT_GET_LOG_INTERFACE:
+     {
+@@ -684,6 +686,7 @@ void core_load(const char *sofile)
+     void (*set_audio_sample_batch)(retro_audio_sample_batch_t) = NULL;
+ 
+     contentlessGame=ContentlessGame{};
++    vfsCoreLibraryName.clear();
+     memset(&g_retro, 0, sizeof(g_retro));
+     g_retro.handle = dlopen(sofile, RTLD_LAZY);
+ 
+@@ -722,6 +725,13 @@ void core_load(const char *sofile)
+     load_optional_retro_sym(g_retro.flycast_retrorun_core_variant_v1,
+                             "flycast_retrorun_core_variant_v1");
+ 
++    // Decide optional VFS compatibility before any core callbacks can request
++    // it, including retro_set_environment itself. Use identity, not filenames.
++    struct retro_system_info compatibilityInfo{};
++    g_retro.retro_get_system_info(&compatibilityInfo);
++    vfsCoreLibraryName=compatibilityInfo.library_name?compatibilityInfo.library_name:"";
++    if(vfsCoreLibraryName=="PCSX-ReARMed")
++        logger.log(Logger::INF,"PCSX-ReARMed uses its internal file I/O for legacy stdio compatibility");
+     set_environment(core_environment);
+     set_video_refresh(core_video_refresh);
+     set_input_poll(core_input_poll);
+diff --git a/src/core/vfs.h b/src/core/vfs.h
+index 91e339f..e0eabba 100644
+--- a/src/core/vfs.h
++++ b/src/core/vfs.h
+@@ -72,4 +72,15 @@ inline bool provide(retro_vfs_interface_info* info){
+     static retro_vfs_interface api{path,open,close,size,tell,seek,read,write,flush,remove,rename,truncate,stat,mkdir,opendir,readdir,name,isDirectory,closedir};
+     info->required_interface_version=3;info->iface=&api;return true;
+ }
++// PCSX-ReARMed's legacy stdio adapter treats VFS seek's returned position as
++// an fseeko status. Decline this optional interface so unmodified distributed
++// cores use their internal file implementation. Keep VFS semantics for others.
++inline bool provideForCore(const char* libraryName,retro_vfs_interface_info* info){
++    if(libraryName && !std::strcmp(libraryName,"PCSX-ReARMed")){
++        if(info)info->iface=nullptr;
++        return false;
++    }
++    return provide(info);
++}
++
+ }
+diff --git a/tests/vfs_test.cpp b/tests/vfs_test.cpp
+index 40865b6..08b2db6 100644
+--- a/tests/vfs_test.cpp
++++ b/tests/vfs_test.cpp
+@@ -9,6 +9,13 @@ int main(){
+  char temp[]="/tmp/rr-vfs-test-XXXXXX";const auto* folder=mkdtemp(temp);check(folder);const std::filesystem::path root=folder;
+  try{
+   retro_vfs_interface_info request{4,nullptr};check(!rr::vfs::provide(&request) && !request.iface);request.required_interface_version=1;check(rr::vfs::provide(&request) && request.required_interface_version==3);auto& v=*request.iface;
++  retro_vfs_interface_info legacy{1,request.iface};
++  check(!rr::vfs::provideForCore("PCSX-ReARMed",&legacy) && !legacy.iface);
++  check(!rr::vfs::provideForCore("PCSX-ReARMed",nullptr));
++  check(rr::vfs::provideForCore("Stella",&legacy) && legacy.iface);
++  check(rr::vfs::provideForCore("Flycast",&legacy) && legacy.iface);
++  check(rr::vfs::provideForCore(nullptr,&legacy) && legacy.iface);
++  check(rr::vfs::provideForCore("Unknown user core",&legacy) && legacy.iface);
+   const auto path=(root/"ROM with spaces.a26").string();auto* f=v.open(path.c_str(),RETRO_VFS_FILE_ACCESS_READ_WRITE,0);check(f);check(std::string(v.get_path(f))==path);
+   check(v.write(f,"abcd",4)==4 && v.size(f)==4 && v.tell(f)==4);check(v.seek(f,1,RETRO_VFS_SEEK_POSITION_START)==1);char bytes[8]{};check(v.read(f,bytes,2)==2 && std::string(bytes,2)=="bc");check(v.close(f)==0);
+   f=v.open(path.c_str(),RETRO_VFS_FILE_ACCESS_WRITE|RETRO_VFS_FILE_ACCESS_UPDATE_EXISTING,0);check(f && v.size(f)==4);check(v.write(f,"XY",2)==2 && v.flush(f)==0);check(v.truncate(f,3)==0 && v.size(f)==3);check(v.close(f)==0);
