@@ -170,7 +170,8 @@ physical hardware acceptance.
   percorso interno del core. Il core distribuito resta originale, senza patch
   PCSX richiesta ad AmberELEC. Test con core originale: disco sintetico caricato,
   120 frame FE in VM e controllo Stella con VFS mantenuto passati.
-  Prova finale Tekken sulla P con questa nuova FE ancora da completare.
+  Prova avvio Tekken sulla P con nuova FE e core originale superata: exit 0,
+  592 frame core in 10 secondi. Restano gameplay e altri formati.
 - [ ] Estendere PSX a gameplay, salvataggi e CHD/PBP/M3U; non dedurre la
   compatibilità di tutti i giochi dalla prova di avvio di Tekken.
 - [x] UI storage basata su capacità condivise: niente SD2 fisica su P/M,
@@ -179,7 +180,8 @@ physical hardware acceptance.
   conservato, test automatici e build ARM passati.
 - [ ] Confermare su hardware le anteprime P/MP e i menu storage della nuova build.
 - [ ] FPS a zero segnalati in FE: non riprodotti nel test Tekken con contatore
-  attivo (prima misura 57, poi 60 FPS). Distinguere overlay, Info e fase di pausa;
+  attivo (57–60 nel primo test, 56–60 con nuova FE/core originale).
+  Distinguere overlay, Info e fase di pausa;
   registrare contesto prima di modificare il calcolo.
 - [ ] Nuova immagine consolidata e prova da boot pulito: i test tramite override
   non sostituiscono l'accettazione dell'immagine. Menu/OSD dei port senza ROM
