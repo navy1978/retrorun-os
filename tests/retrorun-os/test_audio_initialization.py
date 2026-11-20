@@ -45,7 +45,13 @@ int main(void){
   assert(chosen==jack && routes==1);
   assert(gain==142); /* routing reset must not leave the DAC at 245 (>237 max) */
  }
- wheel_device=1;init_audio();assert(gain==237); /* wheel gets a full codec signal */
+ wheel_device=1;
+ for(int jack=0;jack<2;++jack){
+  headphones=jack;chosen=-1;init_audio();
+  assert(chosen==1 && gain==237); /* P/M speakers and jack use stereo HP DAC */
+ }
+ /* Returning from headphones must not select the quiet class-D path. */
+ headphones=0;audio_route(headphones);assert(chosen==1);
  saved_level=180;init_audio();assert(gain==180); /* explicit software choice survives */
  saved_level=999;init_audio();assert(gain==237); /* invalid saved gain is ignored */
  fail=1;mixer=NULL;volume=NULL;route=NULL;routes=0;init_audio();assert(routes==0);

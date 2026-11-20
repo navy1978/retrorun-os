@@ -84,7 +84,10 @@ static void publish_volume(long value) {
 }
 static void audio_route(int headphones) {
     if (!route || !snd_mixer_selem_is_enumerated(route)) return;
-    const char *wanted = headphones ? "HP" : "SPK";
+    // P/M speakers use the headphone DAC path through their analog output
+    // circuitry. Selecting the codec's class-D SPK path makes them very quiet
+    // instead of using that stereo path. MP and other boards keep their SPK route.
+    const char *wanted = (wheel_device || headphones) ? "HP" : "SPK";
     int items = snd_mixer_selem_get_enum_items(route);
     for (int i = 0; i < items; ++i) {
         char name[64];

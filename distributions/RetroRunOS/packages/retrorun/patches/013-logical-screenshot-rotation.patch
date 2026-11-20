@@ -1,0 +1,120 @@
+diff --git a/src/video/screenshot_capture.h b/src/video/screenshot_capture.h
+index 8b9789e..6306032 100644
+--- a/src/video/screenshot_capture.h
++++ b/src/video/screenshot_capture.h
+@@ -4,6 +4,15 @@
+ #include <cmath>
+ #include <cstring>
+ 
++// The presentation rotation includes the physical panel transform on GO2.
++// Artwork is independent of that panel: retain only the logical game/Tate turn.
++inline rr_rotation_t logicalCaptureRotation(rr_rotation_t presentation,rr_rotation_t panel){
++    static_assert(RR_ROTATION_DEGREES_0==0 && RR_ROTATION_DEGREES_90==1 &&
++                  RR_ROTATION_DEGREES_180==2 && RR_ROTATION_DEGREES_270==3);
++    if(presentation>RR_ROTATION_DEGREES_270 || panel>RR_ROTATION_DEGREES_270)return presentation;
++    return static_cast<rr_rotation_t>((int(presentation)-int(panel)+4)%4);
++}
++
+ // Existing platform conversion/PNG writer, with bounded buffers only during a
+ // capture. CPU rotation is applied to the small RGB snapshot, never the game
+ // surface; physical panel rotation does not belong in an artwork file.
+diff --git a/src/video/video-helper.cpp b/src/video/video-helper.cpp
+index e406727..13b31f0 100755
+--- a/src/video/video-helper.cpp
++++ b/src/video/video-helper.cpp
+@@ -1343,7 +1343,12 @@ bool gameScreenshot(const char* path,bool thumbnail){
+             if(isOpenGL)sy=height-activeHeight;
+             height=activeHeight;
+         }
+-        ok=captureSurfacePng(display,source,0,sy,width,height,path,thumbnail?320:0,thumbnail?240:0,getBlitRotation());
++        rr_rotation_t panelRotation=RR_ROTATION_DEGREES_0;
++#ifndef RR_PLATFORM_SDL
++        panelRotation=hasDeviceRotatedScreen()?RR_ROTATION_DEGREES_0:RR_ROTATION_DEGREES_270;
++#endif
++        const auto artworkRotation=logicalCaptureRotation(getBlitRotation(),panelRotation);
++        ok=captureSurfacePng(display,source,0,sy,width,height,path,thumbnail?320:0,thumbnail?240:0,artworkRotation);
+     }
+ #ifdef RR_PLATFORM_SDL
+     if(captured)rr_context_surface_unlock(context3D,captured);
+diff --git a/tests/Makefile b/tests/Makefile
+index 1f837f7..72e5e89 100644
+--- a/tests/Makefile
++++ b/tests/Makefile
+@@ -64,6 +64,7 @@ profile_settings_test: profile_settings_test.cpp $(ROOT)/src/config/profile_sett
+ 	$(CXX) $(COMMON_FLAGS) profile_settings_test.cpp -o $@
+ 
+ run: all
++	python3 screenshot_rotation_test.py
+ 	./contentless_viewport_test
+ 	./contentless_game_test
+ 	./async_input_snapshot_test
+diff --git a/tests/state_preview_test.cpp b/tests/state_preview_test.cpp
+index 7b1c5dc..64839c9 100644
+--- a/tests/state_preview_test.cpp
++++ b/tests/state_preview_test.cpp
+@@ -54,6 +54,24 @@ int main(){
+     assert(captureSurfacePng(&display,&source,0,0,2,3,"fixture",320,240,RR_ROTATION_DEGREES_90));assert(saved.width==3 && saved.height==2 && saved.bytes[0]==5 && saved.bytes[6]==1);
+     assert(captureSurfacePng(&display,&source,0,0,2,3,"fixture",320,240,RR_ROTATION_DEGREES_270));assert(saved.bytes[0]==2 && saved.bytes[6]==6);
+     assert(captureSurfacePng(&display,&source,0,1,2,2,"fixture",320,240,RR_ROTATION_DEGREES_0));assert(saved.bytes[0]==3);
++    // The same logical frame must produce the same PNG on P/M's rotated
++    // panel and MP/native or SDL panels. Exercise actual RGB conversion,
++    // thumbnail geometry and pixel ordering for every logical quarter-turn.
++    for(const auto logical:{RR_ROTATION_DEGREES_0,RR_ROTATION_DEGREES_90,RR_ROTATION_DEGREES_180,RR_ROTATION_DEGREES_270}){
++        assert(captureSurfacePng(&display,&source,0,0,2,3,"fixture",320,240,logical));
++        const auto expected=saved;
++        for(const auto panel:{RR_ROTATION_DEGREES_0,RR_ROTATION_DEGREES_270}){
++            const auto presentation=static_cast<rr_rotation_t>((int(logical)+int(panel))%4);
++            assert(captureSurfacePng(&display,&source,0,0,2,3,"fixture",320,240,logicalCaptureRotation(presentation,panel)));
++            assert(saved.width==expected.width && saved.height==expected.height && saved.bytes==expected.bytes);
++            assert(allocations==0);
++        }
++    }
++    assert(logicalCaptureRotation(RR_ROTATION_DEGREES_270,RR_ROTATION_DEGREES_270)==RR_ROTATION_DEGREES_0); // P default
++    assert(logicalCaptureRotation(RR_ROTATION_DEGREES_0,RR_ROTATION_DEGREES_0)==RR_ROTATION_DEGREES_0); // MP/SDL default
++    assert(logicalCaptureRotation(RR_ROTATION_DEGREES_180,RR_ROTATION_DEGREES_270)==RR_ROTATION_DEGREES_270); // P Tate
++    assert(logicalCaptureRotation(RR_ROTATION_DEGREES_270,RR_ROTATION_DEGREES_0)==RR_ROTATION_DEGREES_270); // MP Tate
++    assert(logicalCaptureRotation(RR_ROTATION_DEGREES_0,RR_ROTATION_DEGREES_270)==RR_ROTATION_DEGREES_90); // P reverse Tate
+     failWrite=true;assert(!captureSurfacePng(&display,&source,0,0,2,3,"fixture",320,240,RR_ROTATION_DEGREES_0));assert(allocations==0);
+     assert(!captureSurfacePng(&display,nullptr,0,0,2,3,"fixture",320,240,RR_ROTATION_DEGREES_0));
+     std::cout<<"Atomic state/preview, slot isolation, failed capture, bounds, aspect, rotation and cleanup passed\n";
+diff --git a/tests/screenshot_rotation_test.py b/tests/screenshot_rotation_test.py
+new file mode 100644
+index 0000000..6e631b1
+--- /dev/null
++++ b/tests/screenshot_rotation_test.py
+@@ -0,0 +1,35 @@
++"""Actual presentation policy must yield panel-independent screenshot orientation."""
++from pathlib import Path
++import os,subprocess,tempfile
++root=Path(__file__).resolve().parents[1]
++source=(root/'src/video/video-helper.cpp').read_text()
++body=source[source.index('rr_rotation_t getBlitRotation()'):source.index('\nrr_rotation_t getRotation()')]
++fixture='''#include "screenshot_capture.h"
++#include <cassert>
++enum {DISABLED,ENABLED,REVERSED};int tateState=DISABLED;
++bool isGameVertical=false,native=false;
++bool isTate(){return tateState!=DISABLED;}
++bool hasDeviceRotatedScreen(){return native;}
++'''
++checks='''int main(){
++ for(bool vertical:{false,true})for(bool panelNative:{false,true}){
++  isGameVertical=vertical;native=panelNative;
++#ifdef RR_PLATFORM_SDL
++  const auto panel=RR_ROTATION_DEGREES_0;
++  const auto tate=RR_ROTATION_DEGREES_90,reverse=RR_ROTATION_DEGREES_270;
++#else
++  const auto panel=native?RR_ROTATION_DEGREES_0:RR_ROTATION_DEGREES_270;
++  const auto tate=RR_ROTATION_DEGREES_270,reverse=RR_ROTATION_DEGREES_90;
++#endif
++  tateState=DISABLED;assert(logicalCaptureRotation(getBlitRotation(),panel)==RR_ROTATION_DEGREES_0);
++  tateState=ENABLED;assert(logicalCaptureRotation(getBlitRotation(),panel)==tate);
++  tateState=REVERSED;assert(logicalCaptureRotation(getBlitRotation(),panel)==reverse);
++ }
++}'''
++with tempfile.TemporaryDirectory(prefix='rr-screenshot-rotation-') as temp:
++ for backend in ('go2','sdl'):
++  cpp=Path(temp)/(backend+'.cpp');binary=Path(temp)/backend
++  cpp.write_text(('#define RR_PLATFORM_SDL\n' if backend=='sdl' else '')+fixture+body+checks)
++  subprocess.run([os.environ.get('CXX','c++'),'-std=c++17','-I'+str(root/'src/video'),'-I'+str(root/'src/platform'),str(cpp),'-o',str(binary)],check=True)
++  subprocess.run([str(binary)],check=True)
++print('Actual GO2/SDL screenshot policy: P/MP, portrait/landscape and Tate PASS')

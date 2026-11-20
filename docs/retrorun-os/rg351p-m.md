@@ -28,3 +28,16 @@ software volume has been saved (237/237, -6.75dB on the checked P codec). The ol
 raw60% level was -42.13dB before wheel attenuation. Explicit software settings
 remain available. The device daemon also exposes bounded P/M PWM rumble pulses
 through a local abstract datagram endpoint; it leaves the backlight PWM alone.
+
+P/M outputs use the codec's `HP` DAC path for both speakers and headphones.
+Selecting its `SPK` class-D path produced very quiet output on the tested P,
+even with both playback channels at 237/237. Switching only the route restored
+usable volume; this change does not amplify PCM. Other board profiles retain
+their speaker/headphone routing. A reported left/right imbalance remains under
+investigation; no automatic balance correction is applied.
+
+The pinned PCSX core carries a build patch for its stdio seek adapter. VFS
+callbacks return the resulting position; the adapter must translate that to
+stdio's zero-success status. `tools/verify-pcsx-vfs-seek.py PCSX_SOURCE` tests the
+actual adapter without ROMs or BIOS. Tekken 3 CUE/BIN boot was verified on P;
+other disc formats and full gameplay remain in the release checklist.

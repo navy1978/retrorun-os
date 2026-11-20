@@ -1,12 +1,12 @@
-# Source export based on launcher f36352d9; see SOURCE-MANIFEST.json.
+# Source export based on launcher ce46ceaa; see SOURCE-MANIFEST.json.
 # Independent backend: no SDL, UI assets, network client or resident service.
 PKG_NAME="retrorun-core-manager"
-PKG_VERSION="1.0.0-rc.1-gf36352d93d05"
+PKG_VERSION="1.0.0-rc.1-gce46ceaa81c1"
 PKG_LICENSE="GPL-3.0"
 PKG_SITE="https://github.com/navy1978/retrorun-launcher"
 PKG_URL="file://${DISTRO_DIR}/${DISTRO}/sources/retrorun-components/retrorun-components-${PKG_VERSION}.tar.xz"
 PKG_SOURCE_DIR="retrorun-components-${PKG_VERSION}"
-PKG_SHA256="f59af65974937b5bd945591ff1b0e9f63862f4a46d1ec28d401c3c094d808f22"
+PKG_SHA256="4181ef68af6beac2fbe23381981ad774cf77a18eb7d1a94b160e6f78af8edf1f"
 PKG_DEPENDS_TARGET="toolchain pugixml"
 PKG_TOOLCHAIN="cmake"
 PKG_LONGDESC="On-demand core selection and inherited RetroRun runtime profiles"

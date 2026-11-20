@@ -155,3 +155,30 @@ physical hardware acceptance.
 - Explicitly deferred until after 1.0: investigate RKMPP/FFmpeg H.264 macroblock
   corruption. Software decoding removes the observed artifacts but is too slow;
   hardware-copy mode did not remove them. Hardware remains the default.
+
+## Feedback RG351P — 20 novembre 2026
+
+- [x] Corretto il routing P/M: speaker e cuffie usano il percorso DAC HP.
+  Volume generale e separazione dei canali confermati sulla P con PCM identico;
+  nessun boost digitale o compensazione globale del bilanciamento.
+- [ ] Isolare il sinistro più debole, rilevato su speaker e cuffie; i livelli
+  digitali sono uguali. Verificare M/MP, persistenza in una nuova immagine e
+  confronto FBNeo/NeoGeo sulla stessa scena.
+- [x] Riprodotto e corretto l'avvio PSX CUE/BIN: l'adattatore stdio del core
+  interpretava una posizione VFS non nulla come errore. FE conserva il contratto
+  VFS; la patch di compilazione PCSX normalizza solo il risultato stdio.
+  Test sul corpo reale della funzione fallisce prima e passa dopo; Tekken 3 USA
+  con BIOS USA completa 600 frame sulla P. Build canonica e catalogo ri-auditati.
+- [ ] Estendere PSX a gameplay, salvataggi e CHD/PBP/M3U; non dedurre la
+  compatibilità di tutti i giochi dalla prova di avvio di Tekken.
+- [x] UI storage basata su capacità condivise: niente SD2 fisica su P/M,
+  mantenute opzioni MP e memorie esterne realmente montate. Test GUI e ARM passati.
+- [x] Nuove anteprime SaveState senza rotazione fisica del pannello; Tate
+  conservato, test automatici e build ARM passati.
+- [ ] Confermare su hardware le anteprime P/MP e i menu storage della nuova build.
+- [ ] FPS a zero segnalati in FE: non riprodotti nel test Tekken con contatore
+  attivo (prima misura 57, poi 60 FPS). Distinguere overlay, Info e fase di pausa;
+  registrare contesto prima di modificare il calcolo.
+- [ ] Nuova immagine consolidata e prova da boot pulito: i test tramite override
+  non sostituiscono l'accettazione dell'immagine. Menu/OSD dei port senza ROM
+  sproporzionati restano un punto distinto, precedentemente rinviato.

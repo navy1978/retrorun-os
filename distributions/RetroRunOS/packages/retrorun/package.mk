@@ -10,6 +10,7 @@ PKG_TOOLCHAIN="manual"
 # Do not reapply the historical 001-009 patch stack to these sources.
 # Scoped 010 adds TATE presentation; 011 adds launcher palettes;
 # 012 supports contentless libretro ports with panel-aware aspect fitting.
+# 013 removes physical panel rotation from screenshots and save-state previews.
 PKG_LONGDESC="RetroRun Classic GO2 and optional SDL2/GLES runtimes with built-in OSD themes"
 configure_target() { :; }
 make_target() {
