@@ -43,7 +43,7 @@
       "version": "0.11-main-3035-363f640f-dirty"
     },
     "pcsx_rearmed_libretro.so": {
-      "core_sha256": "5031459b411ca73d49fb5e39db352a2253c75118fdb36ee65e800eecd51db3d8",
+      "core_sha256": "3dd6d435fb3987eaaa2d57975596f3074d57917a2d38149e5bdf743037a6b117",
       "catalog_sha256": "247ba7b755805fd36a2075845436ace50fb52ed22f265070ad821432d35e8e66",
       "options": 59,
       "library": "PCSX-ReARMed",

@@ -22,10 +22,13 @@ pre_configure_target() {
 
 make_target() {
   cd ${PKG_BUILD}
+  # The source archive has no .git directory. Pin generated revision metadata
+  # to the core revision, not the enclosing firmware checkout's Git commit.
+  printf '#define REV "%s"\n' "${PKG_VERSION:0:8}" > include/revision.h
   if [[ "${DEVICE}" =~ RG552 ]]; then
-    make -f Makefile.libretro GIT_VERSION=${PKG_VERSION} platform=rk3399
+    make -o include/revision.h -f Makefile.libretro GIT_VERSION=${PKG_VERSION} platform=rk3399
   else
-    make -f Makefile.libretro GIT_VERSION=${PKG_VERSION} platform=rk3326
+    make -o include/revision.h -f Makefile.libretro GIT_VERSION=${PKG_VERSION} platform=rk3326
   fi
 }
 
