@@ -191,3 +191,45 @@ physical hardware acceptance.
 - [ ] Nuova immagine consolidata e prova da boot pulito: i test tramite override
   non sostituiscono l'accettazione dell'immagine. Menu/OSD dei port senza ROM
   sproporzionati restano un punto distinto, precedentemente rinviato.
+
+## Prossime attività richieste — 20 novembre 2026
+
+- [ ] **Kill current app:** combinazione proposta **R1 + L1 + R3 + L3**, con
+  pressione prolungata e attivazione singola. Rilevarla nel supervisore OS anche
+  se il gioco o FE sono bloccati; terminare esclusivamente il gruppo processi
+  dell'app in primo piano avviata dal launcher (giochi, port e altre app).
+  Recuperare video/audio/input e tornare al launcher. Al rientro mostrare una
+  notifica localizzata, ad esempio «App terminata forzatamente». Distinguere
+  questo intervento volontario da un crash; nessuna azione se non c'è un'app
+  attiva. Durata della pressione e mapping sui vari dispositivi da verificare.
+  Funzione pianificata, non implementata; distinta dall'uscita normale SELECT+START.
+- [x] **Titoli e cover:** layout condiviso senza titolo superiore ridondante
+  in Sistemi/giochi, Preferiti, Ultimi giocati, Demo Scene e Free Games;
+  font Normal/Bigger e dimensionamento adattivo implementati nel launcher
+  `f239dbd` e inclusi nelle sorgenti OS attuali. Anche Ports riusa il layout.
+- [ ] Distribuire e ricontrollare il launcher aggiornato sulla console: quello
+  attivo nella verifica del 20 novembre corrisponde ancora all'immagine completa
+  `20261117-145907`, precedente a `f239dbd`. I test FE temporanei non aggiornano
+  automaticamente il launcher; le vecchie dimensioni delle cover non provano
+  che la modifica ai sorgenti sia andata persa.
+
+### Punti del tester ancora aperti
+
+- [ ] Audio FBNeo/NeoGeo dopo il fix di routing; sinistro più debole da isolare
+  e regressione cuffie/speaker e altri modelli.
+- [ ] Rapporto 3:2 su NGP/NGPC: configurazione risolta, pixel perfect e viewport.
+- [ ] Cartelle aggiunte non rilevate; alias/estensioni/refresh e matrice dei
+  sistemi/core supportati rispetto a quelli attesi dal tester.
+- [ ] Prestazioni DOS/Dreamcast e scelta dei default Adaptive Frameskip dopo
+  confronto controllato con stessi giochi, core e configurazioni.
+- [ ] Accesso condivisioni `\\IP`: scelta e integrazione Samba, distinta da
+  SFTP già disponibile; impostazione hostname e discovery separati.
+- [ ] Regressione PSX su altri giochi/formati CHD/PBP/M3U e salvataggi.
+- [ ] Accettazione hardware anteprime SaveState P/MP e menu SD2 aggiornati.
+- [ ] Immagine consolidata con Ports/PortMaster, nuovo launcher e fix FE/audio;
+  prova da boot pulito e persistenza dopo reboot. Il volume generale, l'avvio
+  Tekken e il contatore FPS hanno già una correzione verificata sulla P.
+
+Separatamente resta rinviata la revisione di menu/messaggi FE sproporzionati
+nei port senza ROM. La nuova scorciatoia di arresto è un'aggiunta richiesta dal
+manutentore, non una segnalazione originaria del tester.
