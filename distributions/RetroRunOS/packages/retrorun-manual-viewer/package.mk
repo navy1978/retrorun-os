@@ -1,11 +1,11 @@
 # Independent backend: no SDL, UI assets or resident systemd service.
 PKG_NAME="retrorun-manual-viewer"
-PKG_VERSION="1.0.0-rc.1-ge8e2a10023ad"
+PKG_VERSION="1.0.0-rc.1-g312864e267aa"
 PKG_LICENSE="AGPL-3.0-or-later"
 PKG_SITE="https://github.com/navy1978/retrorun-launcher"
 PKG_URL="file://${DISTRO_DIR}/${DISTRO}/sources/retrorun-components/retrorun-components-${PKG_VERSION}.tar.xz"
 PKG_SOURCE_DIR="retrorun-components-${PKG_VERSION}"
-PKG_SHA256="87efd6e3f7ba46ac344ed4138f2d8f59760fb8dcfe1b74c2ea8f6d33ef0493ef"
+PKG_SHA256="c9a076708ac3993edc1613f4abf6ba9dff9bd7395f3ad74093d94ae15b1b7633"
 PKG_DEPENDS_TARGET="toolchain mupdf"
 PKG_TOOLCHAIN="cmake"
 PKG_LONGDESC="On-demand bounded MuPDF manual rendering"

@@ -1,9 +1,16 @@
 # Verify the selected core list before creating SYSTEM. No emulators/assets from
 # the old metapackage may silently return via a transitive dependency.
-for unwanted in emulationstation retroarch python3 vlc ffmpeg syncthing; do
+for unwanted in emulationstation vlc ffmpeg syncthing; do
   [ ! -e "${INSTALL}/usr/bin/${unwanted}" ] || die "Unexpected image component: ${unwanted}"
 done
-[ ! -d "${INSTALL}/usr/lib/python3.11" ] || die "Unexpected target Python"
+# PortMaster uses Python and a narrow RetroArch-command translator, not RetroArch.
+if [ -x "${INSTALL}/usr/bin/retrorun-portmaster" ]; then
+  cmp -s "${INSTALL}/usr/bin/retroarch" "${ROOT}/distributions/RetroRunOS/packages/retrorun-portmaster/sources/retroarch" || die "Unexpected RetroArch implementation"
+  [ -x "${INSTALL}/usr/bin/python3" ] || die "Missing PortMaster Python"
+else
+  [ ! -e "${INSTALL}/usr/bin/retroarch" ] || die "Unexpected RetroArch entry point"
+  [ ! -e "${INSTALL}/usr/bin/python3" ] || die "Unexpected target Python"
+fi
 # Playback uses libspeex; standalone encoding/decoding tools are not shipped.
 rm -f "${INSTALL}/usr/bin/speexenc" "${INSTALL}/usr/bin/speexdec"
 # Keep only the font used by the launcher, with package licenses retained.

@@ -264,3 +264,16 @@ la nuova immagine completa non è ancora stata generata.
 - [x] Build launcher e test native-theme/launcher-settings; test palette OSD,
   conservazione alpha e conversione delle illustrazioni; anteprima controllata.
 - [ ] Accettazione sul dispositivo e immagine consolidata contenente il tema.
+
+### Selezione e loghi — 21 novembre 2026
+
+- [x] Lista giochi: colore selezionato nero/bianco determinato dalla stessa
+  barra semantica degli altri menu, per tutti i temi e le raccolte condivise.
+- [x] Lista Sistemi: loghi più grandi sui display compatti (circa +30% a
+  480 pixel), con scala progressiva fra 480 e 640 pixel e clipping esistente.
+- [x] Build Mac/ARM e test lista giochi, tema nativo e selezione. Prova P
+  temporanea installata; accettazione visiva utente ancora da confermare.
+- [x] Policy immagine allineata a PortMaster: consente Python e solo l'esatto
+  traduttore RetroArch→FE distribuito dal progetto. Il seed ufficiale multiarch
+  è trattato come dati, separatamente dagli ELF del sistema. Un RetroArch
+  sostituito o altri ELF di sistema restano verificati/rifiutati.

@@ -154,9 +154,19 @@ else:
     # Font packages have used more than one subdirectory layout.
     if not list((root/'usr/share/fonts').rglob('LiberationSans-Regular.ttf')):
         errors.append('Missing LiberationSans-Regular.ttf')
-    for name in ('emulationstation', 'retroarch', 'python3', 'vlc', 'ffmpeg', 'syncthing'):
+    for name in ('emulationstation', 'vlc', 'ffmpeg', 'syncthing'):
         if target('/usr/bin/' + name):
             errors.append('Unexpected executable: ' + name)
+
+    if target('/usr/bin/retrorun-portmaster'):
+        require('/usr/bin/python3')
+        shim=target('/usr/bin/retroarch')
+        expected_shim=Path(__file__).resolve().parents[1]/'distributions/RetroRunOS/packages/retrorun-portmaster/sources/retroarch'
+        if not shim or shim.read_bytes()!=expected_shim.read_bytes():
+            errors.append('Unexpected RetroArch implementation; only the PortMaster translator is supported')
+    else:
+        for name in ('retroarch','python3'):
+            if target('/usr/bin/'+name):errors.append('Unexpected executable: '+name)
 
     expected = {
         'gambatte_libretro.so', 'snes9x2010_libretro.so', 'mgba_libretro.so',
@@ -250,6 +260,11 @@ else:
 libraries = ['/lib', '/usr/lib', '/lib64', '/usr/lib64', '/usr/lib/mali', '/usr/lib/systemd']
 count = 0
 for path in root.rglob('*'):
+    # The verified upstream PortMaster seed is copied to writable storage at
+    # first launch. It contains multiple architectures and private runtime
+    # libraries; these are distribution data, not system-loader executables.
+    if path.relative_to(root).parts[:4]==('usr','share','retrorun-portmaster','PortMaster'):
+        continue
     if path.is_symlink() or path.suffix == '.ko' or not path.is_file():
         continue
     try:
