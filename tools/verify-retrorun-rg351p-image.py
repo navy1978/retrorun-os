@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 import gzip,hashlib,json,os,pathlib,shutil,stat,struct,subprocess,tarfile,xml.etree.ElementTree as ET
-import argparse
+import argparse,re
 parser=argparse.ArgumentParser(description='Verify actual RG351P/M disk, payloads and embedded early root')
 parser.add_argument('--repo',type=pathlib.Path,required=True)
 parser.add_argument('--report',type=pathlib.Path,required=True)
@@ -20,7 +20,8 @@ with gzip.open(img,'rb') as src,raw.open('wb') as dst:shutil.copyfileobj(src,dst
 with raw.open('rb') as f:mbr=f.read(512)
 assert mbr[510:]==b'\x55\xaa'
 p1start,p1count=struct.unpack_from('<II',mbr,446+8);p2start,p2count=struct.unpack_from('<II',mbr,462+8)
-assert p1start==32768 and p1count==256*2048 and p2start==p1start+p1count and p2count==1024*2048
+system_mib=int(re.search(r'^SYSTEM_SIZE=(\d+)$',(repo/'distributions/RetroRunOS/options').read_text(),re.M).group(1))
+assert p1start==32768 and p1count==system_mib*2048 and p2start==p1start+p1count and p2count==1024*2048
 assert mbr[478:510]==bytes(32),'Factory image must not include another preformatted partition'
 fat=f'{raw}@@{p1start*512}'
 def fatcopy(source,target):run([sdk/'bin/mcopy','-o','-i',fat,'::'+source,target])

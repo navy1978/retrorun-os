@@ -40,7 +40,8 @@ BUG_REPORT_URL="https://github.com/navy1978/retrorun-os/issues"
 ROOT_PASSWORD="retrorun"
 DISTRO_BOOTLABEL="RETRORUN"
 DISTRO_DISKLABEL="STORAGE"
-SYSTEM_SIZE=256
+# The bundled PortMaster seed and runtime exceed the old 256 MiB FAT volume.
+SYSTEM_SIZE=512
 OFFICIAL="no"
 BUILDER_NAME="navy1978"
 DISTRO_SRC="https://github.com/navy1978/retrorun-os"

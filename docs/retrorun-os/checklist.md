@@ -277,3 +277,14 @@ la nuova immagine completa non è ancora stata generata.
   traduttore RetroArch→FE distribuito dal progetto. Il seed ufficiale multiarch
   è trattato come dati, separatamente dagli ELF del sistema. Un RetroArch
   sostituito o altri ELF di sistema restano verificati/rifiutati.
+
+### Consolidamento e guida temi — 21 novembre 2026
+
+- [x] Export launcher aggiornato con trasparenza condivisa e guida italiana
+  `docs/guida-temi.md`; copia di consultazione nel Documents del manutentore.
+- [x] La partizione SYSTEM passa da 256 a 512 MiB: il payload con PortMaster
+  occupa circa 300 MiB. La verifica geometrica usa la misura della distribuzione.
+- [x] La copia di KERNEL/SYSTEM nel ramo Rockchip interrompe la creazione al
+  primo errore, invece di comprimere un'immagine priva del payload completo.
+- [ ] Nuova immagine con queste modifiche: build e verifica ancora necessarie.
+  Il tentativo 20261121-055407 non è distribuibile: FAT piena e verifica fallita.
