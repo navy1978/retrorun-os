@@ -233,3 +233,23 @@ physical hardware acceptance.
 Separatamente resta rinviata la revisione di menu/messaggi FE sproporzionati
 nei port senza ROM. La nuova scorciatoia di arresto è un'aggiunta richiesta dal
 manutentore, non una segnalazione originaria del tester.
+
+### Screenshot PSX — 21 novembre 2026
+
+- [x] Corretto il rapporto dei pixel in fase di cattura: il raster PSX
+  368×480 viene salvato in 4:3 (640×480); anteprima SaveState 320×240.
+- [x] Screenshot manuali con l'effetto attivo, anteprime SaveState pulite.
+  Conversione e rotazione condivise, indipendenti dalla rotazione del pannello.
+- [x] Suite FE completa, build ARM64 GO2 e SDL e test software/GPU di cattura.
+  Tekken sulla RG351P: uscita regolare, PNG controllati visivamente e salvataggio
+  originale invariato. Screenshot manuale verificato richiamando la funzione
+  reale da una build diagnostica; combinazione fisica dei tasti da ricontrollare.
+- [ ] Regressione visiva hardware OpenGL e sugli altri dispositivi.
+  La cattura GPU è coperta dai test automatici, non da questa prova PSX software.
+- [ ] Accettazione utente dalla galleria; i PNG precedenti non sono convertiti.
+
+FE pubblico `785dbdd`, integrazione OS nella patch 016. Sulla P installata
+una prova temporanea GO2, SHA-256
+`cf9c99513f0a6ae72a14b153b9a5c017bfdf9235fdf710e70932e1707bcb7e0a`,
+abbinata al core stock. Riavviando si torna alla precedente coppia FE/core;
+la nuova immagine completa non è ancora stata generata.
