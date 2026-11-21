@@ -1,11 +1,11 @@
 # Independent backend: no SDL, UI assets or resident systemd service.
 PKG_NAME="retrorun-system-service"
-PKG_VERSION="1.0.0-rc.1-gce46ceaa81c1"
+PKG_VERSION="1.0.0-rc.1-ge8e2a10023ad"
 PKG_LICENSE="GPL-3.0"
 PKG_SITE="https://github.com/navy1978/retrorun-launcher"
 PKG_URL="file://${DISTRO_DIR}/${DISTRO}/sources/retrorun-components/retrorun-components-${PKG_VERSION}.tar.xz"
 PKG_SOURCE_DIR="retrorun-components-${PKG_VERSION}"
-PKG_SHA256="4181ef68af6beac2fbe23381981ad774cf77a18eb7d1a94b160e6f78af8edf1f"
+PKG_SHA256="87efd6e3f7ba46ac344ed4138f2d8f59760fb8dcfe1b74c2ea8f6d33ef0493ef"
 PKG_DEPENDS_TARGET="toolchain pugixml dbus alsa-lib curl openssl retrorun-manual-viewer libarchive expat zlib"
 PKG_TOOLCHAIN="cmake"
 PKG_LONGDESC="On-demand network, audio and RetroAchievements account/activity backend"

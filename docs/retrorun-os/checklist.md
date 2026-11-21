@@ -253,3 +253,14 @@ una prova temporanea GO2, SHA-256
 `cf9c99513f0a6ae72a14b153b9a5c017bfdf9235fdf710e70932e1707bcb7e0a`,
 abbinata al core stock. Riavviando si torna alla precedente coppia FE/core;
 la nuova immagine completa non è ancora stata generata.
+
+### Black&White — 21 novembre 2026
+
+- [x] Tema nativo `black-white`, nome visualizzato **Black&White**, palette
+  interamente neutra con selezione chiara/testo nero e contrasto proprio.
+- [x] Riutilizzo di layout, font e illustrazioni: conversione in grigi solo
+  delle illustrazioni dei sistemi; cover e screenshot conservano i colori.
+- [x] Palette FE abbinata e selezionabile tramite le impostazioni condivise.
+- [x] Build launcher e test native-theme/launcher-settings; test palette OSD,
+  conservazione alpha e conversione delle illustrazioni; anteprima controllata.
+- [ ] Accettazione sul dispositivo e immagine consolidata contenente il tema.

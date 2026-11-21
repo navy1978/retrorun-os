@@ -1,0 +1,31 @@
+diff --git a/src/video/osd-theme.h b/src/video/osd-theme.h
+index 0f3ab22..b16326a 100644
+--- a/src/video/osd-theme.h
++++ b/src/video/osd-theme.h
+@@ -96,8 +96,12 @@ inline constexpr Theme amber=launcherTheme("amber",rgb565(15,11,6),rgb565(245,22
+ inline constexpr Theme gameboy=launcherTheme("gameboy",rgb565(155,188,15),rgb565(15,56,15),rgb565(48,98,48),rgb565(15,56,15),rgb565(139,172,15),rgb565(15,56,15),rgb565(139,172,15),rgb565(139,172,15),rgb565(48,98,48),rgb565(48,98,48),true);
+ inline constexpr Theme outrun=launcherTheme("outrun",rgb565(20,6,31),rgb565(255,240,248),rgb565(168,123,196),rgb565(255,46,151),rgb565(200,30,122),rgb565(0,229,255),rgb565(92,61,117),rgb565(29,10,46),rgb565(74,27,102),rgb565(106,42,140),false);
+ inline constexpr Theme pipboy=launcherTheme("pipboy",rgb565(4,20,10),rgb565(60,255,142),rgb565(28,143,82),rgb565(92,255,168),rgb565(28,255,122),rgb565(255,194,51),rgb565(15,92,51),rgb565(6,31,16),rgb565(18,79,44),rgb565(26,107,60),true);
++inline constexpr Theme blackWhite=[]{
++    auto t=launcherTheme("black-white",rgb565(11,11,11),rgb565(242,242,242),rgb565(176,176,176),rgb565(255,255,255),rgb565(204,204,204),rgb565(255,255,255),rgb565(115,115,115),rgb565(23,23,23),rgb565(70,70,70),rgb565(98,98,98),true);
++    t.colors.error=t.colors.popupError=rgb565(255,255,255);return t;
++}();
+ inline const Theme* find(std::string_view name){
+-    for(const auto* t:{&classic,&retrorun,&neonBlue,&neonGreen,&amber,&gameboy,&outrun,&pipboy})if(name==t->name)return t;
++    for(const auto* t:{&classic,&retrorun,&neonBlue,&neonGreen,&amber,&gameboy,&outrun,&pipboy,&blackWhite})if(name==t->name)return t;
+     return nullptr;
+ }
+ inline bool validName(std::string_view name){return find(name)!=nullptr;}
+diff --git a/tests/osd_theme_test.cpp b/tests/osd_theme_test.cpp
+index 874b0e4..e715b2f 100644
+--- a/tests/osd_theme_test.cpp
++++ b/tests/osd_theme_test.cpp
+@@ -45,4 +45,8 @@ int main() {
+     assert(theme().colors.focusText==rgb565(0,0,0));
+     assert(select("pipboy") && theme().colors.focusText==rgb565(0,0,0));
+     assert(!selectForLaunch("invalid","") && &theme()==&classic);
++    assert(selectForLaunch("classic","black-white") && &theme()==&blackWhite);
++    assert(theme().colors.focusText==rgb565(0,0,0));
++    assert(theme().colors.focusGO2==rgb565(204,204,204));
++    assert(theme().colors.error==rgb565(255,255,255));
+ }

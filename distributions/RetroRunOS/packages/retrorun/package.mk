@@ -14,6 +14,7 @@ PKG_TOOLCHAIN="manual"
 # 014 keeps unmodified PCSX cores compatible through their internal file I/O.
 # 015 protects frontend numeric registers across ARM64 core frame callbacks.
 # 016 corrects capture pixel aspect and keeps state previews free of effects.
+# 017 adds the matching grayscale Black&White frontend palette.
 PKG_LONGDESC="RetroRun Classic GO2 and optional SDL2/GLES runtimes with built-in OSD themes"
 configure_target() { :; }
 make_target() {

@@ -7,7 +7,9 @@ PKG_SITE="https://www.gnu.org/software/bash/"
 PKG_URL="https://ftp.gnu.org/gnu/bash/bash-${PKG_VERSION}.tar.gz"
 PKG_SOURCE_DIR="bash-${PKG_VERSION}"
 PKG_DEPENDS_TARGET="toolchain busybox"
-PKG_TOOLCHAIN="autotools"
+# GNU release tarballs ship configure/config.h.in; autoheader cannot rebuild
+# Bash's hand-maintained config.h.in with the SDK autotools templates.
+PKG_TOOLCHAIN="configure"
 PKG_LONGDESC="Genuine Bash for native PortMaster launch scripts"
 PKG_CONFIGURE_OPTS_TARGET="--disable-nls --disable-readline --without-bash-malloc"
 pre_configure_target() {
