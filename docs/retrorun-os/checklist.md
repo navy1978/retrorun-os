@@ -286,5 +286,9 @@ la nuova immagine completa non è ancora stata generata.
   occupa circa 300 MiB. La verifica geometrica usa la misura della distribuzione.
 - [x] La copia di KERNEL/SYSTEM nel ramo Rockchip interrompe la creazione al
   primo errore, invece di comprimere un'immagine priva del payload completo.
-- [ ] Nuova immagine con queste modifiche: build e verifica ancora necessarie.
-  Il tentativo 20261121-055407 non è distribuibile: FAT piena e verifica fallita.
+- [x] Nuova immagine `20261121-060419`: build, verifica artefatti e copia su
+  Mac completate. Sorgenti OS `bd3382a1`, launcher `a6bf910`; SYSTEM 512 MiB.
+  Include Black&White, contrasto selezione, loghi compatti e trasparenza.
+  Il tentativo 20261121-055407 resta non distribuibile (FAT piena).
+- [ ] Avvio fisico della nuova immagine e persistenza dopo reboot. La verifica
+  degli artefatti non sostituisce questa prova.
