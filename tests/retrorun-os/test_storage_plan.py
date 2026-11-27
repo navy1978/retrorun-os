@@ -92,6 +92,18 @@ class StoragePlanTests(unittest.TestCase):
     def test_fresh_card_has_aligned_bounded_plan(self):
         self.assertEqual(self.run_plan(), f'RRGS1 {self.start} {self.count} absent')
 
+    def test_factory_image_with_512_mib_boot_partition(self):
+        boot = 512 * 2048
+        storage_start = self.first + boot
+        games_start = storage_start + self.storage
+        games_count = self.capacity // 512 - 2048 - games_start
+        self.entry(0, 0x0c, self.first, boot, boot=0x80)
+        self.entry(1, 0x83, storage_start, self.storage)
+        self.write_disk()
+        self.run_plan(success=False)
+        self.write_marker(boot=boot, storage_start=storage_start)
+        self.assertEqual(self.run_plan(), f'RRGS1 {games_start} {games_count} absent')
+
     def test_resume_before_partition_creation(self):
         self.assertEqual(self.run_plan('resume'), f'RRGS1 {self.start} {self.count} absent')
 

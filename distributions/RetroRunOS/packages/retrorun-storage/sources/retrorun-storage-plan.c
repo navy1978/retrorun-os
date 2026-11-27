@@ -21,7 +21,8 @@
 
 enum { SECTOR = 512, ALIGNMENT = 2048 };
 #define BOOT_START UINT64_C(32768)
-#define BOOT_SECTORS (UINT64_C(256) * 2048)
+#define BOOT_SECTORS_256_MIB (UINT64_C(256) * 2048)
+#define BOOT_SECTORS_512_MIB (UINT64_C(512) * 2048)
 #define STORAGE_SECTORS (UINT64_C(1024) * 2048)
 #define MIN_GAMES_SECTORS (UINT64_C(256) * 2048)
 
@@ -89,9 +90,10 @@ int main(int argc, char **argv) {
     uint64_t expected[5];
     if (!marker(argv[3], expected)) return fail("invalid factory marker");
     if (!expected[0] || expected[1] != BOOT_START ||
-        expected[2] != BOOT_SECTORS || expected[3] != BOOT_START + BOOT_SECTORS ||
+        (expected[2] != BOOT_SECTORS_256_MIB && expected[2] != BOOT_SECTORS_512_MIB) ||
+        expected[3] != BOOT_START + expected[2] ||
         expected[4] != STORAGE_SECTORS)
-        return fail("marker is not the proposed RG351MP layout");
+        return fail("marker is not a supported RetroRunOS factory layout");
 
     int fd = open(argv[2], O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
     if (fd < 0) return fail("cannot open disk read-only");

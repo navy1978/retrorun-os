@@ -16,8 +16,9 @@ pre_configure_target() {
   export CFLAGS="${CFLAGS} -std=gnu17"
 }
 makeinstall_target() {
-  mkdir -p "${INSTALL}/bin" "${INSTALL}/usr/bin" "${INSTALL}/usr/share/licenses/retrorun-bash"
+  mkdir -p "${INSTALL}/usr/bin" "${INSTALL}/usr/share/licenses/retrorun-bash"
   cp bash "${INSTALL}/usr/bin/retrorun-bash"
-  ln -s ../usr/bin/retrorun-bash "${INSTALL}/bin/bash"
+  # The image links /bin to /usr/bin after package installation.
+  ln -s retrorun-bash "${INSTALL}/usr/bin/bash"
   cp "${PKG_BUILD}/COPYING" "${INSTALL}/usr/share/licenses/retrorun-bash/"
 }
