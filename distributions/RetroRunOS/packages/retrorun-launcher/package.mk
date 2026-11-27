@@ -1,11 +1,11 @@
-# Source export based on launcher a6bf9103; see SOURCE-MANIFEST.json.
+# Source export based on launcher d5f63b2b; see SOURCE-MANIFEST.json.
 PKG_NAME="retrorun-launcher"
-PKG_VERSION="1.0.0-rc.1-ga6bf91038a45"
+PKG_VERSION="1.0.0-rc.1-gd5f63b2b5bfc"
 PKG_LICENSE="GPL-3.0"
 PKG_SITE="https://github.com/navy1978/retrorun-launcher"
 PKG_URL="file://${DISTRO_DIR}/${DISTRO}/sources/retrorun-components/retrorun-components-${PKG_VERSION}.tar.xz"
 PKG_SOURCE_DIR="retrorun-components-${PKG_VERSION}"
-PKG_SHA256="392274aaed93b01cc6bd5db8707ace173228020d97ea56f8b7b3effa5af43a94"
+PKG_SHA256="74dd257caa362f2e84f011814d53f28629c2aecc0af7ae6e0d499d272a8c3c6f"
 PKG_DEPENDS_TARGET="toolchain retrorun-frontend-backend retrorun-arcade-check SDL2 SDL2_ttf SDL2_image pugixml libxmp-lite"
 PKG_TOOLCHAIN="cmake"
 PKG_LONGDESC="Independent C++/SDL2 RetroRun Launcher and libc session supervisor"

@@ -1,11 +1,11 @@
 # Portable shared backend: no SDL, fonts, assets or resident daemon.
 PKG_NAME="retrorun-frontend-backend"
-PKG_VERSION="1.0.0-rc.1-ga6bf91038a45"
+PKG_VERSION="1.0.0-rc.1-gd5f63b2b5bfc"
 PKG_LICENSE="GPL-3.0"
 PKG_SITE="https://github.com/navy1978/retrorun-launcher"
 PKG_URL="file://${DISTRO_DIR}/${DISTRO}/sources/retrorun-components/retrorun-components-${PKG_VERSION}.tar.xz"
 PKG_SOURCE_DIR="retrorun-components-${PKG_VERSION}"
-PKG_SHA256="392274aaed93b01cc6bd5db8707ace173228020d97ea56f8b7b3effa5af43a94"
+PKG_SHA256="74dd257caa362f2e84f011814d53f28629c2aecc0af7ae6e0d499d272a8c3c6f"
 PKG_DEPENDS_TARGET="toolchain pugixml"
 PKG_TOOLCHAIN="cmake"
 PKG_LONGDESC="SDL-free frontend policy, persistence, platform and media backend"

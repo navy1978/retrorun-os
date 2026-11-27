@@ -194,15 +194,12 @@ physical hardware acceptance.
 
 ## Prossime attività richieste — 20 novembre 2026
 
-- [ ] **Kill current app:** combinazione proposta **R1 + L1 + R3 + L3**, con
-  pressione prolungata e attivazione singola. Rilevarla nel supervisore OS anche
-  se il gioco o FE sono bloccati; terminare esclusivamente il gruppo processi
-  dell'app in primo piano avviata dal launcher (giochi, port e altre app).
-  Recuperare video/audio/input e tornare al launcher. Al rientro mostrare una
-  notifica localizzata, ad esempio «App terminata forzatamente». Distinguere
-  questo intervento volontario da un crash; nessuna azione se non c'è un'app
-  attiva. Durata della pressione e mapping sui vari dispositivi da verificare.
-  Funzione pianificata, non implementata; distinta dall'uscita normale SELECT+START.
+- [x] **Uscita d'emergenza:** tenere **R1 + L1 + R3 + L3** per 1,5 secondi.
+  Il supervisore termina il gruppo processi dell'app e riapre il launcher
+  nella sezione di origine con «App terminata forzatamente».
+  Test con app bloccata in VM e prova su Amoebax nella RG351P completati.
+- [ ] Ripetere l'uscita d'emergenza su un emulatore e verificare il mapping
+  fisico sugli altri modelli.
 - [x] **Titoli e cover:** layout condiviso senza titolo superiore ridondante
   in Sistemi/giochi, Preferiti, Ultimi giocati, Demo Scene e Free Games;
   font Normal/Bigger e dimensionamento adattivo implementati nel launcher
@@ -307,5 +304,9 @@ la nuova immagine completa non è ancora stata generata.
   prova applicato alla build 180752.
 - [x] Amoebax si avvia, è giocabile e torna a Ports all'uscita con ModPlug
   e Vorbis. Un errore del port mostra la finestra di errore del launcher.
-- [ ] Generare un'immagine con le correzioni e ripetere la prova dopo il
-  riavvio, così da verificare le librerie incluse nel firmware.
+- [x] Notifiche compatte con durata minima di quattro secondi, scorrimento
+  singolo per i testi lunghi e coda con accorpamento dei duplicati. Launcher
+  `d5f63b2` con uscita d'emergenza e notifiche incluso nell'export.
+- [ ] Generare l'immagine integrata e controllare primo avvio, persistenza dopo
+  riavvio, PortMaster, Amoebax, uscita d'emergenza e audio FBNeo/NeoGeo con
+  speaker e cuffie.
