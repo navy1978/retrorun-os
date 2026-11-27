@@ -10,6 +10,9 @@ fi
 set -eu
 root=${1:-/storage/roms/ports}
 case "$root" in /*/ports) ;; *) echo "Invalid ports folder" >&2; exit 2;; esac
+# Show a frame before copying the seed or starting Python. PortMaster then
+# takes over the display through SDL. A missing framebuffer is non-fatal.
+/usr/lib/retrorun-os/retrorun-firstboot --loading "Loading PortMaster..." || :
 seed=${RETRORUN_PM_SEED:-/usr/share/retrorun-portmaster/PortMaster}
 pm=${RETRORUN_PM_HOME:-/storage/roms/ports/PortMaster}
 integration=${RETRORUN_PM_INTEGRATION:-/usr/lib/retrorun-portmaster}

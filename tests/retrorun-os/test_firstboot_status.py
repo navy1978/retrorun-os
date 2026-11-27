@@ -76,6 +76,18 @@ class FirstbootStatusTests(unittest.TestCase):
         self.assertEqual(at(100,250),bytes.fromhex('eeeeee'))
         self.assertEqual(at(400,250),bytes.fromhex('303030'))
 
+    def test_portmaster_loading_draws_only_the_centered_message(self):
+        self.info.write_text('model=Anbernic RG351P\n')
+        subprocess.run([str(self.binary), '--preview', str(self.fixture), str(self.output),
+                        '--loading', 'Loading PortMaster...'], check=True)
+        data = self.output.read_bytes()
+        self.assertTrue(data.startswith(b'P6\n480 320\n255\n'))
+        pixels = data.split(b'\n', 3)[3]
+        background = bytes.fromhex('080808')
+        self.assertEqual(pixels[:1440 * 144], background * (480 * 144))
+        self.assertEqual(pixels[1440 * 176:], background * (480 * 144))
+        self.assertIn(bytes.fromhex('eeeeee'), pixels[1440 * 144:1440 * 176])
+
     def test_invalid_progress_or_font_fails_without_output(self):
         for value in ('-1','101','oops'):
             self.render(value,success=False)

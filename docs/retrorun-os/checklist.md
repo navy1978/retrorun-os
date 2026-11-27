@@ -292,3 +292,16 @@ la nuova immagine completa non è ancora stata generata.
   Il tentativo 20261121-055407 resta non distribuibile (FAT piena).
 - [ ] Avvio fisico della nuova immagine e persistenza dopo reboot. La verifica
   degli artefatti non sostituisce questa prova.
+
+### Verifica su RG351P — 27 novembre 2026
+
+- [x] L'immagine `20261126-180752` completa il primo avvio, crea GAMES e
+  raggiunge il launcher. Il controllo del layout accetta 256 e 512 MiB e
+  l'immagine fornisce `/bin/sh` al servizio di inizializzazione.
+- [x] PortMaster si apre e un port funziona da Extra → Ports.
+- [x] Tekken 3 riparte dallo stato con FPS stabili. Screenshot e anteprima
+  hanno le proporzioni attese e applicano gli effetti come previsto.
+- [x] Tema Black&White, leggibilità delle selezioni, loghi e palette del menu
+  in gioco verificati.
+- [ ] Il messaggio «Loading PortMaster...» è aggiunto al sorgente dopo la
+  build 180752. La resa durante il passaggio alla GUI va provata su console.

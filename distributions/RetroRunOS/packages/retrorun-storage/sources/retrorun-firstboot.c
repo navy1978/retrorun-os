@@ -130,12 +130,37 @@ static int framebuffer(void) {
     free(pixels); close(fd); return done==fixed.smem_len;
 }
 #endif
+static int present(const char *output) {
+    if (output) return preview(output)?0:1;
+#ifdef __linux__
+    return framebuffer()?0:1;
+#else
+    fprintf(stderr,"Framebuffer output is Linux-only; use --preview.\n"); return 1;
+#endif
+}
 int main(int argc,char **argv) {
     const char *root="", *output=NULL; int first=1;
     if (argc>=5 && !strcmp(argv[1],"--preview")) { root=argv[2]; output=argv[3]; first=4; }
     else if (argc>=4 && !strcmp(argv[1],"--root")) { root=argv[2]; first=3; }
     if (argc-first<2 || argc-first>3) {
-        fprintf(stderr,"Usage: %s [--root ROOT | --preview ROOT OUT.ppm] PERCENT|- STAGE [DETAIL]\n",argv[0]); return 2;
+        fprintf(stderr,"Usage: %s [--root ROOT | --preview ROOT OUT.ppm] PERCENT|- STAGE [DETAIL] | --loading MESSAGE\n",argv[0]); return 2;
+    }
+    if (!strcmp(argv[first], "--loading")) {
+        if (argc-first != 2 || !load_font(root)) return 1;
+        char model[100] = "";
+        read_field(root, "/usr/share/retrorun-os/image-info", "model", model, sizeof model);
+        if (!strcmp(model, "Anbernic RG351P")) {
+            canvas_width = 480;
+            canvas_height = 320;
+        }
+        const char *message = argv[first+1];
+        const int width = (int)canvas_width;
+        const size_t columns = (width - 56) / (font.width * 2);
+        if (strlen(message) > columns) return 1;
+        rect(0, 0, width, (int)canvas_height, 0x080808);
+        text((width - (int)(strlen(message) * font.width * 2)) / 2,
+             (int)canvas_height / 2 - (int)font.height, message, 2, 0xeeeeee);
+        return present(output);
     }
     int working=!strcmp(argv[first],"-");
     char *end=NULL; errno=0; long percent=working?0:strtol(argv[first],&end,10);
@@ -178,10 +203,5 @@ int main(int argc,char **argv) {
     else snprintf(line,sizeof line,"Setup stages: %ld%%",percent);
     text(left,percent_y,line,1,white);
     text(left,footer,match?"Keep power connected during setup.":"Check the image target before continuing.",1,gray);
-    if (output) return preview(output)?0:1;
-#ifdef __linux__
-    return framebuffer()?0:1;
-#else
-    fprintf(stderr,"Framebuffer output is Linux-only; use --preview.\n"); return 1;
-#endif
+    return present(output);
 }
