@@ -204,11 +204,8 @@ physical hardware acceptance.
   in Sistemi/giochi, Preferiti, Ultimi giocati, Demo Scene e Free Games;
   font Normal/Bigger e dimensionamento adattivo implementati nel launcher
   `f239dbd` e inclusi nelle sorgenti OS attuali. Anche Ports riusa il layout.
-- [ ] Distribuire e ricontrollare il launcher aggiornato sulla console: quello
-  attivo nella verifica del 20 novembre corrisponde ancora all'immagine completa
-  `20261117-145907`, precedente a `f239dbd`. I test FE temporanei non aggiornano
-  automaticamente il launcher; le vecchie dimensioni delle cover non provano
-  che la modifica ai sorgenti sia andata persa.
+- [x] Launcher aggiornato verificato sulla RG351P con l'immagine
+  `20261126-180752`.
 
 ### Punti del tester ancora aperti
 
@@ -223,9 +220,9 @@ physical hardware acceptance.
   SFTP già disponibile; impostazione hostname e discovery separati.
 - [ ] Regressione PSX su altri giochi/formati CHD/PBP/M3U e salvataggi.
 - [ ] Accettazione hardware anteprime SaveState P/MP e menu SD2 aggiornati.
-- [ ] Immagine consolidata con Ports/PortMaster, nuovo launcher e fix FE/audio;
-  prova da boot pulito e persistenza dopo reboot. Il volume generale, l'avvio
-  Tekken e il contatore FPS hanno già una correzione verificata sulla P.
+- [x] Primo avvio e Ports/PortMaster verificati su RG351P con l'immagine
+  `20261127-184457`. Per le correzioni successive, vedi «Verifica su RG351P».
+
 
 Separatamente resta rinviata la revisione di menu/messaggi FE sproporzionati
 nei port senza ROM. La nuova scorciatoia di arresto è un'aggiunta richiesta dal
@@ -307,6 +304,11 @@ la nuova immagine completa non è ancora stata generata.
 - [x] Notifiche compatte con durata minima di quattro secondi, scorrimento
   singolo per i testi lunghi e coda con accorpamento dei duplicati. Launcher
   `d5f63b2` con uscita d'emergenza e notifiche incluso nell'export.
-- [ ] Generare l'immagine integrata e controllare primo avvio, persistenza dopo
-  riavvio, PortMaster, Amoebax, uscita d'emergenza e audio FBNeo/NeoGeo con
-  speaker e cuffie.
+- [x] L'immagine `20261127-184457` crea GAMES sulla RG351P e permette di
+  aprire PortMaster, installare port e giocare ad Amoebax.
+- [x] Con l'aggiornamento di prova sulla RG351P, Ascent DX funziona con mpg123
+  e le librerie condivise di PortMaster. Il ritorno da PortMaster non mostra
+  più la schermata di caricamento e gli errori dei port hanno un dialogo dedicato.
+- [ ] Includere le ultime correzioni in un'immagine e ripetere i controlli
+  dopo un riavvio. Provare l'uscita d'emergenza anche da un emulatore.
+- [ ] Audio FBNeo/NeoGeo su speaker e cuffie. Prova rinviata.

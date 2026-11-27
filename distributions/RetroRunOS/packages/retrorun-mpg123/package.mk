@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+PKG_NAME="retrorun-mpg123"
+PKG_VERSION="1.33.7"
+PKG_SHA256="31d0e35a4ca567ec9b5ebda6c3062bb4435d6d3eacd6ef0d95cadd7854dc03ee"
+PKG_LICENSE="LGPL-2.1-only"
+PKG_SITE="https://www.mpg123.de/"
+PKG_URL="https://www.mpg123.de/download/mpg123-${PKG_VERSION}.tar.bz2"
+PKG_SOURCE_DIR="mpg123-${PKG_VERSION}"
+PKG_DEPENDS_TARGET="toolchain"
+PKG_TOOLCHAIN="configure"
+PKG_LONGDESC="MP3 decoding library for PortMaster runtimes"
+PKG_CONFIGURE_OPTS_TARGET="--disable-components --enable-libmpg123 --enable-shared --disable-static"

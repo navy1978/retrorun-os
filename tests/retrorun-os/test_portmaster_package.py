@@ -1,4 +1,6 @@
 import hashlib, pathlib, subprocess, tempfile, unittest, os, shutil
+import runpy, sys, types
+from unittest.mock import patch
 ROOT=pathlib.Path(__file__).resolve().parents[2]
 PACKAGE=ROOT/'distributions/RetroRunOS/packages/retrorun-portmaster'
 class PortMasterPackageTests(unittest.TestCase):
@@ -23,6 +25,36 @@ class PortMasterPackageTests(unittest.TestCase):
     self.assertEqual(result.stdout,'cleanup\n')
     self.assertEqual(result.returncode,status)
 
+ def test_loading_frame_is_cleared_once_after_sdl_presents(self):
+  calls=[]
+  class Renderer:
+   def present(self): calls.append('present')
+  platform=types.SimpleNamespace(HM_PLATFORMS={})
+  with patch.dict(sys.modules,{'harbourmaster.platform':platform,
+                               'harbourmaster.platform.base':types.SimpleNamespace(PlatformBase=object),
+                               'sdl2.ext':types.SimpleNamespace(Renderer=Renderer)}), \
+       patch.dict(os.environ,{'RETRORUN_PM_CLEAR_LOADING':'1'}), \
+       patch.object(subprocess,'run',side_effect=lambda *args,**kwargs: calls.append(args[0])):
+   runpy.run_path(str(PACKAGE/'sources/sitecustomize.py'))
+   self.assertEqual(calls,[])
+   renderer=Renderer()
+   renderer.present()
+   renderer.present()
+  self.assertEqual(calls,['present',
+                         ['/usr/lib/retrorun-os/retrorun-firstboot','--loading',''],
+                         'present'])
+
+ def test_native_ports_append_the_shared_runtime_library_directory_once(self):
+  hook=PACKAGE/'sources/ports-env.sh'
+  with tempfile.TemporaryDirectory() as tmp:
+   shared=pathlib.Path(tmp)/'libs.aarch64'
+   shared.mkdir()
+   env=dict(os.environ, RETRORUN_NATIVE_PORT='1', RETRORUN_PM_HOME=tmp,
+            DEVICE_ARCH='aarch64', LD_LIBRARY_PATH='/port/libs')
+   result=subprocess.run(['bash','-c','. "$1"; . "$1"; printf "%s" "$LD_LIBRARY_PATH"','bash',str(hook)],
+                         env=env,capture_output=True,text=True,check=True)
+   self.assertEqual(result.stdout,f'/port/libs:{shared}')
+
  def test_seed_install_does_not_copy_its_own_install_tree(self):
   with tempfile.TemporaryDirectory() as tmp:
    build=pathlib.Path(tmp)/'source';build.mkdir();(build/'pugwash').write_text('fixture')
@@ -35,6 +67,6 @@ class PortMasterPackageTests(unittest.TestCase):
    self.assertEqual(os.readlink(install/'opt/tools/PortMaster'),'/storage/roms/ports/PortMaster')
  def test_pinned_dependencies(self):
   recipe=(PACKAGE/'package.mk').read_text()
-  for value in ['d96a921ed3110f3c1b56b1f5b88d34539241723bd2fb003f29edbce5402a4fef','Python3','retrorun-sdl2-mixer','retrorun-libmodplug','libvorbis','2026.11.17-0700']:self.assertIn(value,recipe)
+  for value in ['d96a921ed3110f3c1b56b1f5b88d34539241723bd2fb003f29edbce5402a4fef','Python3','retrorun-sdl2-mixer','retrorun-libmodplug','retrorun-mpg123','libvorbis','2026.11.17-0700']:self.assertIn(value,recipe)
   self.assertIn('retrorun-portmaster',(PACKAGE.parent/'retrorun-system/package.mk').read_text())
 if __name__=='__main__':unittest.main()

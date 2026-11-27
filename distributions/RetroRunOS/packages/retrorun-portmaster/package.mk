@@ -6,7 +6,7 @@ PKG_LICENSE="MIT AND GPL-2.0-or-later"
 PKG_SITE="https://github.com/PortsMaster/PortMaster-GUI"
 PKG_URL="https://github.com/PortsMaster/PortMaster-GUI/releases/download/${PKG_VERSION}/PortMaster.zip"
 PKG_SOURCE_DIR="PortMaster"
-PKG_DEPENDS_TARGET="toolchain retrorun-bash retrorun-storage Python3 SDL2 SDL2_image SDL2_ttf retrorun-sdl2-mixer retrorun-libmodplug libvorbis curl p7zip"
+PKG_DEPENDS_TARGET="toolchain retrorun-bash retrorun-storage Python3 SDL2 SDL2_image SDL2_ttf retrorun-sdl2-mixer retrorun-libmodplug retrorun-mpg123 libvorbis curl p7zip"
 PKG_TOOLCHAIN="manual"
 PKG_LONGDESC="PortMaster manager with RetroRunOS native ports integration"
 makeinstall_target() {

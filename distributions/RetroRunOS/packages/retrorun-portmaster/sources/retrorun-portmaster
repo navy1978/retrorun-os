@@ -12,6 +12,12 @@ root=${1:-/storage/roms/ports}
 case "$root" in /*/ports) ;; *) echo "Invalid ports folder" >&2; exit 2;; esac
 # Show a frame before copying the seed or starting Python. PortMaster then
 # takes over the display through SDL. A missing framebuffer is non-fatal.
+staging=
+clear_loading() {
+  if [ -n "$staging" ]; then rm -rf -- "$staging"; fi
+  /usr/lib/retrorun-os/retrorun-firstboot --loading "" || :
+}
+trap clear_loading EXIT
 /usr/lib/retrorun-os/retrorun-firstboot --loading "Loading PortMaster..." || :
 seed=${RETRORUN_PM_SEED:-/usr/share/retrorun-portmaster/PortMaster}
 pm=${RETRORUN_PM_HOME:-/storage/roms/ports/PortMaster}
@@ -19,10 +25,9 @@ integration=${RETRORUN_PM_INTEGRATION:-/usr/lib/retrorun-portmaster}
 mkdir -p "$root" "$(dirname "$pm")"
 if [ ! -e "$pm" ]; then
   staging=$(mktemp -d "${pm}.XXXXXX")
-  trap 'rm -rf "$staging"' EXIT
   cp -R "$seed/." "$staging/"
   mv "$staging" "$pm"
-  trap - EXIT
+  staging=
 fi
 [ -f "$pm/pugwash" ] || { echo "Incomplete PortMaster installation" >&2; exit 1; }
 export RETRORUN_PORTS_ROOT="$root"
@@ -48,7 +53,7 @@ while :; do
   get_controls
   source "$integration/ports-env.sh"
   rm -f .pugwash-reboot
-  python3 ./pugwash
+  RETRORUN_PM_CLEAR_LOADING=1 python3 ./pugwash
   status=$?
   [ "$status" -eq 0 ] || exit "$status"
   [ -f .pugwash-reboot ] || break
