@@ -12,6 +12,17 @@ class PortMasterPackageTests(unittest.TestCase):
    self.assertEqual(result.returncode,7);self.assertEqual(result.stdout.splitlines(),[str(root.resolve()),str(root.resolve())])
    bad=subprocess.run(['bash',str(PACKAGE/'sources/retrorun-port'),str(root),'/bin/bash'],capture_output=True)
    self.assertEqual(bad.returncode,2)
+ def test_portmaster_cleanup_preserves_game_exit_status(self):
+  hook=PACKAGE/'sources/ports-env.sh'
+  script='pm_finish() { echo cleanup; }; . "$1"; . "$1"; (exit "$2"); pm_finish'
+  for status in (0, 7, 127, 139):
+   with self.subTest(status=status):
+    result=subprocess.run(['bash','-c',script,'bash',str(hook),str(status)],
+                          env=dict(os.environ, RETRORUN_NATIVE_PORT='1'),
+                          capture_output=True,text=True)
+    self.assertEqual(result.stdout,'cleanup\n')
+    self.assertEqual(result.returncode,status)
+
  def test_seed_install_does_not_copy_its_own_install_tree(self):
   with tempfile.TemporaryDirectory() as tmp:
    build=pathlib.Path(tmp)/'source';build.mkdir();(build/'pugwash').write_text('fixture')
@@ -24,6 +35,6 @@ class PortMasterPackageTests(unittest.TestCase):
    self.assertEqual(os.readlink(install/'opt/tools/PortMaster'),'/storage/roms/ports/PortMaster')
  def test_pinned_dependencies(self):
   recipe=(PACKAGE/'package.mk').read_text()
-  for value in ['d96a921ed3110f3c1b56b1f5b88d34539241723bd2fb003f29edbce5402a4fef','Python3','retrorun-sdl2-mixer','2026.11.17-0700']:self.assertIn(value,recipe)
+  for value in ['d96a921ed3110f3c1b56b1f5b88d34539241723bd2fb003f29edbce5402a4fef','Python3','retrorun-sdl2-mixer','retrorun-libmodplug','libvorbis','2026.11.17-0700']:self.assertIn(value,recipe)
   self.assertIn('retrorun-portmaster',(PACKAGE.parent/'retrorun-system/package.mk').read_text())
 if __name__=='__main__':unittest.main()

@@ -13,6 +13,7 @@ root=$(realpath "$1")
 script=$(realpath "$2")
 [ "$(dirname "$script")" = "$root" ] && [ -f "$script" ] || exit 2
 case "$script" in *.sh|*.SH) ;; *) exit 2;; esac
+export RETRORUN_NATIVE_PORT=1
 export RETRORUN_PORTS_ROOT="$root"
 export SDL_GAMECONTROLLERCONFIG_FILE=/storage/.config/SDL-GameControllerDB/gamecontrollerdb.txt
 export BASH_ENV="${RETRORUN_PM_INTEGRATION:-/usr/lib/retrorun-portmaster}/compat-env.sh"

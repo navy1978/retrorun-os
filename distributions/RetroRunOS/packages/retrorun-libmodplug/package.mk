@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+PKG_NAME="retrorun-libmodplug"
+PKG_VERSION="0.8.9.0"
+PKG_SHA256="457ca5a6c179656d66c01505c0d95fafaead4329b9dbaa0f997d00a3508ad9de"
+PKG_LICENSE="Public Domain"
+PKG_SITE="https://modplug-xmms.sourceforge.net/"
+PKG_URL="https://deb.debian.org/debian/pool/main/libm/libmodplug/libmodplug_${PKG_VERSION}.orig.tar.gz"
+PKG_SOURCE_DIR="libmodplug-${PKG_VERSION}"
+PKG_DEPENDS_TARGET="toolchain"
+PKG_TOOLCHAIN="configure"
+PKG_LONGDESC="Module music playback library required by legacy SDL ports"
+PKG_CONFIGURE_OPTS_TARGET="--enable-shared --disable-static"

@@ -303,5 +303,9 @@ la nuova immagine completa non è ancora stata generata.
   hanno le proporzioni attese e applicano gli effetti come previsto.
 - [x] Tema Black&White, leggibilità delle selezioni, loghi e palette del menu
   in gioco verificati.
-- [ ] Il messaggio «Loading PortMaster...» è aggiunto al sorgente dopo la
-  build 180752. La resa durante il passaggio alla GUI va provata su console.
+- [x] «Loading PortMaster...» è visibile sulla RG351P con l'aggiornamento di
+  prova applicato alla build 180752.
+- [x] Amoebax si avvia, è giocabile e torna a Ports all'uscita con ModPlug
+  e Vorbis. Un errore del port mostra la finestra di errore del launcher.
+- [ ] Generare un'immagine con le correzioni e ripetere la prova dopo il
+  riavvio, così da verificare le librerie incluse nel firmware.
