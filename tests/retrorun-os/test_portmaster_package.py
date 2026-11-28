@@ -67,6 +67,6 @@ class PortMasterPackageTests(unittest.TestCase):
    self.assertEqual(os.readlink(install/'opt/tools/PortMaster'),'/storage/roms/ports/PortMaster')
  def test_pinned_dependencies(self):
   recipe=(PACKAGE/'package.mk').read_text()
-  for value in ['d96a921ed3110f3c1b56b1f5b88d34539241723bd2fb003f29edbce5402a4fef','Python3','retrorun-sdl2-mixer','retrorun-libmodplug','retrorun-mpg123','libvorbis','2026.11.17-0700']:self.assertIn(value,recipe)
+  for value in ['d96a921ed3110f3c1b56b1f5b88d34539241723bd2fb003f29edbce5402a4fef','Python3','retrorun-sdl2-mixer','retrorun-sdl2-gfx','retrorun-libmodplug','retrorun-mpg123','libvorbis','2026.11.17-0700']:self.assertIn(value,recipe)
   self.assertIn('retrorun-portmaster',(PACKAGE.parent/'retrorun-system/package.mk').read_text())
 if __name__=='__main__':unittest.main()
