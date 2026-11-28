@@ -12,16 +12,16 @@ services. It is an independently maintained distribution. Original authorship,
 copyright headers and component licenses are retained; see
 [upstream provenance](docs/retrorun-os/upstream-provenance.md).
 
-The current reference device is the **Anbernic RG351MP**: RK3326, 640×480.
-Other devices are not yet validated for this release.
+## Device support
 
-## Release status
+| Handheld | Build target | Status |
+| --- | --- | --- |
+| Anbernic RG351P / RG351M | `RG351P` | Shared image. The RG351P has been used for hardware testing. |
+| Anbernic RG351MP | `RG351MP` | Reference device. Select its separate image. |
 
-**1.0.0-rc.1** is a release candidate, not the final 1.0 release.
-Complete RG351MP candidates have been built and passed automated image,
-shared-library and core-catalog checks. The preceding candidate received positive
-physical feedback; the latest first-boot/cursor refinements still require their
-own clean-card test. RC status does not certify every core, stream or device.
+**1.0.0-rc.1** is a release candidate. See the [device roadmap](docs/retrorun-os/devices.md)
+for additional AmberELEC models and the [quick start](docs/retrorun-os/quick-start.md)
+for installation and first boot.
 
 ## Features
 
@@ -36,8 +36,7 @@ own clean-card test. RC status does not certify every core, stream or device.
 - A separate first-start preparation screen, then a compact logo and image
   diagnostics on normal boots; see [boot presentation](docs/retrorun-os/boot-screen.md).
 
-The interface uses a dark background, white text, red focus indicators and gold
-status accents, with layouts optimized for the handheld display.
+Black&White is the default theme for new installations.
 
 ## Architecture
 
@@ -52,7 +51,7 @@ The launcher returns to browsing when playback or a game ends.
 
 ## Installation and user data
 
-The RG351MP image is intended to be written to a microSD card. Flashing erases
+Write the image for your model to a microSD card. Flashing erases
 the selected card: back up your data or use a separate test card.
 First boot prepares the desktop-readable **GAMES** partition and restarts.
 ROM folders are available under `/storage/roms` on the device.
@@ -75,7 +74,7 @@ No automated release workflow is currently configured for this repository.
 
 | Project | Output | Instructions |
 | --- | --- | --- |
-| RetroRun OS | Complete RG351MP SD image and update archive | [Linux image build](docs/manual-build.md) |
+| RetroRun OS | Device-specific SD image and update archive | [Linux image build](docs/manual-build.md) |
 | RetroRun Launcher | SDL interface, shared backend and on-demand workers | [Launcher source](https://github.com/navy1978/retrorun-launcher) |
 | RetroRun | Standalone libretro runtime, GO2 and SDL2 variants | [Runtime source](https://github.com/navy1978/retrorun) |
 

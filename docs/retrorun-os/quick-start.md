@@ -1,0 +1,16 @@
+# RetroRun OS quick start
+
+1. Choose the image for your handheld from the [device table](../../README.md#device-support).
+2. Back up the microSD card, then write the matching `.img.gz` to it with a disk imaging tool. This erases the selected card.
+3. Power on with the card inserted. Keep power connected while first start prepares the **GAMES** partition.
+4. Add your own games and BIOS files to GAMES. See [systems and folders](systems.md) and [storage](storage.md).
+
+## Connect from a computer
+
+In the launcher open **Tools → Settings → System → Internet connection → Local network**.
+
+- **Samba.** Set the Samba password, then enable Samba. Connect to `smb://<console-ip>/GAMES` with user `games`.
+- **Local discovery.** Turn it on to use `smb://<hostname>.local/GAMES` on the local network.
+- **SSH / SFTP.** Use `ssh root@<console-ip>`. The same menu lets you change the SSH password or disable SSH and SFTP.
+
+If an issue persists, include the console model, image version, steps and relevant log lines in a [GitHub issue](https://github.com/navy1978/retrorun-os/issues).

@@ -1,4 +1,4 @@
-# Manual RG351MP image build
+# Build a RetroRun OS image on Linux
 
 The complete OS image is built on Linux. macOS can start the Linux VM build
 through SSH; the native macOS launcher build is not a firmware image build.
@@ -44,7 +44,7 @@ test -z "$(git status --porcelain)" || {
   echo 'Use a clean revision, or explicitly record and verify a reviewed source snapshot.' >&2
   exit 1
 }
-./tools/build-retrorun-os.sh 2>&1 | tee build-manual.log
+./tools/build-retrorun-os.sh --device RG351MP 2>&1 | tee build-manual.log
 ```
 
 Enable `set -o pipefail` in bash before the command to propagate build errors.
@@ -55,7 +55,10 @@ SSH key. Never provide a private key or commit local credentials.
 
 Outputs are in `target/`: `.img.gz` for flashing a card, `.tar` for an installed
 system update. Inspect the exit status before using output from an earlier run.
-The helper fixes the supported profile to `RetroRunOS/Rockchip/RG351MP/aarch64`.
+Run `./tools/build-retrorun-os.sh --list-devices` to see the build targets.
+Use `--device RG351P` for RG351P or RG351M, and `--device RG351MP` for RG351MP.
+The existing `DEVICE=RG351P` form also works. Commands below use RG351MP as an
+example. Substitute the build target in the directory and image filenames.
 Record the source revision or reviewed source manifest, SDK/compiler identity,
 image version and final SHA-256 alongside the artifact. Never label a dirty
 working tree using only an older Git HEAD as its provenance.
