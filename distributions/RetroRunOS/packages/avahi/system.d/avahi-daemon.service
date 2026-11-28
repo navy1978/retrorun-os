@@ -1,0 +1,16 @@
+[Unit]
+Description=RetroRunOS local mDNS discovery
+After=network-base.service dbus.service
+Requires=dbus.service
+ConditionPathExists=/storage/.config/retrorun-mdns-enabled
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.Avahi
+ExecStart=/usr/sbin/avahi-daemon --no-chroot
+TimeoutStartSec=10s
+TimeoutStopSec=5s
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

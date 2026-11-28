@@ -312,3 +312,21 @@ la nuova immagine completa non è ancora stata generata.
 - [ ] Includere le ultime correzioni in un'immagine e ripetere i controlli
   dopo un riavvio. Provare l'uscita d'emergenza anche da un emulatore.
 - [ ] Audio FBNeo/NeoGeo su speaker e cuffie. Prova rinviata.
+
+### Rete locale
+
+- [x] RG351P: hostname, indirizzo, discovery mDNS, Samba autenticato come
+  `games` da macOS e controlli SSH verificati sulla build di prova.
+- [x] Black&White come tema iniziale, volume e canali audio confermati su RG351P.
+- [x] Afternoon Stalker avviato sulla RG351P dopo l'aggiunta di SDL2_gfx al port.
+- [ ] Provare Samba da Windows, discovery con due console e nomi diversi e
+  comportamento senza GAMES montata. Verificare Esplora file se si aggiunge WSD.
+- [ ] Ripetere la prova di persistenza di rete, SSH/SFTP e preferenze tema
+  dopo aggiornamento e riavvio dell'immagine consolidata.
+
+### Dopo la 1.0
+
+- [ ] Valutare un adattamento della WebUI GPLv3 di AmberELEC. Prima versione
+  per consultare e caricare giochi, con login, percorsi controllati e asset
+  RetroRunOS. Valutare separatamente avvio e arresto dei giochi dal browser
+  tramite il supervisore RetroRunOS.

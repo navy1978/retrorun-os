@@ -42,6 +42,19 @@ assert os.readlink(root/'bin')=='/usr/bin', 'Image must provide /bin/sh for firs
 for shell, binary in [('sh','busybox'),('bash','retrorun-bash')]:
  shell_path=root/'usr/bin'/shell
  assert shell_path.resolve()==root/'usr/bin'/binary and os.access(shell_path,os.X_OK), ('Missing image shell',shell)
+for binary in ('usr/bin/retrorun-network-access','usr/sbin/smbd','usr/bin/smbpasswd','usr/sbin/avahi-daemon'):
+ assert os.access(root/binary,os.X_OK), ('Missing network component',binary)
+for unit,condition in {
+ 'sshd.service':'ConditionPathExists=!/storage/.config/retrorun-ssh-disabled',
+ 'avahi-daemon.service':'ConditionPathExists=/storage/.config/retrorun-mdns-enabled',
+ 'retrorun-samba.service':'ConditionPathIsMountPoint=/storage/roms',
+}.items():
+ assert condition in (root/'usr/lib/systemd/system'/unit).read_text().splitlines(), ('Missing network service condition',unit)
+launcher=(root/'usr/bin/retrorun-launcher').read_bytes()
+for marker in (b'black-white-high-contrast',b'retrorun-network-access',b'smb://',b'ssh root@',b'Enter a port from 1 to 65535'):
+ assert marker in launcher, ('Missing launcher feature',marker)
+assert not (root/'usr/lib/systemd/system/avahi-daemon.socket').exists()
+assert (root/'usr/lib/libSDL2_gfx-1.0.so.0').exists()
 rootcheck=run(['python3',repo/'tools/check-retrorun-os-root.py',root,'--readelf',sdk/'bin/aarch64-libreelec-linux-gnueabi-readelf']);print(rootcheck,end='')
 info=(root/'usr/share/retrorun-os/image-info').read_text();assert 'target=RG351P\n' in info and 'model=Anbernic RG351P\n' in info
 assert 'DEVICE_NAME=RG351P\n' in (root/'usr/share/retrorun-os/device.env').read_text()
@@ -112,5 +125,5 @@ runtime_version=re.search(r'^PKG_VERSION="([^"]+)"',(recipes/'retrorun/package.m
 for name in ['retrorun-go2','retrorun-sdl2']:
  assert b'pipboy\0' in (root/'usr/bin'/name).read_bytes(), 'FE palette patch missing from '+name
  assert (root/'usr/bin'/name).read_bytes()==(build/('retrorun-'+runtime_version)/'.install_pkg/usr/bin'/name).read_bytes()
-result={'status':'verified-artifact-hardware-test-pending','image':img.name,'sha256':digest(img),'compressed_bytes':img.stat().st_size,'raw_bytes':raw.stat().st_size,'source_commit':manifest['git_head'],'source_sha256':manifest['source_sha256'],'launcher_commit':launcher_commit,'payloads':{name:digest(out/name) for name in ['KERNEL','SYSTEM','rk3326-rg351p-linux.dtb']},'bootloaders':bootloaders,'checks':['gzip and MBR geometry','disk KERNEL/SYSTEM equal update tar','P DTB model and 320x480 timing','P extlinux rotation3 and hidden cursor','board bootloader raw sectors match packaged payloads','actual SYSTEM ELF/core dependency closure','image /bin/sh and /bin/bash resolve to executable shells','source manifest unchanged','10 bundled demo previews','P frontend defaults and image metadata','no developer SSH key','native firstboot font16 and actual target renderer 480x320','actual KERNEL embedded initramfs extracted and validated'],'root_check':rootcheck.strip(),'initramfs_check':earlycheck.strip(),'physical_boot_verified':False}
+result={'status':'verified-artifact-hardware-test-pending','image':img.name,'sha256':digest(img),'compressed_bytes':img.stat().st_size,'raw_bytes':raw.stat().st_size,'source_commit':manifest['git_head'],'source_sha256':manifest['source_sha256'],'launcher_commit':launcher_commit,'payloads':{name:digest(out/name) for name in ['KERNEL','SYSTEM','rk3326-rg351p-linux.dtb']},'bootloaders':bootloaders,'checks':['gzip and MBR geometry','disk KERNEL/SYSTEM equal update tar','P DTB model and 320x480 timing','P extlinux rotation3 and hidden cursor','board bootloader raw sectors match packaged payloads','actual SYSTEM ELF/core dependency closure','image /bin/sh and /bin/bash resolve to executable shells','Samba, mDNS, SSH controls and Black&White default','source manifest unchanged','10 bundled demo previews','P frontend defaults and image metadata','no developer SSH key','native firstboot font16 and actual target renderer 480x320','actual KERNEL embedded initramfs extracted and validated'],'root_check':rootcheck.strip(),'initramfs_check':earlycheck.strip(),'physical_boot_verified':False}
 (report/'verification.json').write_text(json.dumps(result,indent=2)+'\n');raw.unlink();print(json.dumps(result,indent=2))

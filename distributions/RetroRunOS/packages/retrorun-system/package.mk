@@ -4,7 +4,7 @@ PKG_LICENSE="GPL-2.0-or-later"
 PKG_TOOLCHAIN="manual"
 # Kernel exFAT support is built in. Prepare the small native format/check tools
 # without enabling the inherited EXFAT option's second, overlapping tool suite.
-PKG_DEPENDS_TARGET="toolchain mpv rclone retrorun-portmaster retrorun retrorun-launcher retrorun-arcade-check retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ntfs-3g_ntfsprogs ${RETRORUN_CORES}"
+PKG_DEPENDS_TARGET="toolchain avahi samba mpv rclone retrorun-portmaster retrorun retrorun-launcher retrorun-arcade-check retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ntfs-3g_ntfsprogs ${RETRORUN_CORES}"
 PKG_LONGDESC="Minimal RetroRun OS configuration and boot integration"
 PKG_NEED_UNPACK="${PKG_DIR}/sources ${DISTRO_DIR}/${DISTRO}/cores-base.conf ${DISTRO_DIR}/${DISTRO}/options ${DISTRO_DIR}/${DISTRO}/device-options ${ROOT}/tools/generate-retrorun-systems.py ${ROOT}/tools/prepare-retrorun-core-options.py ${ROOT}/tools/prepare-retrorun-core-defaults.py ${ROOT}/packages/games/tools/retrorun/retrorun.cfg ${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs"
 configure_target() { :; }
@@ -85,6 +85,7 @@ defaults.ctl.card 0
   cp "${PKG_DIR}/sources/setup.sh" "${INSTALL}/usr/bin/userconfig-setup"
   cp "${PKG_DIR}/sources/fs-resize" "${INSTALL}/usr/lib/libreelec/fs-resize"
   chmod 755 "${INSTALL}/usr/bin/userconfig-setup" "${INSTALL}/usr/lib/libreelec/fs-resize"
+  install -m 0755 "${PKG_DIR}/sources/retrorun-network-access" "${INSTALL}/usr/bin/retrorun-network-access"
   cp "${PKG_DIR}/sources/network-base-setup" "${INSTALL}/usr/sbin/network-base-setup"
   chmod 755 "${INSTALL}/usr/sbin/network-base-setup"
   # Refresh the first-boot default even when busybox's package was cached.
@@ -93,7 +94,7 @@ defaults.ctl.card 0
   add_user root "${ROOT_PASSWORD}" 0 0 "Root User" "/storage" "/bin/sh"
   sed -i '/^PermitRootLogin /d; /^PasswordAuthentication /d; /^KbdInteractiveAuthentication /d; /^StrictModes /d' "${INSTALL}/etc/ssh/sshd_config"
   printf '\nPasswordAuthentication yes\nKbdInteractiveAuthentication no\nPermitRootLogin yes\nStrictModes yes\n' >> "${INSTALL}/etc/ssh/sshd_config"
-  sed -i '/^ConditionKernelCommandLine=/d; /^ConditionPathExists=/d; /^Description=/a After=userconfig.service\nRequires=userconfig.service' "${INSTALL}/usr/lib/systemd/system/sshd.service"
+  sed -i '/^ConditionKernelCommandLine=/d; /^ConditionPathExists=/d; /^Description=/a After=userconfig.service\nRequires=userconfig.service\nConditionPathExists=!/storage/.config/retrorun-ssh-disabled' "${INSTALL}/usr/lib/systemd/system/sshd.service"
   # The profile supplies the device before RetroRun's early hardware detection.
   printf 'DEVICE_NAME=%s\nRETRORUN_MPV_TS_RECOVERY=1\n' "${DEVICE}" > "${INSTALL}/usr/share/retrorun-os/device.env"
   # These services are not part of the prototype's functionality.
