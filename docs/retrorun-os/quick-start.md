@@ -14,3 +14,11 @@ In the launcher open **Tools → Settings → System → Internet connection →
 - **SSH / SFTP.** Use `ssh root@<console-ip>`. The same menu lets you change the SSH password or disable SSH and SFTP.
 
 If an issue persists, include the console model, image version, steps and relevant log lines in a [GitHub issue](https://github.com/navy1978/retrorun-os/issues).
+
+## Update an installed system
+
+On an image with update inbox support, copy one trusted RetroRunOS update `.tar`
+for your build target to `GAMES/update`. Keep its original filename and reboot
+with power connected. The installer checks the two payload checksums and the
+target model before writing the firmware. An attempted archive is removed from
+the inbox. Use the image build's published checksum to verify the download.

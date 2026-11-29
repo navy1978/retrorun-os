@@ -109,10 +109,10 @@ static void init_audio(void) {
     audio_route(headphones);
     if (volume) {
         snd_mixer_selem_get_playback_volume_range(volume, &volume_min, &volume_max);
-        // P/M's wheel attenuates after the codec. The old raw60% setting
-        // produced about -42dB before the wheel; max is still below 0dB.
-        long level=(volume_max-volume_min)*(wheel_device?100:60)/100;
-        if(wheel_device){long remembered=read_number("/storage/.config/retrorun-launcher/audio-volume.state",-1);if(remembered>0 && remembered<=volume_max-volume_min)level=remembered;}
+        const long range = volume_max-volume_min;
+        long level = (range*80+50)/100;
+        const long remembered = read_number("/storage/.config/retrorun-launcher/audio-volume.state", -1);
+        if (remembered > 0 && remembered <= range) level = remembered;
         snd_mixer_selem_set_playback_volume_all(volume, volume_min + level);
     }
 }

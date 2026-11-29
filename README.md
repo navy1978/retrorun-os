@@ -36,7 +36,7 @@ for installation and first boot.
 - A separate first-start preparation screen, then a compact logo and image
   diagnostics on normal boots; see [boot presentation](docs/retrorun-os/boot-screen.md).
 
-Black&White is the default theme for new installations.
+New installations start with Neon Red, Case artwork, UI sounds enabled and a target audio volume of 80%.
 
 ## Architecture
 

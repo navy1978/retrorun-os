@@ -909,8 +909,55 @@ check_out_of_space() {
   fi
 }
 
+# Use the desktop-visible inbox, while keeping extracted files and bypass
+# markers on the private system partition.
+find_games_update() {
+  local inbox=/storage/roms/update file candidate= name
+  [ -f /storage/.retrorun-storage-layout ] && [ ! -e /storage/.please_resize_me ] || return 1
+  /usr/bin/busybox mountpoint -q /storage/roms || return 1
+  [ -d "$inbox" ] && [ ! -L "$inbox" ] || return 1
+  case "$GAMES_UPDATE_TARGET" in RG351P|RG351MP) ;; *) return 1;; esac
+  for file in "$inbox"/RetroRunOS-"$GAMES_UPDATE_TARGET".aarch64-*.tar; do
+    [ -f "$file" ] && [ ! -L "$file" ] || continue
+    name=${file##*/}
+    case "$name" in *[!a-zA-Z0-9._-]*) continue;; esac
+    [ -z "$candidate" ] || return 1
+    candidate=$file
+  done
+  [ -n "$candidate" ] || return 1
+  printf '%s\n' "$candidate"
+}
+
+extract_games_update() {
+  local prefix=${UPDATE_TAR##*/} entry
+  prefix=${prefix%.tar}
+  for entry in KERNEL SYSTEM KERNEL.md5 SYSTEM.md5; do
+    # Stream only the four payload files into private regular files. Never
+    # create archive-controlled links, permissions or paths during extraction.
+    tar -xOf "$UPDATE_TAR" "$prefix/target/$entry" > "$UPDATE_DIR/.tmp/$entry" || return 1
+    [ -s "$UPDATE_DIR/.tmp/$entry" ] || return 1
+    case "$entry" in *.md5)
+      grep -Eq "^[0-9a-fA-F]{32}  target/${entry%.md5}$" "$UPDATE_DIR/.tmp/$entry" &&
+        [ "$(wc -l < "$UPDATE_DIR/.tmp/$entry")" -eq 1 ] || return 1;;
+    esac
+  done
+  mv "$UPDATE_DIR/.tmp/KERNEL" "$UPDATE_DIR/.tmp/SYSTEM" \
+     "$UPDATE_DIR/.tmp/KERNEL.md5" "$UPDATE_DIR/.tmp/SYSTEM.md5" "$UPDATE_DIR"
+}
+
 do_cleanup() {
   StartProgress spinner "Cleaning up... "
+
+  if [ -n "${GAMES_UPDATE_TAR:-}" ]; then
+    if mountpoint -q /update; then umount /update; fi
+    rm -f "$GAMES_UPDATE_TAR" "$UPDATE_ROOT/KERNEL" "$UPDATE_ROOT/SYSTEM" \
+      "$UPDATE_ROOT/KERNEL.md5" "$UPDATE_ROOT/SYSTEM.md5" \
+      "$UPDATE_ROOT/KERNEL.check.md5" "$UPDATE_ROOT/SYSTEM.check.md5"
+    rm -rf "$UPDATE_ROOT/.tmp"
+    sync
+    StopProgress "done"
+    return 0
+  fi
 
   if mountpoint -q /storage/roms; then
     umount /storage/roms &>/dev/null
@@ -952,6 +999,14 @@ check_update() {
   UPDATE_TAR=$(ls -1 "$UPDATE_DIR"/*.tar 2>/dev/null | head -n 1)
   UPDATE_IMG_GZ=$(ls -1 "$UPDATE_DIR"/*.img.gz 2>/dev/null | head -n 1)
   UPDATE_IMG=$(ls -1 "$UPDATE_DIR"/*.img 2>/dev/null | head -n 1)
+  GAMES_UPDATE_TAR=
+  if [ "$UPDATE_DISABLED" != yes ] && [ -z "$UPDATE_TAR$UPDATE_IMG_GZ$UPDATE_IMG" ] &&
+     ! [ -f "$UPDATE_DIR/$UPDATE_KERNEL" -a -f "$UPDATE_DIR/$UPDATE_SYSTEM" ]; then
+    GAMES_UPDATE_TARGET=$(sed -n 's/^target=//p' /sysroot/usr/share/retrorun-os/image-info 2>/dev/null)
+    GAMES_UPDATE_TAR=$(find_games_update) || GAMES_UPDATE_TAR=
+    [ -z "$GAMES_UPDATE_TAR" ] || UPDATE_TAR=$GAMES_UPDATE_TAR
+  fi
+
 
   if ! [ -f "$UPDATE_DIR/$UPDATE_KERNEL" -a -f "$UPDATE_DIR/$UPDATE_SYSTEM" ] &&
      ! [ -f "$UPDATE_TAR" -o -f "$UPDATE_IMG_GZ" -o -f "$UPDATE_IMG" ]; then
@@ -991,10 +1046,14 @@ check_update() {
     echo "Found new .tar archive"
     UPDATE_FILENAME="$UPDATE_TAR"
     StartProgress spinner "Extracting contents of archive... "
-      tar -xf "$UPDATE_TAR" -C $UPDATE_DIR/.tmp 1>/dev/null 2>/tmp/tarresult.txt || TARRESULT="1"
+      if [ -n "$GAMES_UPDATE_TAR" ]; then
+        extract_games_update 2>/tmp/tarresult.txt || TARRESULT="1"
+      else
+        tar -xf "$UPDATE_TAR" -C $UPDATE_DIR/.tmp 1>/dev/null 2>/tmp/tarresult.txt || TARRESULT="1"
+      fi
 
     if [ "${TARRESULT}" -eq "0" ]; then
-      mv $UPDATE_DIR/.tmp/*/target/* $UPDATE_DIR &>/dev/null
+      [ -n "$GAMES_UPDATE_TAR" ] || mv $UPDATE_DIR/.tmp/*/target/* $UPDATE_DIR &>/dev/null
       sync
       StopProgress "done"
     else
@@ -1092,7 +1151,7 @@ check_update() {
   fi
 
   # check md5 sums if .nocheck doesn't exist
-  if [ ! -f "$UPDATE_ROOT/.nocheck" ]; then
+  if [ -n "$GAMES_UPDATE_TAR" ] || [ ! -f "$UPDATE_ROOT/.nocheck" ]; then
     if [ -f "$UPDATE_DIR/${UPDATE_KERNEL}.md5" -a -f "$UPDATE_DIR/${UPDATE_SYSTEM}.md5" ]; then
       # *.md5 size-check
       if [ ! -s "$UPDATE_DIR/${UPDATE_KERNEL}.md5" -o ! -s "$UPDATE_DIR/${UPDATE_SYSTEM}.md5" ]; then
@@ -1133,9 +1192,17 @@ check_update() {
 
   mount_part "$UPDATE_DIR/$UPDATE_SYSTEM" "/update" "ro,loop"
 
+  if [ -n "$GAMES_UPDATE_TAR" ] &&
+     ! grep -Fqx "target=$GAMES_UPDATE_TARGET" /update/usr/share/retrorun-os/image-info; then
+    echo "Update does not match the current RetroRunOS target."
+    do_cleanup
+    StartProgress countdown "Normal startup in 5s... " 5 "NOW"
+    return 0
+  fi
+
   # Verify that the new update is compatible with the current system - this should avoid creating
   # non-booting systems after (for example) an RPi tar is incorrectly applied to an RPi2 system.
-  if [ ! -f "$UPDATE_ROOT/.nocompat" ]; then
+  if [ -n "$GAMES_UPDATE_TAR" ] || [ ! -f "$UPDATE_ROOT/.nocompat" ]; then
     if ! check_is_compatible "$UPDATE_FILENAME"; then
       do_cleanup
       StartProgress countdown "Normal startup in 60s... " 60 "NOW"
