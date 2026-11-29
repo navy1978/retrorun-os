@@ -62,7 +62,7 @@ class StorageSetupTests(unittest.TestCase):
 
     def test_mounted_layout_has_only_reviewed_roms_and_shared_data(self):
         self.new_layout(); self.run_setup()
-        self.assertEqual({p.name for p in (self.storage/'roms').iterdir()},set(self.names)|{'bios','saves','screenshots','scripts'})
+        self.assertEqual({p.name for p in (self.storage/'roms').iterdir()},set(self.names)|{'bios','saves','screenshots','scripts','update'})
         for name in ('bios','saves','screenshots'):
             self.assertTrue((self.storage/name).is_symlink())
             self.assertEqual(os.readlink(self.storage/name),'roms/'+name)
