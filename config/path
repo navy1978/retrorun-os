@@ -36,11 +36,12 @@ LINK_BUILD="${BUILD_ROOT}/${BUILD_BASE}.${DISTRONAME}-current.${TARGET_ARCH}"
 SCRIPT_NAME="$(basename "$0")"
 
 if [ -z "${RETRORUN_BUILD_LOCK_HELD}" ] && [ "${SCRIPT_NAME}" != "clean" ]; then
-  LOCK_FILE="/tmp/retrorun_build_${TARGET_ARCH}.lock"
+  mkdir -p "$BUILD_ROOT"
+  LOCK_FILE="${LINK_BUILD}.lock"
   exec 200>"${LOCK_FILE}"
   if ! flock -n 200; then
     echo "==========================================================================" >&2
-    echo "==> ERROR: Another build is already running for ARCH=${TARGET_ARCH}!" >&2
+    echo "==> ERROR: Another build is already running in ${BUILD_ROOT} for ARCH=${TARGET_ARCH}!" >&2
     echo "==> Parallel builds on the same architecture are blocked to prevent" >&2
     echo "==> corrupting 'build.${DISTRONAME}-current.${TARGET_ARCH}'." >&2
     echo "==========================================================================" >&2

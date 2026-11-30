@@ -197,6 +197,14 @@ class StorageInitTests(unittest.TestCase):
         self.mounts.write_text(self.mounts.read_text().replace(str(self.disk)+'p1',str(self.root/'dev/mmcblk1p1')))
         self.run_init(success=False); self.assertFalse(self.calls('parted'))
 
+    def test_shared_image_accepts_rg35_but_refuses_partial_model(self):
+        (self.root/'image-info').write_text('model=Anbernic RG351MP\nextra_models=Anbernic RG35|Magicx XU10|SZDiiER D007 Plus\n')
+        self.model.write_bytes(b'Anbernic RG3\0')
+        self.run_init(success=False); self.assertFalse(self.calls('parted'))
+        self.model.write_bytes(b'Anbernic RG35\0')
+        self.run_init()
+        self.assertTrue(self.calls('parted'))
+
     def test_descriptor_mismatch_and_invalid_phase_refused(self):
         (self.storage/'.retrorun-storage-layout').write_text('invalid')
         self.run_init(success=False); self.assertFalse(self.calls('parted'))
