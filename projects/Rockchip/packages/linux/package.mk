@@ -4,7 +4,10 @@
 # Copyright (C) 2021-present AmberELEC (https://github.com/AmberELEC)
 
 PKG_NAME="linux"
-if [[ "${DEVICE}" =~ (RG351|RK3326) ]]; then
+if [[ "${DEVICE}" == RG351MP ]]; then
+  PKG_VERSION="df3ecc24e0466b973d79170bb228912b8f83cf92"
+  PKG_URL="https://github.com/AmberELEC/kernel_rg351/archive/${PKG_VERSION}.tar.gz"
+elif [[ "${DEVICE}" =~ (RG351|RK3326) ]]; then
   PKG_VERSION="96070d6449a733145d85fc9edc28254f50ac3657"
   PKG_URL="https://github.com/AmberELEC/kernel_rg351/archive/${PKG_VERSION}.tar.gz"
 elif [[ "${DEVICE}" =~ (RG552|RK3399) ]]; then

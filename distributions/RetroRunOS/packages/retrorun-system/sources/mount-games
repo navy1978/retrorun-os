@@ -21,7 +21,7 @@ retrorun_select_games() {
   if [ -r /proc/device-tree/model ]; then
     rr_model=$(tr -d '\000' < /proc/device-tree/model)
   fi
-  if [ "$rr_model" = 'Anbernic RG351MP' ]; then
+  case "$rr_model" in "Anbernic RG351MP"|"Anbernic RG351V")
     for rr_sys in /sys/class/block/mmcblk[0-9]; do
       [ -e "$rr_sys" ] || continue
       rr_other=/dev/${rr_sys##*/}
@@ -30,8 +30,8 @@ retrorun_select_games() {
       # Ambiguous multiple secondary SD devices must not choose arbitrarily.
       [ -z "$rr_second" ] || return 1
       rr_second=$rr_other
-    done
-  fi
+    done;;
+  esac
 
   rr_secondary=$rr_second
   if retrorun_storage_browser_enabled; then rr_second=; fi

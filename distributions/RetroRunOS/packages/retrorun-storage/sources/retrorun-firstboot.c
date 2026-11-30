@@ -179,7 +179,11 @@ int main(int argc,char **argv) {
     if (model) { size_t n=fread(detected,1,sizeof detected-1,model); detected[n]=0; fclose(model); }
     const int compact=!strcmp(expected,"Anbernic RG351P");
     if(compact){canvas_width=480;canvas_height=320;}
-    int match=*expected && !strcmp(expected,detected);
+    char extra_models[256]="", model_token[104], model_list[260];
+    read_field(root,"/usr/share/retrorun-os/image-info","extra_models",extra_models,sizeof extra_models);
+    snprintf(model_token,sizeof model_token,"|%s|",detected);
+    snprintf(model_list,sizeof model_list,"|%s|",extra_models);
+    int match=*detected && ((!strcmp(expected,detected) && *expected) || strstr(model_list,model_token));
     const uint32_t white=0xeeeeee, gray=0xaaaaaa;
     char line[240];
     const int left=compact?16:28, right=(int)canvas_width-left, bar=right-left;

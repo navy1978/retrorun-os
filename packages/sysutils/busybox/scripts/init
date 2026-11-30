@@ -96,7 +96,7 @@ else #RG351V and RG351MP
   echo out > /sys/class/gpio/gpio5/direction
   echo 1 >  /sys/class/gpio/gpio5/value
 
-  if [ ! "$DEVICE" == "Anbernic RG351MP" ]; then
+  if [ ! "$DEVICE" == "Anbernic RG351MP" ] && [ "$DEVICE" != "Anbernic RG35" ]; then
     # Enable PWM for rumble and turn rumble off during startup.
     echo 0 > /sys/class/pwm/pwmchip0/export
     echo 1000000 > /sys/class/pwm/pwmchip0/pwm0/period
@@ -466,7 +466,7 @@ set_consolefont() {
   if [ -e /dev/fb0 ]; then
     hres="$(fbset 2>/dev/null | awk '/geometry/ { print $2 }')"
     vres="$(fbset 2>/dev/null | awk '/geometry/ { print $3 }')"
-    if [ "$DEVICE" == "Anbernic RG351V" ] || [ "$DEVICE" == "Anbernic RG351MP" ] || [ "$DEVICE" == "PowKiddy Magicx XU10" ] || [ "$DEVICE" == "SZDiiER D007 Plus" ]; then
+    if [ "$DEVICE" == "Anbernic RG351V" ] || [ "$DEVICE" == "Anbernic RG351MP" ] || [ "$DEVICE" == "Magicx XU10" ] || [ "$DEVICE" == "Anbernic RG35" ] || [ "$DEVICE" == "SZDiiER D007 Plus" ]; then
       setfont -C /dev/tty0 ter-v20n.psf
     elif [ "$DEVICE" == "Anbernic RG552" ]; then
       setfont -C /dev/tty0 ter-v32n.psf
@@ -916,7 +916,7 @@ find_games_update() {
   [ -f /storage/.retrorun-storage-layout ] && [ ! -e /storage/.please_resize_me ] || return 1
   /usr/bin/busybox mountpoint -q /storage/roms || return 1
   [ -d "$inbox" ] && [ ! -L "$inbox" ] || return 1
-  case "$GAMES_UPDATE_TARGET" in RG351P|RG351MP) ;; *) return 1;; esac
+  case "$GAMES_UPDATE_TARGET" in RG351P|RG351V|RG351MP) ;; *) return 1;; esac
   for file in "$inbox"/RetroRunOS-"$GAMES_UPDATE_TARGET".aarch64-*.tar; do
     [ -f "$file" ] && [ ! -L "$file" ] || continue
     name=${file##*/}

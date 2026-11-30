@@ -20,6 +20,9 @@ find "${INSTALL}/usr/share/fonts" -type f ! -name LiberationSans-Regular.ttf -de
 printf '%s\n' "target=${DEVICE}" "architecture=${TARGET_ARCH}" \
   "model=${RETRORUN_EXPECTED_MODEL}" 'kind=Full SD image' 'profile=Minimal' \
   > "${INSTALL}/usr/share/retrorun-os/image-info"
+if [ -n "${RETRORUN_EXTRA_MODELS:-}" ]; then
+  printf '%s\n' "extra_models=${RETRORUN_EXTRA_MODELS}" >> "${INSTALL}/usr/share/retrorun-os/image-info"
+fi
 
 # Compile only vendor rules, in an isolated root, with a native build-host tool.
 # The cache is keyed by compiler and every source file; user overrides stay runtime-owned.

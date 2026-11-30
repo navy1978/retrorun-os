@@ -1,6 +1,6 @@
 # These options intentionally override the inherited device defaults.
 [ "${TARGET_ARCH}" = aarch64 ] || die "RetroRun OS targets aarch64 only"
-case "${DEVICE}" in RG351MP|RG351P|RK3326) ;; *) die "RetroRun OS targets RG351MP and RG351P/M; RK3326 is for SDK bootstrap only";; esac
+case "${DEVICE}" in RG351MP|RG351P|RG351V|RK3326) ;; *) die "RetroRun OS targets RG351P/M, RG351V and the RG351MP family; RK3326 is for SDK bootstrap only";; esac
 ADDITIONAL_PACKAGES="retrorun-system"
 ADDITIONAL_DRIVERS=""
 FIRMWARE="wlan-firmware"
@@ -29,7 +29,10 @@ DEFAULT_LINKER="bfd"
 GOLD_SUPPORT="no"
 case "${DEVICE}" in
   RG351P) RETRORUN_EXPECTED_MODEL="Anbernic RG351P"; RETRORUN_FB_ROTATION=3; KERNEL_MAKE_EXTRACMD=" rockchip/rk3326-rg351p-linux.dtb";;
-  *) RETRORUN_EXPECTED_MODEL="Anbernic RG351MP"; RETRORUN_FB_ROTATION=0; KERNEL_MAKE_EXTRACMD=" rockchip/rk3326-rg351mp-linux.dtb";;
+  RG351V) RETRORUN_EXPECTED_MODEL="Anbernic RG351V"; RETRORUN_FB_ROTATION=0;;
+  RG351MP) RETRORUN_EXPECTED_MODEL="Anbernic RG351MP"; RETRORUN_FB_ROTATION=0
+    RETRORUN_EXTRA_MODELS="Anbernic RG35|Magicx XU10|SZDiiER D007 Plus";;
+  RK3326) RETRORUN_EXPECTED_MODEL="Anbernic RG351MP"; RETRORUN_FB_ROTATION=0;;
 esac
 EXTRA_CMDLINE="console=ttyFIQ0 console=tty0 net.iframes=0 fbcon=rotate:${RETRORUN_FB_ROTATION} consoleblank=0 quiet systemd.show_status=0 loglevel=0 panic=20 vt.global_cursor_default=0"
 SQUASHFS_COMPRESSION="lzo"
