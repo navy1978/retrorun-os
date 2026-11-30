@@ -21,7 +21,7 @@ static volatile sig_atomic_t stopping;
 static snd_mixer_t *mixer;
 static snd_mixer_elem_t *volume, *route;
 static long volume_min, volume_max;
-static int fn_pressed, headphones, wheel_device;
+static int fn_pressed, headphones, wheel_device, vertical_device, d007_device;
 static int volume_socket = -1;
 static void stop(int sig) { (void)sig; stopping = 1; }
 static long read_number(const char *path, long fallback) {
@@ -82,12 +82,17 @@ static void publish_volume(long value) {
     sendto(volume_socket, message, (size_t)length, MSG_DONTWAIT|MSG_NOSIGNAL,
            (struct sockaddr *)&address, sizeof(address));
 }
+static int headphone_inserted(int value) {
+    // AmberELEC's RG351V jack switch reports the opposite polarity.
+    return (value != 0) ^ vertical_device;
+}
 static void audio_route(int headphones) {
+    if (d007_device) write_number("/sys/class/gpio/gpio11/value", !headphones);
     if (!route || !snd_mixer_selem_is_enumerated(route)) return;
     // P/M speakers use the headphone DAC path through their analog output
     // circuitry. Selecting the codec's class-D SPK path makes them very quiet
     // instead of using that stereo path. MP and other boards keep their SPK route.
-    const char *wanted = (wheel_device || headphones) ? "HP" : "SPK";
+    const char *wanted = d007_device ? "SPK_HP" : (wheel_device || headphones) ? "HP" : "SPK";
     int items = snd_mixer_selem_get_enum_items(route);
     for (int i = 0; i < items; ++i) {
         char name[64];
@@ -155,7 +160,7 @@ static int inputs(struct pollfd *fds) {
             fprintf(stderr, "Monitoring %s (%s)\n", path, name);
             if (sw & (1UL<<SW_HEADPHONE_INSERT)) {
                 unsigned long state = 0; ioctl(fd, EVIOCGSW(sizeof(state)), &state);
-                headphones = !!(state & (1UL<<SW_HEADPHONE_INSERT));
+                headphones = headphone_inserted(!!(state & (1UL<<SW_HEADPHONE_INSERT)));
                 audio_route(headphones);
             }
         } else close(fd);
@@ -187,7 +192,18 @@ static void brightness_state(int restore) {
 int main(void) {
     signal(SIGTERM, stop); signal(SIGINT, stop);
     FILE *model=fopen("/proc/device-tree/model","r");
-    if(model){char name[80]={0};fread(name,1,sizeof(name)-1,model);fclose(model);wheel_device=!strcmp(name,"Anbernic RG351P") || !strcmp(name,"Anbernic RG351M");}
+    if(model){
+        char name[80]={0};
+        fread(name,1,sizeof(name)-1,model);fclose(model);
+        wheel_device=!strcmp(name,"Anbernic RG351P") || !strcmp(name,"Anbernic RG351M");
+        vertical_device=!strcmp(name,"Anbernic RG351V");
+        d007_device=!strcmp(name,"SZDiiER D007 Plus");
+    }
+    if(d007_device){
+        write_number("/sys/class/gpio/export",11);
+        FILE *gpio=fopen("/sys/class/gpio/gpio11/direction","w");
+        if(gpio){fputs("out\n",gpio);fclose(gpio);}
+    }
     motor_init();
     brightness_state(1);
     // The first input enumeration below samples the jack before opening the
@@ -228,7 +244,7 @@ int main(void) {
             while ((bytes = read(fds[i].fd, events, sizeof(events))) > 0) {
                 for (size_t j = 0; j < (size_t)bytes/sizeof(events[0]); ++j) {
                     struct input_event *event = events+j;
-                    if (event->type == EV_KEY && event->code == (wheel_device?BTN_TL2:BTN_TRIGGER_HAPPY4)) fn_pressed = event->value != 0;
+                    if (event->type == EV_KEY && event->code == (wheel_device?BTN_TL2:vertical_device?BTN_TR2:BTN_TRIGGER_HAPPY4)) fn_pressed = event->value != 0;
                     // OSH PB USB button order: b8=L3(code312), b4=L1(308), b5=R1(309).
                     // P/M uses an analogue volume wheel, so reserve L3+shoulders
                     // for brightness, as on AmberELEC. MP's R3+volume is unchanged.
@@ -239,7 +255,7 @@ int main(void) {
                     if (event->type == EV_KEY && event->value && event->code == KEY_VOLUMEUP) adjust(1);
                     if (event->type == EV_KEY && event->value && event->code == KEY_VOLUMEDOWN) adjust(-1);
                     if (event->type == EV_SW && event->code == SW_HEADPHONE_INSERT) {
-                        headphones = event->value != 0; audio_route(headphones);
+                        headphones = headphone_inserted(event->value); audio_route(headphones);
                     }
                 }
             }

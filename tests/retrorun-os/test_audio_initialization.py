@@ -8,7 +8,7 @@ SOURCE = ROOT/'distributions/RetroRunOS/packages/retrorun-device/sources/retroru
 class AudioInitializationTests(unittest.TestCase):
     def test_codec_route_then_volume(self):
         code = SOURCE.read_text()
-        functions = code[code.index('static void audio_route('):code.index('static void adjust(')]
+        functions = code[code.index('static int headphone_inserted('):code.index('static void adjust(')]
         harness = r'''
 #include <stdio.h>
 #include <string.h>
@@ -16,7 +16,8 @@ class AudioInitializationTests(unittest.TestCase):
 typedef int snd_mixer_t;
 typedef int snd_mixer_elem_t;
 #define SND_MIXER_SCHN_FRONT_LEFT 0
-static int objects[3], headphones, chosen=-1, gain, routes, fail, wheel_device;
+static int objects[3], headphones, chosen=-1, gain, routes, fail, wheel_device, vertical_device, d007_device, speaker;
+static void write_number(const char *p,long value){ assert(!strcmp(p,"/sys/class/gpio/gpio11/value")); speaker=value; }
 static long saved_level=-1;
 static long read_number(const char *p,long fallback){(void)p;return saved_level<0?fallback:saved_level;}
 static long volume_min,volume_max;
@@ -33,8 +34,8 @@ static const char *snd_mixer_selem_get_name(snd_mixer_elem_t *e){return e==&obje
 static int snd_mixer_selem_get_playback_volume_range(snd_mixer_elem_t *e,long *lo,long *hi){(void)e;*lo=0;*hi=237;return 0;}
 static int snd_mixer_selem_set_playback_volume_all(snd_mixer_elem_t *e,long value){(void)e;gain=(int)value;return 0;}
 static int snd_mixer_selem_is_enumerated(snd_mixer_elem_t *e){return e==&objects[2];}
-static int snd_mixer_selem_get_enum_items(snd_mixer_elem_t *e){(void)e;return 2;}
-static int snd_mixer_selem_get_enum_item_name(snd_mixer_elem_t *e,unsigned item,size_t n,char *name){(void)e;snprintf(name,n,"%s",item?"HP":"SPK");return 0;}
+static int snd_mixer_selem_get_enum_items(snd_mixer_elem_t *e){(void)e;return 3;}
+static int snd_mixer_selem_get_enum_item_name(snd_mixer_elem_t *e,unsigned item,size_t n,char *name){(void)e;snprintf(name,n,"%s",item==2?"SPK_HP":item?"HP":"SPK");return 0;}
 static int snd_mixer_selem_set_enum_item(snd_mixer_elem_t *e,int channel,unsigned item){(void)e;(void)channel;chosen=(int)item;++routes;gain=245;return 0;}
 '''
         harness += functions + r'''
@@ -52,6 +53,11 @@ int main(void){
  }
  /* Returning from headphones must not select the quiet class-D path. */
  headphones=0;audio_route(headphones);assert(chosen==1);
+ vertical_device=1;assert(headphone_inserted(0) && !headphone_inserted(1));
+ vertical_device=0;assert(!headphone_inserted(0) && headphone_inserted(1));
+ wheel_device=0;d007_device=1;audio_route(0);assert(chosen==2 && speaker==1);
+ audio_route(1);assert(chosen==2 && speaker==0);
+ d007_device=0;
  saved_level=180;init_audio();assert(gain==180); /* explicit software choice survives */
  saved_level=999;init_audio();assert(gain==213); /* invalid saved gain is ignored */
  fail=1;mixer=NULL;volume=NULL;route=NULL;routes=0;init_audio();assert(routes==0);
