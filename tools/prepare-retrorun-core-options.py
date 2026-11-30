@@ -20,7 +20,7 @@ def state_identity(data):
     return f'{value:016x}'
 
 
-def prepare(root, templates):
+def prepare(root, templates, device=None):
     root, templates = Path(root), Path(templates)
     manifest = json.loads((templates/'manifest.json').read_text())
     if manifest.get('version') != 1:
@@ -39,8 +39,9 @@ def prepare(root, templates):
             raise ValueError('Invalid core/catalog file: '+name)
         binary = core.read_bytes()
         digest = hashlib.sha256(binary).hexdigest()
-        if digest != record['core_sha256']:
+        if digest not in (record['core_sha256'], record.get('device_sha256', {}).get(device)):
             raise ValueError('Core changed; regenerate option audit: '+name)
+        record['core_sha256'] = digest
         data = catalog.read_bytes()
         if hashlib.sha256(data).hexdigest() != record['catalog_sha256']:
             raise ValueError('Catalog checksum mismatch: '+name)
@@ -55,6 +56,8 @@ def prepare(root, templates):
         # against that read-only inode; assembled-root validation uses the same.
         tree.set('modified', str(stamp.st_mtime_ns//1_000_000_000*1_000_000_000))
         pending.append((name+'.xml', ET.tostring(tree, encoding='utf-8', xml_declaration=True)))
+    if device:
+        manifest['target'] = f'{device} / aarch64'
     destination = root/'usr/share/retrorun-core-manager/core-options'
     destination.mkdir(parents=True, exist_ok=True)
     # Validate everything before replacing any installed catalog.
@@ -73,5 +76,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('root', type=Path)
     parser.add_argument('templates', type=Path)
+    parser.add_argument('--device')
     args = parser.parse_args()
-    print('Prepared %d audited core catalogs' % prepare(args.root, args.templates))
+    print('Prepared %d audited core catalogs' % prepare(args.root, args.templates, args.device))

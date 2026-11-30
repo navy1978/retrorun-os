@@ -66,7 +66,7 @@ post_install() {
     fi
   done
   "${TOOLCHAIN}/bin/python3" "${ROOT}/tools/prepare-retrorun-core-options.py" \
-    "${INSTALL}" "${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs" \
+    "${INSTALL}" "${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs" --device "$DEVICE" \
     || die "RetroRun core option catalogs do not match installed cores"
   sed "s/^retrorun_device_name = .*/retrorun_device_name = ${DEVICE}/" "${PKG_DIR}/sources/retrorun-platform.cfg" > "${PKG_BUILD}/retrorun-platform-device.cfg"
   "${TOOLCHAIN}/bin/python3" "${ROOT}/tools/prepare-retrorun-core-defaults.py" \
