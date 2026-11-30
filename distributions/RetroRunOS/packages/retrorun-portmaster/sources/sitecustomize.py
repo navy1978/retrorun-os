@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Loaded outside the writable manager so upstream updates retain the adapter.
 from os import environ
+from pathlib import Path
 
 from harbourmaster.platform import HM_PLATFORMS
 from harbourmaster.platform.base import PlatformBase
@@ -34,5 +35,38 @@ def clear_loading_after_first_frame():
     Renderer.present = present_and_clear
 
 
+def filter_rg351v_left_y():
+    try:
+        model = Path("/proc/device-tree/model").read_bytes().rstrip(b"\0")
+    except OSError:
+        return
+    if model != b"Anbernic RG351V":
+        return
+
+    import sdl2
+    import sdl2.ext
+
+    get_events = sdl2.ext.get_events
+
+    def get_calibrated_events(*args, **kwargs):
+        events = get_events(*args, **kwargs)
+        for event in events:
+            if event.type != sdl2.SDL_CONTROLLERAXISMOTION:
+                continue
+            axis = event.caxis
+            # The internal pad can report a resting Y around +8000. Pugwash
+            # treats values outside +/-4096 as a held navigation direction.
+            if axis.axis != sdl2.SDL_CONTROLLER_AXIS_LEFTY or abs(axis.value) >= 12000:
+                continue
+            controller = sdl2.SDL_GameControllerFromInstanceID(axis.which)
+            if (controller and sdl2.SDL_GameControllerGetVendor(controller) == 0x1209
+                    and sdl2.SDL_GameControllerGetProduct(controller) == 0x3100):
+                axis.value = 0
+        return events
+
+    sdl2.ext.get_events = get_calibrated_events
+
+
 if environ.get("RETRORUN_PM_CLEAR_LOADING") == "1":
     clear_loading_after_first_frame()
+    filter_rg351v_left_y()
