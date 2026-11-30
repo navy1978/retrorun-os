@@ -106,6 +106,36 @@ assert 'retrorun_boot_info 320' in (early/'init').read_text()
 assert 'find_games_update()' in (early/'init').read_text()
 assert 'extract_games_update()' in (early/'init').read_text()
 earlycheck=run(['python3',repo/'tools/check-retrorun-os-root.py',early,'--initramfs','--readelf',sdk/'bin/aarch64-libreelec-linux-gnueabi-readelf']);print(earlycheck,end='')
+# Exercise extraction and checksum verification with the shipped initramfs
+# applets. Restrict PATH so host utilities cannot mask a missing applet.
+early_init=(early/'init').read_text()
+extract=early_init[early_init.index('extract_games_update() {'):early_init.index('\ndo_cleanup() {')]
+applet_dir=out/'update-applets'
+applet_dir.mkdir()
+busybox=applet_dir/'busybox'
+shutil.copy2(early/'usr/bin/busybox',busybox)
+lib=early/'usr/lib'
+# ash's standalone applets re-execute /proc/self/exe, so run BusyBox
+# directly with a relocated interpreter rather than invoking ld-linux.
+run(['patchelf','--set-interpreter',lib/'ld-linux-aarch64.so.1',busybox])
+env={**os.environ,'PATH':str(applet_dir),'LD_LIBRARY_PATH':str(lib)}
+available=set(subprocess.check_output([busybox,'--list'],env=env,text=True).splitlines())
+for applet in ('tar','grep','sed','mv','md5sum'):
+ assert applet in available, ('Missing initramfs update applet',applet)
+ (applet_dir/applet).symlink_to(busybox)
+stage=out/'staged-update'
+(stage/'.tmp').mkdir(parents=True)
+script=extract+"""
+extract_games_update || exit 1
+for payload in KERNEL SYSTEM; do
+  sed "s#target/#$UPDATE_DIR/#" "$UPDATE_DIR/$payload.md5" > "$UPDATE_DIR/$payload.check"
+  md5sum -sc "$UPDATE_DIR/$payload.check" || exit 1
+done
+"""
+subprocess.run([busybox,'sh','-c',script],env={**env,'UPDATE_DIR':str(stage),
+                 'UPDATE_TAR':str(repo/'target'/(base+'.tar'))},check=True)
+for name in ('KERNEL','SYSTEM'):
+ assert digest(stage/name)==digest(out/name)
 # Every component must match the clean export pinned by this OS revision.
 recipes=repo/'distributions/RetroRunOS/packages'
 launcher_commit=''
@@ -128,5 +158,5 @@ runtime_version=re.search(r'^PKG_VERSION="([^"]+)"',(recipes/'retrorun/package.m
 for name in ['retrorun-go2','retrorun-sdl2']:
  assert b'pipboy\0' in (root/'usr/bin'/name).read_bytes(), 'FE palette patch missing from '+name
  assert (root/'usr/bin'/name).read_bytes()==(build/('retrorun-'+runtime_version)/'.install_pkg/usr/bin'/name).read_bytes()
-result={'status':'verified-artifact-hardware-test-pending','image':img.name,'sha256':digest(img),'compressed_bytes':img.stat().st_size,'raw_bytes':raw.stat().st_size,'source_commit':manifest['git_head'],'source_sha256':manifest['source_sha256'],'launcher_commit':launcher_commit,'payloads':{name:digest(out/name) for name in ['KERNEL','SYSTEM','rk3326-rg351p-linux.dtb']},'bootloaders':bootloaders,'checks':['gzip and MBR geometry','disk KERNEL/SYSTEM equal update tar','P DTB model and 320x480 timing','P extlinux rotation3 and hidden cursor','board bootloader raw sectors match packaged payloads','actual SYSTEM ELF/core dependency closure','image /bin/sh and /bin/bash resolve to executable shells','Samba, mDNS, SSH controls and Neon Red theme','source manifest unchanged','10 bundled demo previews','P frontend defaults and image metadata','no developer SSH key','native firstboot font16 and actual target renderer 480x320','actual KERNEL embedded initramfs and GAMES update inbox validated'],'root_check':rootcheck.strip(),'initramfs_check':earlycheck.strip(),'physical_boot_verified':False}
+result={'status':'verified-artifact-hardware-test-pending','image':img.name,'sha256':digest(img),'compressed_bytes':img.stat().st_size,'raw_bytes':raw.stat().st_size,'source_commit':manifest['git_head'],'source_sha256':manifest['source_sha256'],'launcher_commit':launcher_commit,'payloads':{name:digest(out/name) for name in ['KERNEL','SYSTEM','rk3326-rg351p-linux.dtb']},'bootloaders':bootloaders,'checks':['gzip and MBR geometry','disk KERNEL/SYSTEM equal update tar','P DTB model and 320x480 timing','P extlinux rotation3 and hidden cursor','board bootloader raw sectors match packaged payloads','actual SYSTEM ELF/core dependency closure','image /bin/sh and /bin/bash resolve to executable shells','Samba, mDNS, SSH controls and Neon Red theme','source manifest unchanged','10 bundled demo previews','P frontend defaults and image metadata','no developer SSH key','native firstboot font16 and actual target renderer 480x320','actual initramfs applets extract and verify the GAMES update TAR'],'root_check':rootcheck.strip(),'initramfs_check':earlycheck.strip(),'physical_boot_verified':False}
 (report/'verification.json').write_text(json.dumps(result,indent=2)+'\n');raw.unlink();print(json.dumps(result,indent=2))

@@ -61,9 +61,11 @@ if [ -e /storage/.retrorun-storage-layout ] || [ -e /storage/.please_resize_me ]
     mount_retrorun_secondary
   fi
   report 95 "Preparing game folders" "Creating only supported system folders"
-  if [ ! -e /storage/roms/update ] && [ ! -L /storage/roms/update ]; then
-    mkdir -p /storage/roms/update
-  fi
+  for directory in update bgm; do
+    if [ ! -e "/storage/roms/$directory" ] && [ ! -L "/storage/roms/$directory" ]; then
+      mkdir -p "/storage/roms/$directory"
+    fi
+  done
   for name in bios saves screenshots; do
     if [ -L "/storage/$name" ]; then
       [ "$(readlink "/storage/$name")" = "roms/$name" ] || exit 1

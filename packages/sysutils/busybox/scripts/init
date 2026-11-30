@@ -938,7 +938,7 @@ extract_games_update() {
     [ -s "$UPDATE_DIR/.tmp/$entry" ] || return 1
     case "$entry" in *.md5)
       grep -Eq "^[0-9a-fA-F]{32}  target/${entry%.md5}$" "$UPDATE_DIR/.tmp/$entry" &&
-        [ "$(wc -l < "$UPDATE_DIR/.tmp/$entry")" -eq 1 ] || return 1;;
+        [ "$(sed -n '$=' "$UPDATE_DIR/.tmp/$entry")" = 1 ] || return 1;;
     esac
   done
   mv "$UPDATE_DIR/.tmp/KERNEL" "$UPDATE_DIR/.tmp/SYSTEM" \

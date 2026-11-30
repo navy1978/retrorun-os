@@ -22,3 +22,12 @@ for your build target to `GAMES/update`. Keep its original filename and reboot
 with power connected. The installer checks the two payload checksums and the
 target model before writing the firmware. An attempted archive is removed from
 the inbox. Use the image build's published checksum to verify the download.
+
+## Launcher music
+
+Open **Tools → Settings → Audio** to change background music, its independent
+volume and source priority. Choose a theme soundtrack in **Appearance → Theme track**.
+To play your own tracks, copy
+MP3, FLAC, Ogg Vorbis, MOD, XM, IT or S3M files to `GAMES/bgm`. The default
+priority plays those files first. **UI sounds** controls the sound effects
+independently of background music.

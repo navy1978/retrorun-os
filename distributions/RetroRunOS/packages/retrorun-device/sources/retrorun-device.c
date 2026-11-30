@@ -110,7 +110,7 @@ static void init_audio(void) {
     if (volume) {
         snd_mixer_selem_get_playback_volume_range(volume, &volume_min, &volume_max);
         const long range = volume_max-volume_min;
-        long level = (range*80+50)/100;
+        long level = (range*90+50)/100;
         const long remembered = read_number("/storage/.config/retrorun-launcher/audio-volume.state", -1);
         if (remembered > 0 && remembered <= range) level = remembered;
         snd_mixer_selem_set_playback_volume_all(volume, volume_min + level);
