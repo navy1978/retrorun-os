@@ -912,7 +912,7 @@ check_out_of_space() {
 # Use the desktop-visible inbox, while keeping extracted files and bypass
 # markers on the private system partition.
 find_games_update() {
-  local inbox=/storage/roms/update file candidate= name
+  local inbox=${1:-/storage/roms/update} file candidate= name
   [ -f /storage/.retrorun-storage-layout ] && [ ! -e /storage/.please_resize_me ] || return 1
   /usr/bin/busybox mountpoint -q /storage/roms || return 1
   [ -d "$inbox" ] && [ ! -L "$inbox" ] || return 1
@@ -1003,7 +1003,8 @@ check_update() {
   if [ "$UPDATE_DISABLED" != yes ] && [ -z "$UPDATE_TAR$UPDATE_IMG_GZ$UPDATE_IMG" ] &&
      ! [ -f "$UPDATE_DIR/$UPDATE_KERNEL" -a -f "$UPDATE_DIR/$UPDATE_SYSTEM" ]; then
     GAMES_UPDATE_TARGET=$(sed -n 's/^target=//p' /sysroot/usr/share/retrorun-os/image-info 2>/dev/null)
-    GAMES_UPDATE_TAR=$(find_games_update) || GAMES_UPDATE_TAR=
+    GAMES_UPDATE_TAR=$(find_games_update /storage/roms/.retrorun-ota/install) ||
+      GAMES_UPDATE_TAR=$(find_games_update) || GAMES_UPDATE_TAR=
     [ -z "$GAMES_UPDATE_TAR" ] || UPDATE_TAR=$GAMES_UPDATE_TAR
   fi
 

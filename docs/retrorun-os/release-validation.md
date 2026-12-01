@@ -45,3 +45,36 @@ Developer public-key access in a test candidate must be deliberately resolved
 for the public image. Record remaining limits rather than presenting an RC as
 fully certified. Publishing repositories, release tags or assets is a separate,
 explicit maintainer decision.
+
+## GitHub firmware releases and OTA
+
+The Firmware release workflow accepts a version such as `1.0.0-rc.2` when run
+manually, or runs for a matching `v1.0.0-rc.2` tag. The Linux ARM64 runner must
+have the `retrorun-build` label, the normal build dependencies, and enough
+disk for the three device builds. The optional repository variables
+`RETRORUN_OS_SDK` and `RETRORUN_OS_SOURCE_CACHE` point to an existing SDK
+and source cache on that host. Give the runner to this repository's trusted
+release workflow only.
+
+The workflow verifies each disk image against its update archive and creates
+a draft GitHub Release in the firmware distribution repository with all three `.img.gz` and `.tar` files plus
+`ota-manifest.json`. Review the draft, test the assets on hardware and then
+publish. The source repository stays private. Configure the
+`RETRORUN_RELEASE_TOKEN` Actions secret with write access to contents in the
+distribution repository. The console reads the public assets anonymously.
+Version suffixes of the form `-rc.N` are GitHub prereleases.
+
+On the console, open Tools → Updates. The stable channel is the default.
+Enable the prerelease channel in the update screen to test release candidates.
+Firmware downloads remain in a hidden folder on GAMES until installation is
+confirmed. The installer extracts the payload to the system storage at boot.
+A first OTA-capable image must be installed via the supported manual update
+or fresh-install procedure.
+
+To qualify OTA on RG35, boot the client build and publish a newer test
+prerelease carrying the RG351MP package. Verify that deferring leaves a
+normal reboot unchanged, a cancelled network connection can be resumed,
+and that installation returns to the launcher on the offered version.
+Exercise both insufficient-space cases and verify that ROMs, saves and
+settings survive. Repeat on RG351P/M and RG351V before enabling a stable
+release.

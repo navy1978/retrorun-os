@@ -4,7 +4,7 @@ PKG_LICENSE="GPL-2.0-or-later"
 PKG_TOOLCHAIN="manual"
 # Kernel exFAT support is built in. Prepare the small native format/check tools
 # without enabling the inherited EXFAT option's second, overlapping tool suite.
-PKG_DEPENDS_TARGET="toolchain avahi samba mpv rclone retrorun-portmaster retrorun retrorun-launcher retrorun-arcade-check retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ntfs-3g_ntfsprogs ${RETRORUN_CORES}"
+PKG_DEPENDS_TARGET="toolchain Python3 avahi samba mpv rclone retrorun-portmaster retrorun retrorun-launcher retrorun-arcade-check retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ntfs-3g_ntfsprogs ${RETRORUN_CORES}"
 PKG_LONGDESC="Minimal RetroRun OS configuration and boot integration"
 PKG_NEED_UNPACK="${PKG_DIR}/sources ${DISTRO_DIR}/${DISTRO}/cores-base.conf ${DISTRO_DIR}/${DISTRO}/options ${DISTRO_DIR}/${DISTRO}/device-options ${ROOT}/tools/generate-retrorun-systems.py ${ROOT}/tools/prepare-retrorun-core-options.py ${ROOT}/tools/prepare-retrorun-core-defaults.py ${ROOT}/packages/games/tools/retrorun/retrorun.cfg ${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs"
 configure_target() { :; }
@@ -88,6 +88,7 @@ defaults.ctl.card 0
   cp "${PKG_DIR}/sources/setup.sh" "${INSTALL}/usr/bin/userconfig-setup"
   cp "${PKG_DIR}/sources/fs-resize" "${INSTALL}/usr/lib/libreelec/fs-resize"
   chmod 755 "${INSTALL}/usr/bin/userconfig-setup" "${INSTALL}/usr/lib/libreelec/fs-resize"
+  install -m 0755 "${PKG_DIR}/sources/retrorun-ota" "${INSTALL}/usr/bin/retrorun-ota"
   install -m 0755 "${PKG_DIR}/sources/retrorun-network-access" "${INSTALL}/usr/bin/retrorun-network-access"
   cp "${PKG_DIR}/sources/network-base-setup" "${INSTALL}/usr/sbin/network-base-setup"
   chmod 755 "${INSTALL}/usr/sbin/network-base-setup"

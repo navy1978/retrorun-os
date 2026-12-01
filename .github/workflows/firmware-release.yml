@@ -1,0 +1,72 @@
+name: Firmware release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Firmware version (for example 1.0.0-rc.2)
+        type: string
+        required: true
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: firmware-${{ github.ref }}
+jobs:
+  build:
+    runs-on: [self-hosted, linux, retrorun-build]
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [RG351P, RG351V, RG351MP]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify firmware
+        env:
+          REQUESTED_VERSION: ${{ inputs.version || github.ref_name }}
+          DEVICE: ${{ matrix.device }}
+          RETRORUN_OS_SDK: ${{ vars.RETRORUN_OS_SDK }}
+          RETRORUN_OS_SOURCE_CACHE: ${{ vars.RETRORUN_OS_SOURCE_CACHE }}
+        run: |
+          set -euo pipefail
+          export CUSTOM_VERSION="${REQUESTED_VERSION#v}"
+          [[ "$CUSTOM_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
+          export LIBREELEC_VERSION="$CUSTOM_VERSION" OS_VERSION=1.0 ADDON_VERSION=1.0
+          export CUSTOM_GIT_HASH="$(git rev-parse HEAD)"
+          report="$RUNNER_TEMP/verify-$DEVICE"
+          mkdir -p "$report"
+          python3 tools/retrorun-release-source-manifest.py "$report/source-manifest.json"
+          ./tools/build-retrorun-os.sh --device "$DEVICE"
+          artifact="RetroRunOS-$DEVICE.aarch64-$CUSTOM_VERSION"
+          mkdir -p release
+          gzip -t "target/$artifact.img.gz"
+          python3 tools/verify-retrorun-rg351p-image.py --device "$DEVICE" --repo "$PWD" --report "$RUNNER_TEMP/verify-$DEVICE" --image "target/$artifact.img.gz"
+          mv "target/$artifact.img.gz" "target/$artifact.tar" release/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.device }}
+          path: release/*
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: firmware-*
+          merge-multiple: true
+          path: release
+      - name: Create draft with verified assets
+        env:
+          GH_TOKEN: ${{ secrets.RETRORUN_RELEASE_TOKEN }}
+          REQUESTED_VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${REQUESTED_VERSION#v}"
+          python3 tools/create-retrorun-ota-manifest.py "$version" release
+          args=()
+          [[ "$version" != *-rc.* ]] || args+=(--prerelease)
+          gh release create "v$version" release/* \
+            --repo navy1978/retrorun-os-releases --draft \
+            --title "RetroRunOS $version" --notes "Firmware build $GITHUB_SHA." "${args[@]}"
