@@ -1,8 +1,11 @@
 import hashlib
 import io
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import runpy
 import tempfile
+import threading
 import unittest
 from unittest.mock import patch
 
@@ -36,6 +39,39 @@ class FirmwareUpdateTest(unittest.TestCase):
             self.assertEqual(list(discover("RG351MP", "1.0.0", False)), [])
             self.assertEqual(list(discover("RG351V", "1.0.0", True)), [])
             self.assertEqual(next(discover("RG351MP", "1.0.0", True))["asset"], asset)
+
+    def test_prerelease_feed_uses_loopback(self):
+        version = "1.0.0-rc.3"
+        asset = f"RetroRunOS-RG351MP.aarch64-{version}.tar"
+        manifest = {"schema": 1, "version": version, "targets": {"RG351MP": {
+            "asset": asset, "size": 8, "staging": 40, "sha256": "a" * 64}}}
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path != "/ota-manifest.json":
+                    self.send_error(404)
+                    return
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(json.dumps(manifest).encode())
+
+            def log_message(self, *_):
+                pass
+
+        with tempfile.TemporaryDirectory() as directory, ThreadingHTTPServer(("127.0.0.1", 0), Handler) as host:
+            port = Path(directory) / "port"
+            port.write_text(str(host.server_port))
+            thread = threading.Thread(target=host.serve_forever)
+            thread.start()
+            try:
+                with patch.dict(self.config, {"TEST_PORT": port}):
+                    self.assertIsNone(self.api["test_feed"](False))
+                    offers = list(self.api["discover"]("RG351MP", "1.0.0-rc.2", True))
+                    self.assertEqual(offers[0]["url"], f"http://127.0.0.1:{host.server_port}/{asset}")
+                    self.assertEqual(list(self.api["discover"]("RG351MP", version, True)), [])
+            finally:
+                host.shutdown()
+                thread.join()
 
     def test_resume_and_verify_before_download_can_enter_inbox(self):
         with tempfile.TemporaryDirectory() as directory:

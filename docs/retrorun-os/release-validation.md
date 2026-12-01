@@ -49,19 +49,19 @@ explicit maintainer decision.
 ## GitHub firmware releases and OTA
 
 The Firmware release workflow accepts a version such as `1.0.0-rc.2` when run
-manually, or runs for a matching `v1.0.0-rc.2` tag. The Linux ARM64 runner must
-have the `retrorun-build` label, the normal build dependencies, and enough
-disk for the three device builds. The optional repository variables
-`RETRORUN_OS_SDK` and `RETRORUN_OS_SOURCE_CACHE` point to an existing SDK
-and source cache on that host. Give the runner to this repository's trusted
-release workflow only.
+manually, or runs for a matching `v1.0.0-rc.2` tag. While the repository
+is private it uses the trusted ARM64 runner labeled `retrorun-build`.
+`RETRORUN_OS_SDK` and `RETRORUN_OS_SOURCE_CACHE` optionally point to a
+local SDK and source cache on that runner. Before making the repository public,
+unregister the VM runner. Public builds select GitHub-hosted ARM64 runners.
+Validate dependencies, available disk space and build times on that runner
+before publishing the first release.
 
 The workflow verifies each disk image against its update archive and creates
-a draft GitHub Release in the firmware distribution repository with all three `.img.gz` and `.tar` files plus
-`ota-manifest.json`. Review the draft, test the assets on hardware and then
-publish. The source repository stays private. Configure the
-`RETRORUN_RELEASE_TOKEN` Actions secret with write access to contents in the
-distribution repository. The console reads the public assets anonymously.
+a draft GitHub Release in this repository with all three `.img.gz` and `.tar`
+files plus `ota-manifest.json`. Both release channels share this Releases
+page. Publishing uses the workflow's built-in GitHub token. The production
+OTA client reads published assets anonymously once the repository is public.
 Version suffixes of the form `-rc.N` are GitHub prereleases.
 
 On the console, open Tools → Updates. The stable channel is the default.
@@ -71,10 +71,23 @@ confirmed. The installer extracts the payload to the system storage at boot.
 A first OTA-capable image must be installed via the supported manual update
 or fresh-install procedure.
 
-To qualify OTA on RG35, boot the client build and publish a newer test
-prerelease carrying the RG351MP package. Verify that deferring leaves a
-normal reboot unchanged, a cancelled network connection can be resumed,
-and that installation returns to the launcher on the offered version.
-Exercise both insufficient-space cases and verify that ROMs, saves and
-settings survive. Repeat on RG351P/M and RG351V before enabling a stable
-release.
+To qualify OTA on RG35 while the source repository is private, boot the
+client build and place a newer RG351MP release-candidate TAR in a lab feed
+directory. Generate its metadata with:
+
+```sh
+python3 tools/create-retrorun-ota-manifest.py 1.0.0-rc.3 ./lab-feed --device RG351MP
+python3 -m http.server 8765 --bind 127.0.0.1 --directory ./lab-feed
+```
+
+Open an SSH reverse tunnel from the lab host so the server is available on
+console loopback, for example `ssh -NT -R 127.0.0.1:8765:127.0.0.1:8765 root@CONSOLE`.
+As root on the console, write `8765` to `/run/retrorun-ota-test-port` and select
+the prerelease channel. The test port setting expires on reboot. Recreate
+it only when continuing the lab test. Stable mode uses GitHub.
+
+Verify that deferring leaves a normal reboot unchanged, a cancelled network
+connection can be resumed against a Range-capable server, and that
+installation returns to the launcher on the offered version. Exercise both
+insufficient-space cases and verify that ROMs, saves and settings survive.
+Repeat on RG351P/M and RG351V before enabling a stable release.

@@ -950,6 +950,9 @@ do_cleanup() {
 
   if [ -n "${GAMES_UPDATE_TAR:-}" ]; then
     if mountpoint -q /update; then umount /update; fi
+    case "$GAMES_UPDATE_TAR" in
+      /storage/roms/.retrorun-ota/install/*) rm -f /storage/.cache/retrorun-ota/pending.sha256 ;;
+    esac
     rm -f "$GAMES_UPDATE_TAR" "$UPDATE_ROOT/KERNEL" "$UPDATE_ROOT/SYSTEM" \
       "$UPDATE_ROOT/KERNEL.md5" "$UPDATE_ROOT/SYSTEM.md5" \
       "$UPDATE_ROOT/KERNEL.check.md5" "$UPDATE_ROOT/SYSTEM.check.md5"
@@ -1003,8 +1006,23 @@ check_update() {
   if [ "$UPDATE_DISABLED" != yes ] && [ -z "$UPDATE_TAR$UPDATE_IMG_GZ$UPDATE_IMG" ] &&
      ! [ -f "$UPDATE_DIR/$UPDATE_KERNEL" -a -f "$UPDATE_DIR/$UPDATE_SYSTEM" ]; then
     GAMES_UPDATE_TARGET=$(sed -n 's/^target=//p' /sysroot/usr/share/retrorun-os/image-info 2>/dev/null)
-    GAMES_UPDATE_TAR=$(find_games_update /storage/roms/.retrorun-ota/install) ||
-      GAMES_UPDATE_TAR=$(find_games_update) || GAMES_UPDATE_TAR=
+    OTA_DIR=/storage/roms/.retrorun-ota/install
+    OTA_SHA=/storage/.cache/retrorun-ota/pending.sha256
+    GAMES_UPDATE_TAR=$(find_games_update "$OTA_DIR") || GAMES_UPDATE_TAR=
+    if [ -n "$GAMES_UPDATE_TAR" ]; then
+      ota_name=${GAMES_UPDATE_TAR##*/}
+      if [ "$(sed -n '$=' "$OTA_SHA" 2>/dev/null)" = 1 ] &&
+         grep -Eq '^[0-9a-f]{64}  [a-zA-Z0-9._-]+$' "$OTA_SHA" &&
+         [ "$(sed 's/^.*  //' "$OTA_SHA")" = "$ota_name" ] &&
+         (cd "$OTA_DIR" && /usr/bin/busybox sha256sum -sc "$OTA_SHA"); then
+        :
+      else
+        echo "RetroRunOS OTA checksum verification failed"
+        rm -f "$GAMES_UPDATE_TAR" "$OTA_SHA"
+        GAMES_UPDATE_TAR=
+      fi
+    fi
+    [ -n "$GAMES_UPDATE_TAR" ] || GAMES_UPDATE_TAR=$(find_games_update) || GAMES_UPDATE_TAR=
     [ -z "$GAMES_UPDATE_TAR" ] || UPDATE_TAR=$GAMES_UPDATE_TAR
   fi
 

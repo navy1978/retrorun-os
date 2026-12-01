@@ -138,7 +138,7 @@ lib=early/'usr/lib'
 run(['patchelf','--set-interpreter',lib/'ld-linux-aarch64.so.1',busybox])
 env={**os.environ,'PATH':str(applet_dir),'LD_LIBRARY_PATH':str(lib)}
 available=set(subprocess.check_output([busybox,'--list'],env=env,text=True).splitlines())
-for applet in ('tar','grep','sed','mv','md5sum'):
+for applet in ('tar','grep','sed','mv','md5sum','sha256sum'):
  assert applet in available, ('Missing initramfs update applet',applet)
  (applet_dir/applet).symlink_to(busybox)
 stage=out/'staged-update'
@@ -152,6 +152,10 @@ done
 """
 subprocess.run([busybox,'sh','-c',script],env={**env,'UPDATE_DIR':str(stage),
                  'UPDATE_TAR':str(repo/'target'/(base+'.tar'))},check=True)
+tar_path=repo/'target'/(base+'.tar')
+checksum=stage/'pending.sha256'
+checksum.write_text(f'{digest(tar_path)}  {tar_path.name}\n')
+subprocess.run([busybox,'sha256sum','-sc',checksum],cwd=tar_path.parent,env=env,check=True)
 for name in ('KERNEL','SYSTEM'):
  assert digest(stage/name)==digest(out/name)
 # Every component must match the clean export pinned by this OS revision.

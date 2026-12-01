@@ -14,19 +14,26 @@ concurrency:
   group: firmware-${{ github.ref }}
 jobs:
   build:
-    runs-on: [self-hosted, linux, retrorun-build]
+    runs-on: ${{ fromJSON(github.event.repository.private && '["self-hosted","linux","ARM64","retrorun-build"]' || '["ubuntu-24.04-arm"]') }}
     strategy:
       fail-fast: false
       matrix:
         device: [RG351P, RG351V, RG351MP]
     steps:
       - uses: actions/checkout@v4
+      - name: Install build tools on GitHub runner
+        if: ${{ !github.event.repository.private }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bc bison flex gawk gettext gperf \
+            libncurses-dev libssl-dev rsync cpio xz-utils zip unzip zstd \
+            autoconf automake libtool pkg-config nasm texinfo help2man patchutils patchelf
       - name: Build and verify firmware
         env:
           REQUESTED_VERSION: ${{ inputs.version || github.ref_name }}
           DEVICE: ${{ matrix.device }}
-          RETRORUN_OS_SDK: ${{ vars.RETRORUN_OS_SDK }}
-          RETRORUN_OS_SOURCE_CACHE: ${{ vars.RETRORUN_OS_SOURCE_CACHE }}
+          RETRORUN_OS_SDK: ${{ github.event.repository.private && vars.RETRORUN_OS_SDK || '' }}
+          RETRORUN_OS_SOURCE_CACHE: ${{ github.event.repository.private && vars.RETRORUN_OS_SOURCE_CACHE || '' }}
         run: |
           set -euo pipefail
           export CUSTOM_VERSION="${REQUESTED_VERSION#v}"
@@ -50,6 +57,8 @@ jobs:
   release:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -59,7 +68,7 @@ jobs:
           path: release
       - name: Create draft with verified assets
         env:
-          GH_TOKEN: ${{ secrets.RETRORUN_RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           REQUESTED_VERSION: ${{ inputs.version || github.ref_name }}
         run: |
           set -euo pipefail
@@ -68,5 +77,5 @@ jobs:
           args=()
           [[ "$version" != *-rc.* ]] || args+=(--prerelease)
           gh release create "v$version" release/* \
-            --repo navy1978/retrorun-os-releases --draft \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
             --title "RetroRunOS $version" --notes "Firmware build $GITHUB_SHA." "${args[@]}"
