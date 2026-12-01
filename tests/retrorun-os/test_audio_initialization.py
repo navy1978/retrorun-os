@@ -16,7 +16,7 @@ class AudioInitializationTests(unittest.TestCase):
 typedef int snd_mixer_t;
 typedef int snd_mixer_elem_t;
 #define SND_MIXER_SCHN_FRONT_LEFT 0
-static int objects[3], headphones, chosen=-1, gain, routes, fail, wheel_device, vertical_device, d007_device, speaker;
+static int objects[3], headphones, chosen=-1, gain, routes, fail, wheel_device, vertical_device, rg35_device, d007_device, speaker;
 static void write_number(const char *p,long value){ assert(!strcmp(p,"/sys/class/gpio/gpio11/value")); speaker=value; }
 static long saved_level=-1;
 static long read_number(const char *p,long fallback){(void)p;return saved_level<0?fallback:saved_level;}
@@ -54,7 +54,8 @@ int main(void){
  /* Returning from headphones must not select the quiet class-D path. */
  headphones=0;audio_route(headphones);assert(chosen==1);
  vertical_device=1;assert(headphone_inserted(0) && !headphone_inserted(1));
- vertical_device=0;assert(!headphone_inserted(0) && headphone_inserted(1));
+ vertical_device=0;rg35_device=1;assert(headphone_inserted(0) && !headphone_inserted(1));
+ rg35_device=0;assert(!headphone_inserted(0) && headphone_inserted(1));
  wheel_device=0;d007_device=1;audio_route(0);assert(chosen==2 && speaker==1);
  audio_route(1);assert(chosen==2 && speaker==0);
  d007_device=0;

@@ -21,7 +21,7 @@ static volatile sig_atomic_t stopping;
 static snd_mixer_t *mixer;
 static snd_mixer_elem_t *volume, *route;
 static long volume_min, volume_max;
-static int fn_pressed, headphones, wheel_device, vertical_device, d007_device;
+static int fn_pressed, headphones, wheel_device, vertical_device, rg35_device, d007_device;
 static int volume_socket = -1;
 static void stop(int sig) { (void)sig; stopping = 1; }
 static long read_number(const char *path, long fallback) {
@@ -83,8 +83,8 @@ static void publish_volume(long value) {
            (struct sockaddr *)&address, sizeof(address));
 }
 static int headphone_inserted(int value) {
-    // AmberELEC's RG351V jack switch reports the opposite polarity.
-    return (value != 0) ^ vertical_device;
+    // RG351V and RG35 jack switches report the opposite polarity.
+    return (value != 0) ^ (vertical_device || rg35_device);
 }
 static void audio_route(int headphones) {
     if (d007_device) write_number("/sys/class/gpio/gpio11/value", !headphones);
@@ -197,6 +197,7 @@ int main(void) {
         fread(name,1,sizeof(name)-1,model);fclose(model);
         wheel_device=!strcmp(name,"Anbernic RG351P") || !strcmp(name,"Anbernic RG351M");
         vertical_device=!strcmp(name,"Anbernic RG351V");
+        rg35_device=!strcmp(name,"Anbernic RG35");
         d007_device=!strcmp(name,"SZDiiER D007 Plus");
     }
     if(d007_device){
