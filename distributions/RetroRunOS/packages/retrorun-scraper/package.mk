@@ -1,12 +1,12 @@
-# Source export based on launcher 8ae7fdfc; see SOURCE-MANIFEST.json.
+# Source export based on launcher 993de0fb; see SOURCE-MANIFEST.json.
 # Independent on-demand backend: no SDL/UI/theme or service-unit dependency.
 PKG_NAME="retrorun-scraper"
-PKG_VERSION="1.0.0-rc.1-g8ae7fdfc2aa2"
+PKG_VERSION="1.0.0-rc.1-g993de0fb092e"
 PKG_LICENSE="GPL-3.0"
 PKG_SITE="https://github.com/navy1978/retrorun-launcher"
 PKG_URL="file://${DISTRO_DIR}/${DISTRO}/sources/retrorun-components/retrorun-components-${PKG_VERSION}.tar.xz"
 PKG_SOURCE_DIR="retrorun-components-${PKG_VERSION}"
-PKG_SHA256="d6021f2e582e85ec051d1daf992d3ae68b621e58b6c108c22ee5ff3541543a15"
+PKG_SHA256="4a33127ede520661f7b0d8ea9f2c516caf038c840faba90d6316178cb15c40e9"
 PKG_DEPENDS_TARGET="toolchain pugixml curl openssl zlib"
 PKG_TOOLCHAIN="cmake"
 PKG_LONGDESC="Autonomous Libretro scraper and metadata backend, started only on request"

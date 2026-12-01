@@ -33,6 +33,9 @@ install_power_policy() {
   mkdir -p "${INSTALL}/usr/lib/systemd/logind.conf.d" "${INSTALL}/usr/lib/systemd/sleep.conf.d"
   cp "${PKG_DIR}/sources/power-key.conf" "${INSTALL}/usr/lib/systemd/logind.conf.d/60-retrorun-power.conf"
   cp "${PKG_DIR}/sources/suspend.conf" "${INSTALL}/usr/lib/systemd/sleep.conf.d/60-retrorun-suspend.conf"
+  if [ "${DEVICE}" = RG351V ]; then
+    install -Dm755 "${PKG_DIR}/sources/rg351v-sleep" "${INSTALL}/usr/lib/systemd/system-sleep/60-retrorun-rg351v"
+  fi
 }
 post_install() {
   mkdir -p "${INSTALL}/system/cores" "${INSTALL}/etc/openal" "${INSTALL}/usr/share/licenses/retrorun-os"
