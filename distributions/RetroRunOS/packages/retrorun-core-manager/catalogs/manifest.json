@@ -10,7 +10,7 @@
       "library": "FCEUmm",
       "version": "(SVN) 363f640f",
       "device_sha256": {
-        "RG351MP": "aaa950f1a70407dcafc497321398e782e1f80b9714c9b00d86c7136126de54b0",
+        "RG351MP": "4ec4109258db7f240469b618fe2df3038dceb0c21f2e4629bdd5da642514d214",
         "RG351V": "4ec4109258db7f240469b618fe2df3038dceb0c21f2e4629bdd5da642514d214"
       }
     },
@@ -32,7 +32,7 @@
       "library": "Gambatte",
       "version": "v0.5.0-netlink 363f640f",
       "device_sha256": {
-        "RG351MP": "facd9878598fcf796154ee56af6f8cf3875a6c9772edacf1776eb7d8bdd18076",
+        "RG351MP": "57424441e070474ffafd9f2bfb44e1892ad286bf6d7396d1cd17a2ad8d1130e2",
         "RG351V": "317a95afc68bd1bb60d98405e0332c8e0110ecb8714688d14512dc12c3aafae4"
       }
     },
@@ -43,7 +43,7 @@
       "library": "Genesis Plus GX",
       "version": "v1.7.4 363f640f",
       "device_sha256": {
-        "RG351MP": "1f85edfb5c209633e29518a6a7fa0e97e0d1d164d8fc737ac19dfe7c0f8ea142",
+        "RG351MP": "ebf161220467f73b1bc653b5e4b78a3a55c710f6e36c408fc9f110a617cea4e9",
         "RG351V": "ebf161220467f73b1bc653b5e4b78a3a55c710f6e36c408fc9f110a617cea4e9"
       }
     },
@@ -54,7 +54,7 @@
       "library": "mGBA",
       "version": "0.11-main-3035-363f640f-dirty",
       "device_sha256": {
-        "RG351MP": "ece4ccdd757d1341a7f2f3373023ff0f26b13766652dd9bda3044c6c2a299063",
+        "RG351MP": "c8b482cf2b67fc5dae8d81d810e3dfb8c85b924929cf30c1604d0df5d0cdb7d7",
         "RG351V": "c8b482cf2b67fc5dae8d81d810e3dfb8c85b924929cf30c1604d0df5d0cdb7d7"
       }
     },
@@ -65,7 +65,7 @@
       "library": "PCSX-ReARMed",
       "version": "r26da2cb8ecd17fd0932ab6d94774c0522beebce6e3",
       "device_sha256": {
-        "RG351MP": "4440d1d0ed03b10a5213e13d41108c57033d09a9367f2946f8d37d03aeec60ef",
+        "RG351MP": "cd0d481b67c7c13b5a43e7f2eae909c93bad8f4c4a89832abf39ddb5b0cdf8c9",
         "RG351V": "938459e48953c1270364364a1a7a5568f46a8d49544112918607b6a653223cfc"
       }
     },
@@ -83,7 +83,7 @@
       "library": "Snes9x 2010",
       "version": "1.52.4 363f640f",
       "device_sha256": {
-        "RG351MP": "1561de30dea0453c15b72273e2f04b793eced6ae9d20ea86eab10c0bf78b32a6",
+        "RG351MP": "73fe9eb677f5bd021a9c4df832440721dea1789d43a97de649fb7f9ca742fa63",
         "RG351V": "73fe9eb677f5bd021a9c4df832440721dea1789d43a97de649fb7f9ca742fa63"
       }
     },
@@ -94,7 +94,7 @@
       "library": "Stella",
       "version": "8.0_pre 363f640f",
       "device_sha256": {
-        "RG351MP": "9fca763c3de6afc246527259011154f3d80ab5c149723f41c866d5d54d290d0b",
+        "RG351MP": "3d2f1df9411f43d768dfe344ca546e931763cedb9a40ce2b74c8f566f9eeb0a7",
         "RG351V": "3d2f1df9411f43d768dfe344ca546e931763cedb9a40ce2b74c8f566f9eeb0a7"
       }
     },
@@ -109,7 +109,7 @@
       "need_fullpath": true,
       "block_extract": true,
       "device_sha256": {
-        "RG351MP": "72b05acd57e94699c01ce187ef13dc9de5fce048feb79cbb063f63c653313921",
+        "RG351MP": "6c245d78f2063847a2b609f8d82f6e0e5fb088f769816cafd6d9b2be77fc8a0d",
         "RG351V": "6c245d78f2063847a2b609f8d82f6e0e5fb088f769816cafd6d9b2be77fc8a0d"
       }
     },
@@ -124,7 +124,7 @@
       "need_fullpath": false,
       "block_extract": false,
       "device_sha256": {
-        "RG351MP": "ed1bd80bd625d2043419286f6560a2b475e733928b3cfbc937271f631be5ed82",
+        "RG351MP": "8bc376ff48a893fc316992b5f9dbe35c9a253f3a737a0ce537986861d1aa258e",
         "RG351V": "49e0a681f97694433dcc087baa26da3fef448c205a19235bb8a5d4e74b2d7e34"
       }
     },
@@ -140,7 +140,7 @@
       "block_extract": false,
       "source_commit": "fa50bb1976065c4f8b1b47af227d367fe9771555",
       "device_sha256": {
-        "RG351MP": "2eacb174a808f86969069c6be87064f993e0a1924a221f65ea5dccea52246e6a",
+        "RG351MP": "e76b313737cf289bc087b9539aebfae149fa0fd494aea67bfa61c8cc3ad21c8f",
         "RG351V": "6ede50ea634e2572457505459b0abc293dd8f13ee2bb9b8959b25a6e8068e5a2"
       }
     },
@@ -155,7 +155,7 @@
       "need_fullpath": false,
       "block_extract": false,
       "device_sha256": {
-        "RG351MP": "ae9205c2e6a17f0124e4edd4e649ee30d79f017e936cca7c5da0f6b08e5280ec",
+        "RG351MP": "7c80f25459f08ea70fd5b25d838054f4f1292308039d33b1430e9952f93069b9",
         "RG351V": "7c80f25459f08ea70fd5b25d838054f4f1292308039d33b1430e9952f93069b9"
       }
     },
@@ -170,7 +170,7 @@
       "need_fullpath": true,
       "block_extract": true,
       "device_sha256": {
-        "RG351MP": "8de3ebda6e97485cc92c9c6d266b9926f9c13dffad28edec1c61df6c94e10249",
+        "RG351MP": "40e1b2aa420c342ab3d9bb71b9d712184fc1678ace2cc4e11e4bd9ac87642d49",
         "RG351V": "8de3ebda6e97485cc92c9c6d266b9926f9c13dffad28edec1c61df6c94e10249"
       }
     },
@@ -185,7 +185,7 @@
       "need_fullpath": false,
       "block_extract": false,
       "device_sha256": {
-        "RG351MP": "f12784271662afee15617fe6c6925c89316abc06a2b3271cdf7995931c0ce5ff",
+        "RG351MP": "af9c25eba423e404e0bb2a1e5fe29eaea50f8233dc5e5b80425132e55b94b2d7",
         "RG351V": "af9c25eba423e404e0bb2a1e5fe29eaea50f8233dc5e5b80425132e55b94b2d7"
       }
     },
@@ -216,7 +216,7 @@
       "capture": "Factory SDK rebuild metadata/init-only audit; no game execution",
       "source_commit": "46e182f300a84ca38fcdb095d85e424e851eb5c7",
       "device_sha256": {
-        "RG351MP": "799d05dda401a3c38b7007a00a4fe5638630090ccdd23352f46d55644c4af4ce",
+        "RG351MP": "e4b6880ed2e23035150aff8478195d8683bb0e1a0f683e0044b0a2209acd7ff1",
         "RG351V": "e4b6880ed2e23035150aff8478195d8683bb0e1a0f683e0044b0a2209acd7ff1"
       }
     },
@@ -229,7 +229,7 @@
       "capture": "Factory SDK rebuild metadata/init-only audit; no game execution",
       "source_commit": "5bbb84086c548a0ee0738f0b38966d7d4a5ff946",
       "device_sha256": {
-        "RG351MP": "46d90dee4ef141d75df627419afb41dff6471bf6ad29a6c283e3204aa4e916a6",
+        "RG351MP": "8a47db81b3d2fbc767360bf3666b8adcf0b95518d41832cd3694b6e2de2a1f4e",
         "RG351V": "8a47db81b3d2fbc767360bf3666b8adcf0b95518d41832cd3694b6e2de2a1f4e"
       }
     },
@@ -251,7 +251,7 @@
       "capture": "init-only; general options, no game execution",
       "source_commit": "a50d5ac288a81f2104ddf43195a4efdd15c72227",
       "device_sha256": {
-        "RG351MP": "bb42aeb12c992429f1a918333d3dcf5a2b66192fd044493bcaa7b1b649192736",
+        "RG351MP": "0eafd2d9fb55918616d69be344b88e5e15c81d4a6c1d9cecf8f8aaa01526aaab",
         "RG351V": "0eafd2d9fb55918616d69be344b88e5e15c81d4a6c1d9cecf8f8aaa01526aaab"
       }
     },
@@ -265,7 +265,7 @@
       "source_commit": "c009d50651b296a493faefdd2a939a8dff04edc3",
       "capture": "SDK source rebuild, metadata/init-only; no game execution",
       "device_sha256": {
-        "RG351MP": "bcbd894915e69f6b4df25603eaf87cb055b456a39ea7292e8e31d30f5d6863b6",
+        "RG351MP": "740e718592e5ca3ce08cb2dc687f6190ac6bf4b9a78838690d6d8d6bed906cf1",
         "RG351V": "bcbd894915e69f6b4df25603eaf87cb055b456a39ea7292e8e31d30f5d6863b6"
       }
     },
