@@ -98,3 +98,10 @@ if [ "${PKG_NAME}" = plymouth-lite ]; then
     python3 "${ROOT}/tools/prepare-retrorun-splash.py" "${PKG_BUILD}" "${DISTRO_DIR}/${DISTRO}/splash"
   }
 fi
+
+# Archive-based cores lack .git. Their build scripts must not discover the
+# enclosing firmware checkout and incorporate its revision into core binaries.
+if listcontains "${RETRORUN_CORES}" "${PKG_NAME}"; then
+  export GIT_CEILING_DIRECTORIES="${REAL_BUILD}:${BUILD}${GIT_CEILING_DIRECTORIES:+:${GIT_CEILING_DIRECTORIES}}"
+  PKG_STAMP+=" retrorunos-core-source-git-boundary-v1"
+fi
