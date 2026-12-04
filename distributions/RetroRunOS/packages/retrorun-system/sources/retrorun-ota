@@ -177,6 +177,12 @@ def reply(**fields):
     print(ET.tostring(ET.Element("update", {key: str(value) for key, value in fields.items()}), encoding="unicode"))
 
 
+def update_inbox_busy():
+    # Finder may leave AppleDouble metadata after the real TAR is consumed.
+    entries = (INBOX.glob("*"), (GAMES / "update").glob("*.tar"), (STORAGE / ".update").glob("*"))
+    return any(not path.name.startswith("._") for inbox in entries for path in inbox)
+
+
 def run(operation, target, installed, preview):
     record = STATE / "offer.json"
     test_prefix = test_feed(preview)
@@ -227,8 +233,7 @@ def run(operation, target, installed, preview):
         if not digest_ok(ready, entry):
             raise ValueError("Downloaded firmware checksum invalid")
         INBOX.mkdir(mode=0o700, exist_ok=True)
-        if (not stat.S_ISDIR(INBOX.lstat().st_mode) or any(INBOX.iterdir()) or
-                any((GAMES / "update").glob("*.tar")) or any((STORAGE / ".update").glob("*"))):
+        if not stat.S_ISDIR(INBOX.lstat().st_mode) or update_inbox_busy():
             raise ValueError("The firmware update inbox is already in use")
         pending = INBOX / entry["asset"]
         temp = PENDING_HASH.with_suffix(".tmp")

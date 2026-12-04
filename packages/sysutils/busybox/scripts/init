@@ -1056,7 +1056,7 @@ check_update() {
   clear >/dev/console
   echo "UPDATE IN PROGRESS"
   echo ""
-  echo "Please do not reboot or turn off your @DISTRONAME@ device!"
+  echo "Wait for the update to finish before restarting or turning off the console."
   echo ""
 
   if [ -f "$UPDATE_TAR" ]; then

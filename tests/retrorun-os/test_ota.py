@@ -73,6 +73,24 @@ class FirmwareUpdateTest(unittest.TestCase):
                 host.shutdown()
                 thread.join()
 
+    def test_appledouble_metadata_does_not_block_install(self):
+        with tempfile.TemporaryDirectory() as directory:
+            storage = Path(directory)
+            games = storage / "roms"
+            inbox = games / "update"
+            inbox.mkdir(parents=True)
+            (storage / ".update").mkdir()
+            ota_inbox = games / ".retrorun-ota/install"
+            ota_inbox.mkdir(parents=True)
+            (ota_inbox / "._rc7.tar").touch()
+            (inbox / "._RetroRunOS-RG351P.aarch64-1.0.0-rc.6.tar").touch()
+            (storage / ".update" / "._KERNEL").touch()
+            with patch.dict(self.config, {"GAMES": games, "STORAGE": storage, "INBOX": ota_inbox}):
+                pending = self.api["update_inbox_busy"]
+                self.assertFalse(pending())
+                (inbox / "RetroRunOS-RG351P.aarch64-1.0.0-rc.6.tar").touch()
+                self.assertTrue(pending())
+
     def test_resume_and_verify_before_download_can_enter_inbox(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
