@@ -69,8 +69,8 @@
       "library": "PCSX-ReARMed",
       "version": "r26da2cb8ecd17fd0932ab6d94774c0522beebce6e3",
       "device_sha256": {
-        "RG351MP": "cd0d481b67c7c13b5a43e7f2eae909c93bad8f4c4a89832abf39ddb5b0cdf8c9",
-        "RG351V": "938459e48953c1270364364a1a7a5568f46a8d49544112918607b6a653223cfc",
+        "RG351MP": "8ecfa93db233b62ee7cd4e8da0e085d5362c610aab46e17089c9d991b8f4d374",
+        "RG351V": "5472b70d79f1b34746fada61c042faef5822b27a5b9e8b2c1e45d8aa63878f3a",
         "RG351P": "5472b70d79f1b34746fada61c042faef5822b27a5b9e8b2c1e45d8aa63878f3a"
       }
     },
@@ -149,8 +149,8 @@
       "block_extract": false,
       "source_commit": "fa50bb1976065c4f8b1b47af227d367fe9771555",
       "device_sha256": {
-        "RG351MP": "e76b313737cf289bc087b9539aebfae149fa0fd494aea67bfa61c8cc3ad21c8f",
-        "RG351V": "6ede50ea634e2572457505459b0abc293dd8f13ee2bb9b8959b25a6e8068e5a2",
+        "RG351MP": "36b6648edd62821ce3ba555e72f348e2c0b74fc0a89f5eed9ecdbe2e79ed97cc",
+        "RG351V": "36b6648edd62821ce3ba555e72f348e2c0b74fc0a89f5eed9ecdbe2e79ed97cc",
         "RG351P": "36b6648edd62821ce3ba555e72f348e2c0b74fc0a89f5eed9ecdbe2e79ed97cc"
       }
     },
@@ -282,7 +282,7 @@
       "capture": "SDK source rebuild, metadata/init-only; no game execution",
       "device_sha256": {
         "RG351MP": "740e718592e5ca3ce08cb2dc687f6190ac6bf4b9a78838690d6d8d6bed906cf1",
-        "RG351V": "bcbd894915e69f6b4df25603eaf87cb055b456a39ea7292e8e31d30f5d6863b6",
+        "RG351V": "740e718592e5ca3ce08cb2dc687f6190ac6bf4b9a78838690d6d8d6bed906cf1",
         "RG351P": "740e718592e5ca3ce08cb2dc687f6190ac6bf4b9a78838690d6d8d6bed906cf1"
       }
     },

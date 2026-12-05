@@ -105,3 +105,17 @@ if listcontains "${RETRORUN_CORES}" "${PKG_NAME}"; then
   export GIT_CEILING_DIRECTORIES="${REAL_BUILD}:${BUILD}${GIT_CEILING_DIRECTORIES:+:${GIT_CEILING_DIRECTORIES}}"
   PKG_STAMP+=" retrorunos-core-source-git-boundary-v1"
 fi
+
+# Preserve the audited compiler timestamps for cores that embed __DATE__ or
+# __TIME__. GCC uses SOURCE_DATE_EPOCH for both macros, in UTC.
+case "${PKG_NAME}" in
+  mupen64plus-rearmed) export SOURCE_DATE_EPOCH=1796169600 ;;
+  parallel-n64) export SOURCE_DATE_EPOCH=1796169600 ;;
+  pcsx_rearmed) export SOURCE_DATE_EPOCH=1796238589 ;;
+  ppsspp) export SOURCE_DATE_EPOCH=1796238687 ;;
+esac
+case "${PKG_NAME}" in
+  mupen64plus-rearmed|parallel-n64|pcsx_rearmed|ppsspp)
+    PKG_STAMP+=" retrorunos-core-source-date-epoch-${SOURCE_DATE_EPOCH}"
+    ;;
+esac
