@@ -155,7 +155,12 @@ static int inputs(struct pollfd *fds) {
         ioctl(fd, EVIOCGNAME(sizeof(name)), name);
         unsigned long sw = 0;
         ioctl(fd, EVIOCGBIT(EV_SW, sizeof(sw)), &sw);
-        if (strstr(name, "rg351") || strstr(name, "GO-Super") || (wheel_device && !strcmp(name,"OpenSimHardware OSH PB Controller")) || (sw & (1UL<<SW_HEADPHONE_INSERT))) {
+        // P/M shoulders and the V's Fn key can arrive on the USB
+        // controller, while the V volume keys arrive on rg351-keys.
+        const int osh_controller = (wheel_device || vertical_device) &&
+            !strcmp(name, "OpenSimHardware OSH PB Controller");
+        if (strstr(name, "rg351") || strstr(name, "GO-Super") || osh_controller ||
+            (sw & (1UL << SW_HEADPHONE_INSERT))) {
             fds[count++] = (struct pollfd){.fd=fd, .events=POLLIN};
             fprintf(stderr, "Monitoring %s (%s)\n", path, name);
             if (sw & (1UL<<SW_HEADPHONE_INSERT)) {
