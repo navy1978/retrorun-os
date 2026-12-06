@@ -17,9 +17,10 @@ copyright headers and component licenses are retained; see
 | Handheld | Build target | Status |
 | --- | --- | --- |
 | Anbernic RG351P / RG351M | `RG351P` | Shared image. The RG351P has been used for hardware testing. |
-| Anbernic RG351MP | `RG351MP` | Reference device. Select its separate image. |
+| Anbernic RG351V | `RG351V` | Separate image. The RC8 image passed a hardware test. |
+| Anbernic RG351MP | `RG351MP` | Separate image. |
 
-**1.0.0-rc.1** is a release candidate. See the [device roadmap](docs/retrorun-os/devices.md)
+The **1.0.0** firmware is in release-candidate testing. See the [device roadmap](docs/retrorun-os/devices.md)
 for additional AmberELEC models and the [quick start](docs/retrorun-os/quick-start.md)
 for installation and first boot.
 
@@ -27,7 +28,7 @@ for installation and first boot.
 
 - System and game browsing, favorites, activity and save-slot selection.
 - System-wide settings and per-game overrides for supported cores.
-- Scraping and RetroAchievements integration.
+- Metadata scraping by ROM identity or user-selected title, plus RetroAchievements integration.
 - Local game manuals with a lightweight MuPDF viewer.
 - File management, archive extraction, diagnostics and backup/restore tools.
 - A generic Internet Archive browser with explicit, user-selected downloads.
@@ -36,7 +37,7 @@ for installation and first boot.
 - A separate first-start preparation screen, then a compact logo and image
   diagnostics on normal boots; see [boot presentation](docs/retrorun-os/boot-screen.md).
 
-New installations start with Neon Red, Case artwork, UI sounds enabled and a target audio volume of 80%.
+New installations start with Neon Red, Case artwork, UI sounds enabled and a target audio volume of 90%.
 
 ## Architecture
 
@@ -68,7 +69,9 @@ scripts are not distributed with the project.
 - [Report a RetroRun OS issue](https://github.com/navy1978/retrorun-os/issues)
 
 Full images are built on Linux using `tools/build-retrorun-os.sh`.
-No automated release workflow is currently configured for this repository.
+The [Firmware release workflow](.github/workflows/firmware-release.yml) builds
+and verifies an image and update archive for each device. Successful builds
+are collected in a draft release.
 
 ### Which project should I build?
 
