@@ -181,7 +181,7 @@
       "need_fullpath": true,
       "block_extract": true,
       "device_sha256": {
-        "RG351MP": "40e1b2aa420c342ab3d9bb71b9d712184fc1678ace2cc4e11e4bd9ac87642d49",
+        "RG351MP": "8de3ebda6e97485cc92c9c6d266b9926f9c13dffad28edec1c61df6c94e10249",
         "RG351V": "8de3ebda6e97485cc92c9c6d266b9926f9c13dffad28edec1c61df6c94e10249",
         "RG351P": "8de3ebda6e97485cc92c9c6d266b9926f9c13dffad28edec1c61df6c94e10249"
       }
