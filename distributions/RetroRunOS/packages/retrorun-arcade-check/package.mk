@@ -1,12 +1,12 @@
-# Source export based on launcher a68af5e1; see SOURCE-MANIFEST.json.
+# Source export based on launcher 6db85e10; see SOURCE-MANIFEST.json.
 # Independent backend: no SDL, UI assets, network client or resident service.
 PKG_NAME="retrorun-arcade-check"
-PKG_VERSION="1.0.0-rc.1-ga68af5e15ad9"
+PKG_VERSION="1.0.0-rc.1-g6db85e107401"
 PKG_LICENSE="GPL-3.0"
 PKG_SITE="https://github.com/navy1978/retrorun-launcher"
 PKG_URL="file://${DISTRO_DIR}/${DISTRO}/sources/retrorun-components/retrorun-components-${PKG_VERSION}.tar.xz"
 PKG_SOURCE_DIR="retrorun-components-${PKG_VERSION}"
-PKG_SHA256="151c1a7a0dc3f81eac736626e89594034e0238d00900ed5df684fbebf3e55db9"
+PKG_SHA256="09da674c021e25a79373d5441e0ad52fde155287ac26cdfe2471b8481c61e190"
 PKG_DEPENDS_TARGET="toolchain pugixml libarchive openssl zlib"
 PKG_TOOLCHAIN="cmake"
 PKG_LONGDESC="On-demand source-matched arcade DAT and CRC preflight"

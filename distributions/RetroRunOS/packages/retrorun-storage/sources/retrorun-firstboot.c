@@ -138,13 +138,68 @@ static int present(const char *output) {
     fprintf(stderr,"Framebuffer output is Linux-only; use --preview.\n"); return 1;
 #endif
 }
+static int boot_status(const char *root,const char *output,const char *value,const char *stage,int dim,int updating) {
+    char *end=NULL;
+    errno=0;
+    long percent=strtol(value,&end,10);
+    if (errno || !*value || *end || percent<0 || percent>100 || !load_font(root)) return 1;
+    char model[100]="", model_path[1024], path[1024];
+    if (path_for(model_path,sizeof model_path,output?root:"","/proc/device-tree/model")) {
+        FILE *input=fopen(model_path,"rb");
+        if (input) { size_t n=fread(model,1,sizeof model-1,input); model[n]=0; fclose(input); }
+    }
+    const int compact=!strcmp(model,"Anbernic RG351P") || !strcmp(model,"Anbernic RG351M");
+    if (compact) { canvas_width=480; canvas_height=320; }
+    const uint32_t white=0xeeeeee, gray=0xaaaaaa;
+    const int left=compact?16:28, bar=(int)canvas_width-2*left;
+    rect(0,0,canvas_width,canvas_height,0x080808);
+    unsigned char logo[300*100];
+    int has_logo=0;
+    if (path_for(path,sizeof path,root,"/usr/share/retrorun-os/update-logo.gray")) {
+        FILE *input=fopen(path,"rb");
+        if (input) { has_logo=fread(logo,1,sizeof logo,input)==sizeof logo; fclose(input); }
+    }
+    if (has_logo) {
+        const int width=compact?240:300, height=width/3;
+        for (int y=0;y<height;++y) for (int x=0;x<width;++x) {
+            unsigned alpha=logo[(y*100/height)*300+x*300/width];
+            unsigned shade=8+(230*alpha+127)/255;
+            canvas[(y+(compact?10:20))*canvas_width+left+x]=shade*0x010101u;
+        }
+    } else text(left,compact?12:22,"RetroRun OS",2,white);
+    text(left,compact?106:148,updating?"SYSTEM UPDATE":"STARTING RETRORUN OS",1,dim?0x777777:white);
+    rect(left,compact?141:199,bar,1,0x444444);
+    text(left,compact?164:238,stage,1,white);
+    rect(left,compact?212:302,bar,compact?12:16,0x303030);
+    rect(left,compact?212:302,(int)(bar*percent/100),compact?12:16,white);
+    char progress[64];
+    snprintf(progress,sizeof progress,"%s progress: %ld%%",updating?"Update":"Startup",percent);
+    text(left,compact?237:334,progress,1,white);
+    if (updating) text(left,compact?282:414,"Keep power connected during the update.",1,gray);
+    else {
+        const char *info_root=(!*root && access("/sysroot/etc/os-release",R_OK)==0)?"/sysroot":root;
+        char version[32]="", build[32]="";
+        read_field(info_root,"/etc/os-release","VERSION",version,sizeof version);
+        read_field(info_root,"/etc/os-release","BUILD_ID",build,sizeof build);
+        if (*version) {
+            snprintf(progress,sizeof progress,"Version: %s  (%.7s)",version,build);
+            text(left,compact?282:414,progress,1,gray);
+        }
+        if (*model) text(left,compact?300:442,model,1,gray);
+    }
+    return present(output);
+}
+
 int main(int argc,char **argv) {
     const char *root="", *output=NULL; int first=1;
     if (argc>=5 && !strcmp(argv[1],"--preview")) { root=argv[2]; output=argv[3]; first=4; }
     else if (argc>=4 && !strcmp(argv[1],"--root")) { root=argv[2]; first=3; }
     if (argc-first<2 || argc-first>3) {
-        fprintf(stderr,"Usage: %s [--root ROOT | --preview ROOT OUT.ppm] PERCENT|- STAGE [DETAIL] | --loading MESSAGE\n",argv[0]); return 2;
+        fprintf(stderr,"Usage: %s [--root ROOT | --preview ROOT OUT.ppm] PERCENT|- STAGE [DETAIL] | --loading MESSAGE | --update PERCENT STAGE | --boot PERCENT STAGE\n",argv[0]); return 2;
     }
+    if (!strcmp(argv[first],"--boot") || !strcmp(argv[first],"--update") || !strcmp(argv[first],"--update-pulse"))
+        return argc-first==3 ? boot_status(root,output,argv[first+1],argv[first+2],
+                                           !strcmp(argv[first],"--update-pulse"),strcmp(argv[first],"--boot")!=0) : 2;
     if (!strcmp(argv[first], "--loading")) {
         if (argc-first != 2 || !load_font(root)) return 1;
         char model[100] = "";

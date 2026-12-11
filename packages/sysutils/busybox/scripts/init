@@ -400,18 +400,69 @@ display_versions() {
   return 0
 }
 
+draw_tar_update() {
+  /usr/lib/retrorun-os/retrorun-update-status "${3:---update}" "$1" "$2" >/dev/null 2>&1
+}
+
+track_tar_activity() {
+  local label="$1" percent="$2" file="$3" size="$4" end="$5"
+  local start=$percent bytes next mode=--update-pulse
+  while [ ! -e /dev/.progress/tar-stop ]; do
+    usleep 500000
+    [ ! -e /dev/.progress/tar-stop ] || break
+    if [ -n "$file" ] && [ "${size:-0}" -gt 0 ]; then
+      bytes=$(progress_file_bytes "$file")
+      if [ -n "$bytes" ]; then
+        next=$(( start + bytes * (end - start) / size ))
+        [ "$next" -lt "$end" ] || next=$((end - 1))
+        [ "$next" -le "$percent" ] || percent=$next
+      fi
+    fi
+    draw_tar_update "$percent" "$label" "$mode" || return
+    if [ "$mode" = --update ]; then mode=--update-pulse; else mode=--update; fi
+  done
+}
+
+start_tar_activity() {
+  rm -f /dev/.progress/tar-stop
+  track_tar_activity "$@" &
+  tar_watcher=$!
+}
+
+stop_tar_activity() {
+  : > /dev/.progress/tar-stop
+  wait "$tar_watcher"
+  rm -f /dev/.progress/tar-stop
+}
+
 update_file() {
+  local size visual=no result=0 start end label="Updating $1..."
   if [ -f "$UPDATE_DIR/$2" -a -f "$3" ]; then
     mount -o remount,rw /flash
+    size=$(progress_file_bytes "$UPDATE_DIR/$2")
+    if [ "${tar_update_ui:-no}" = yes ] && [ "${size:-0}" -gt 0 ]; then
+      case "$1" in
+        Kernel) start=50; end=60 ;;
+        System) start=60; end=99 ;;
+      esac
+      if [ -n "$start" ] && draw_tar_update "$start" "$label"; then
+        visual=yes
+        start_tar_activity "$label" "$start" "$3" "$size" "$end"
+      fi
+    fi
+    [ "$visual" = yes ] || StartProgress percent "$label " "$3" "$size"
 
-    StartProgress percent "Updating $1... " "$3" $(stat -t "$UPDATE_DIR/$2" | awk '{print $2}')
-      # use dd here with conv=fsync so that all writes are non-buffered
-      # ensuring accurate progress - take the sync hit during the
-      # transfer, rather than when flushing file buffers after the progress
-      # meter declares the transfer already complete
-      dd if=$UPDATE_DIR/$2 of=$3 bs=1M conv=fsync 2>/dev/null
+    # Include the fsync before advancing to the next stage.
+    dd if="$UPDATE_DIR/$2" of="$3" bs=1M conv=fsync 2>/dev/null || result=$?
 
+    if [ "$visual" = yes ]; then
+      stop_tar_activity
+      [ "$result" -ne 0 ] || draw_tar_update "$end" "$label"
+    elif [ "$result" -eq 0 ]; then
       StopProgress
+    else
+      StopProgress "FAILED"
+    fi
 
     # loopback file needs writable /flash all the time
     if [ "${disk%%=*}" != "FILE" ]; then
@@ -419,6 +470,7 @@ update_file() {
     fi
     sync
   fi
+  return "$result"
 }
 
 update_partition() {
@@ -486,6 +538,11 @@ retrorun_boot_info() {
   printf '\033[0;37m\033[%s;1H\033[2K  Device:  %.*s\n\033[2K  Image:   %.*s\n\033[2K  Version: %.*s\n\033[2K  Built:   %.*s' \
     "$first_row" "$value_width" "$S_DEVICE" "$value_width" "${COREELEC_DEVICE:-${LIBREELEC_ARCH:-$DEVICE}}" \
     "$value_width" "${VERSION} (${BUILD_ID:0:7})" "$value_width" "$BUILD_DATE"
+}
+
+draw_normal_boot() {
+  [ -e /dev/.retrorun-normal-boot ] || return 0
+  /usr/lib/retrorun-os/retrorun-update-status --boot "$1" "$2" >/dev/null 2>&1 || :
 }
 
 load_splash() {
@@ -575,7 +632,13 @@ load_splash() {
         return
       fi
 
-      if [ "$ID" = "retrorunos" ]; then SPLASHIMAGE=/splash/splash-640.png; fi
+      if [ "$ID" = "retrorunos" ]; then
+        if /usr/lib/retrorun-os/retrorun-update-status --boot 35 "Preparing game storage..." >/dev/null 2>&1; then
+          : > /dev/.retrorun-normal-boot
+          return
+        fi
+        SPLASHIMAGE=/splash/splash-640.png
+      fi
       [ "$ID" = "retrorunos" ] || ply-image /sysroot/usr/config/splash/blank.png > /dev/null 2>&1
       if [ -n "$SPLASHIMAGE" -a -f "$SPLASHIMAGE" ]; then
         ply-image $SPLASHIMAGE > /dev/null 2>&1
@@ -597,15 +660,17 @@ load_splash() {
 }
 
 do_reboot() {
-  echo "System reboots now..."
+  [ "$1" = quiet ] || echo "System reboots now..."
 
   # stop output redirection
   [ -n "$TEE_PID" ] && kill $TEE_PID &>/dev/null
   if [ -s /dev/init.log ]; then
     mv /dev/init.log /storage/init-previous.log
   fi
-  redirect_output_to_screen
-  delete_descriptors
+  if [ "$1" != quiet ]; then
+    redirect_output_to_screen
+    delete_descriptors
+  fi
 
   # syncing filesystem
   sync
@@ -620,7 +685,11 @@ do_reboot() {
   fi
 
   usleep 2000000
-  /usr/bin/busybox reboot
+  if [ "$1" = quiet ]; then
+    /usr/bin/busybox reboot >/dev/null 2>&1
+  else
+    /usr/bin/busybox reboot
+  fi
 }
 
 force_fsck() {
@@ -946,7 +1015,7 @@ extract_games_update() {
 }
 
 do_cleanup() {
-  StartProgress spinner "Cleaning up... "
+  [ "$1" = quiet ] || StartProgress spinner "Cleaning up... "
 
   if [ -n "${GAMES_UPDATE_TAR:-}" ]; then
     if mountpoint -q /update; then umount /update; fi
@@ -958,7 +1027,7 @@ do_cleanup() {
       "$UPDATE_ROOT/KERNEL.check.md5" "$UPDATE_ROOT/SYSTEM.check.md5"
     rm -rf "$UPDATE_ROOT/.tmp"
     sync
-    StopProgress "done"
+    [ "$1" = quiet ] || StopProgress "done"
     return 0
   fi
 
@@ -994,10 +1063,11 @@ do_cleanup() {
 
   sync
 
-  StopProgress "done"
+  [ "$1" = quiet ] || StopProgress "done"
 }
 
 check_update() {
+  local tar_update_ui=no tar_watcher=
   progress "Checking for updates"
   UPDATE_TAR=$(ls -1 "$UPDATE_DIR"/*.tar 2>/dev/null | head -n 1)
   UPDATE_IMG_GZ=$(ls -1 "$UPDATE_DIR"/*.img.gz 2>/dev/null | head -n 1)
@@ -1064,20 +1134,30 @@ check_update() {
 
     echo "Found new .tar archive"
     UPDATE_FILENAME="$UPDATE_TAR"
-    StartProgress spinner "Extracting contents of archive... "
+    if draw_tar_update 5 "Extracting update archive..."; then
+      tar_update_ui=yes
+      start_tar_activity "Extracting update archive..." 5
+    else
+      StartProgress spinner "Extracting contents of archive... "
+    fi
       if [ -n "$GAMES_UPDATE_TAR" ]; then
         extract_games_update 2>/tmp/tarresult.txt || TARRESULT="1"
       else
         tar -xf "$UPDATE_TAR" -C $UPDATE_DIR/.tmp 1>/dev/null 2>/tmp/tarresult.txt || TARRESULT="1"
       fi
 
+    [ "$tar_update_ui" != yes ] || stop_tar_activity
+
     if [ "${TARRESULT}" -eq "0" ]; then
       [ -n "$GAMES_UPDATE_TAR" ] || mv $UPDATE_DIR/.tmp/*/target/* $UPDATE_DIR &>/dev/null
       sync
-      StopProgress "done"
+      if [ "$tar_update_ui" = yes ]; then
+        draw_tar_update 30 "Checking update files..."
+      else
+        StopProgress "done"
+      fi
     else
-      StopProgress "FAILED"
-
+      if [ "$tar_update_ui" = yes ]; then clear >/dev/console; else StopProgress "FAILED"; fi
       echo "Failed to extract contents of archive file!"
       echo "tar result: '$(cat /tmp/tarresult.txt)'"
 
@@ -1180,21 +1260,33 @@ check_update() {
         sed "s#target/KERNEL#$UPDATE_DIR/$UPDATE_KERNEL#g" "$UPDATE_DIR/${UPDATE_KERNEL}.md5" >"$UPDATE_ROOT/${UPDATE_KERNEL}.check.md5"
         sed "s#target#$UPDATE_DIR#g" "$UPDATE_DIR/${UPDATE_SYSTEM}.md5" >"$UPDATE_ROOT/${UPDATE_SYSTEM}.check.md5"
 
-        StartProgress spinner "Checking ${UPDATE_KERNEL}.md5... "
+        if [ "$tar_update_ui" = yes ]; then
+          draw_tar_update 30 "Checking update kernel..."
+          start_tar_activity "Checking update kernel..." 30
+        else
+          StartProgress spinner "Checking ${UPDATE_KERNEL}.md5... "
+        fi
           if md5sum -sc "$UPDATE_ROOT/${UPDATE_KERNEL}.check.md5"; then
-            StopProgress "OK"
+            [ "$tar_update_ui" = yes ] || StopProgress "OK"
           else
-            StopProgress "FAILED"
+            [ "$tar_update_ui" = yes ] || StopProgress "FAILED"
             MD5_FAILED="1"
           fi
+        [ "$tar_update_ui" != yes ] || stop_tar_activity
 
-        StartProgress spinner "Checking ${UPDATE_SYSTEM}.md5... "
+        if [ "$tar_update_ui" = yes ]; then
+          draw_tar_update 40 "Checking update system..."
+          start_tar_activity "Checking update system..." 40
+        else
+          StartProgress spinner "Checking ${UPDATE_SYSTEM}.md5... "
+        fi
           if md5sum -sc "$UPDATE_ROOT/${UPDATE_SYSTEM}.check.md5"; then
-            StopProgress "OK"
+            [ "$tar_update_ui" = yes ] || StopProgress "OK"
           else
-            StopProgress "FAILED"
+            [ "$tar_update_ui" = yes ] || StopProgress "FAILED"
             MD5_FAILED="1"
           fi
+        [ "$tar_update_ui" != yes ] || stop_tar_activity
       fi
     else
       echo "Missing ${UPDATE_KERNEL}.md5 or ${UPDATE_SYSTEM}.md5!"
@@ -1267,20 +1359,34 @@ check_update() {
   fi
 
   # all ok, update
-  display_versions
+  [ "$tar_update_ui" = yes ] || display_versions
   if [ -b "/$IMAGE_KERNEL" ]; then
     update_partition "Kernel" "$UPDATE_KERNEL" "/$IMAGE_KERNEL"
   else
-    update_file "Kernel" "$UPDATE_KERNEL" "/flash/$IMAGE_KERNEL"
+    update_file "Kernel" "$UPDATE_KERNEL" "/flash/$IMAGE_KERNEL" || { echo "Kernel write failed."; return 1; }
   fi
   umount /sysroot &>/dev/null
-  update_file "System" "$UPDATE_SYSTEM" "/flash/$IMAGE_SYSTEM"
+  update_file "System" "$UPDATE_SYSTEM" "/flash/$IMAGE_SYSTEM" || { echo "System write failed."; return 1; }
   update_bootloader
   sync
-  StartProgress countdown "Update complete. Reboot in 5s... " 5 "NOW"
-  do_cleanup
-  sync
-  do_reboot
+  if [ "$tar_update_ui" = yes ] && draw_tar_update 100 "Update complete. Restarting..."; then
+    # Keep both the init console and kernel shutdown messages off the final frame.
+    local console_loglevel=
+    if [ -w /proc/sys/kernel/printk ]; then
+      read -r console_loglevel _ < /proc/sys/kernel/printk
+      { printf '0\n' > /proc/sys/kernel/printk; } 2>/dev/null
+    fi
+    sleep 5
+    do_cleanup quiet >/dev/null 2>&1
+    sync
+    do_reboot quiet >/dev/null 2>&1
+    [ -z "$console_loglevel" ] || { printf '%s\n' "$console_loglevel" > /proc/sys/kernel/printk; } 2>/dev/null
+  else
+    StartProgress countdown "Update complete. Reboot in 5s... " 5 "NOW"
+    do_cleanup
+    sync
+    do_reboot
+  fi
 }
 
 prepare_sysroot() {
@@ -1525,6 +1631,10 @@ for BOOT_STEP in \
     prepare_sysroot
 do
   $BOOT_STEP
+  case "$BOOT_STEP" in
+    mount_games) draw_normal_boot 65 "Checking for updates..." ;;
+    check_update) draw_normal_boot 85 "Preparing system services..." ;;
+  esac
   [ -n "$DEBUG" ] && break_after $BOOT_STEP
 done
 

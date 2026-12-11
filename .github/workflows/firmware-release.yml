@@ -6,6 +6,11 @@ on:
         description: Firmware version (for example 1.0.0-rc.2)
         type: string
         required: true
+      device:
+        description: Firmware target
+        type: choice
+        options: [all, RG351MP]
+        default: all
   push:
     tags: ['v*']
 permissions:
@@ -18,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: [RG351P, RG351V, RG351MP]
+        device: ${{ fromJSON(inputs.device == 'RG351MP' && '["RG351MP"]' || '["RG351P","RG351V","RG351MP"]') }}
     steps:
       - uses: actions/checkout@v4
       - name: Install build tools on GitHub runner
@@ -55,6 +60,7 @@ jobs:
           path: release/*
           if-no-files-found: error
   release:
+    if: inputs.device != 'RG351MP'
     needs: build
     runs-on: ubuntu-latest
     permissions:
