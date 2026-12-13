@@ -20,7 +20,7 @@ elif [[ "${DEVICE}" == RGARCD ]]; then
   PKG_SHA256=""
   PKG_SITE="https://github.com/navy1978/kernel-rk356x"
   PKG_URL="${PKG_SITE}.git"
-elif [[ "${DEVICE}" =~ ^(RG353|RG503)$ ]]; then
+elif [[ "${DEVICE}" =~ ^(RG353|RG503|RK3566)$ ]]; then
   PKG_VERSION="6564772b54d11ee1baba9e5c937d839829405c80"
   PKG_GIT_CLONE_BRANCH="master"
   PKG_GIT_CLONE_SINGLE="yes"

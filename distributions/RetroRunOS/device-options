@@ -1,6 +1,6 @@
 # These options intentionally override the inherited device defaults.
 [ "${TARGET_ARCH}" = aarch64 ] || die "RetroRun OS targets aarch64 only"
-case "${DEVICE}" in RG351MP|RG351P|RG351V|RK3326) ;; *) die "RetroRun OS targets RG351P/M, RG351V and the RG351MP family; RK3326 is for SDK bootstrap only";; esac
+case "${DEVICE}" in RG351MP|RG351P|RG351V|RK3326|RK3566|RG353|RG503|RGARCD) ;; *) die "Unsupported RetroRun OS build device: ${DEVICE}";; esac
 ADDITIONAL_PACKAGES="retrorun-system"
 ADDITIONAL_DRIVERS=""
 FIRMWARE="wlan-firmware"
@@ -34,7 +34,9 @@ case "${DEVICE}" in
     RETRORUN_EXTRA_MODELS="Anbernic RG35|Magicx XU10|SZDiiER D007 Plus";;
   RK3326) RETRORUN_EXPECTED_MODEL="Anbernic RG351MP"; RETRORUN_FB_ROTATION=0;;
 esac
-EXTRA_CMDLINE="console=ttyFIQ0 console=tty0 net.iframes=0 fbcon=rotate:${RETRORUN_FB_ROTATION} consoleblank=0 quiet systemd.show_status=0 loglevel=0 panic=20 vt.global_cursor_default=0"
+case "${DEVICE}" in
+  RG351P|RG351V|RG351MP|RK3326) EXTRA_CMDLINE="console=ttyFIQ0 console=tty0 net.iframes=0 fbcon=rotate:${RETRORUN_FB_ROTATION} consoleblank=0 quiet systemd.show_status=0 loglevel=0 panic=20 vt.global_cursor_default=0";;
+esac
 SQUASHFS_COMPRESSION="lzo"
 SQUASHFS_COMPRESSION_OPTION="-Xcompression-level 1 -b 262144"
 . "${DISTRO_DIR}/${DISTRO}/cores-base.conf"

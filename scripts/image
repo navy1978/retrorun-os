@@ -8,6 +8,14 @@
 unset _CACHE_PACKAGE_LOCAL _CACHE_PACKAGE_GLOBAL _DEBUG_DEPENDS_LIST _DEBUG_PACKAGE_LIST
 
 . config/options ""
+
+if [ "${DISTRO}" = RetroRunOS ]; then
+  case "${DEVICE}" in
+    RK3566|RG353|RG503|RGARCD)
+      die "RK3566 bring-up currently supports package builds only. See docs/retrorun-os/rk3566-bringup.md."
+      ;;
+  esac
+fi
 . config/multithread
 . config/show_config
 

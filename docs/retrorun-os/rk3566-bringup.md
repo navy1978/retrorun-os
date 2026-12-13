@@ -16,7 +16,16 @@ The ARC-D profile comes from the hardware-tested AmberELEC firmware change f98ad
 
 The SD image bootloader uses the AmberELEC SPL, FIT and resource offsets of 32 KiB, 8 MiB and 12 MiB. The image writer checks that the files fit before writing. Use GPT and put the boot filesystem at sector 32768 or later. The RK3326 image layout and release core catalogs are separate.
 
-Next build the RK3566 SDK and packages, audit the resulting cores for each target, then produce SD-only preview images. Validate the SD root and GAMES discovery, board model and update eligibility. Verify the panel orientation, audio route, gamepad and hotkeys on each device. For the Android-capable models, verify booting without the Linux card and keep the internal eMMC outside the Linux update path. RG503 needs its own panel validation and ARC-D needs its six-button mapping.
+Build the RK3566 SDK and the boot components on a Linux build host.
+
+```sh
+make toolchain-RK3566
+make rk3566-boot DEVICE=RG353
+make rk3566-boot DEVICE=RG503
+make rk3566-boot DEVICE=RGARCD
+```
+
+The boot target builds the pinned kernel and its DTBs before packaging U-Boot, SPL and the resource image. Next audit the compiled cores for each target, then enable and produce SD-only preview images. Validate the SD root and GAMES discovery, board model and update eligibility. Verify the panel orientation, audio route, gamepad and hotkeys on each device. For the Android-capable models, verify booting without the Linux card and keep the internal eMMC outside the Linux update path. RG503 needs its own panel validation and ARC-D needs its six-button mapping.
 
 [AmberELEC RG353 and RG503 source](https://github.com/AmberELEC/AmberELEC/tree/66feb7579b600ed1bd38802b98d5b2521008d8b7/projects/Rockchip/devices)
 
