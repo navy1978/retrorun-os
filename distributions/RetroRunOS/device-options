@@ -1,6 +1,6 @@
 # These options intentionally override the inherited device defaults.
 [ "${TARGET_ARCH}" = aarch64 ] || die "RetroRun OS targets aarch64 only"
-case "${DEVICE}" in RG351MP|RG351P|RG351V|RK3326|RK3566|RG353|RG503|RGARCD) ;; *) die "Unsupported RetroRun OS build device: ${DEVICE}";; esac
+case "${DEVICE}" in RG351MP|RG351P|RG351V|RK3326|RK3566|RG353|RG503|RGARCD|RK3399|RG552) ;; *) die "Unsupported RetroRun OS build device: ${DEVICE}";; esac
 ADDITIONAL_PACKAGES="retrorun-system"
 ADDITIONAL_DRIVERS=""
 FIRMWARE="wlan-firmware"

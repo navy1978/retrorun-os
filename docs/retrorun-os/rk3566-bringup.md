@@ -31,4 +31,4 @@ The boot target builds the pinned kernel and its DTBs before packaging U-Boot, S
 
 [AmberELEC ARC-D reference change](https://github.com/AmberELEC/AmberELEC/commit/f98ad8e9ff2cbe7f7af8ae4a60bc5da8a0ae8919)
 
-The RG552 is a separate RK3399 target with an inherited board profile. Track it separately from the RK3566 boards.
+The RG552 is a separate RK3399 target with an inherited board profile. See the [RG552 bring-up](rg552-bringup.md).

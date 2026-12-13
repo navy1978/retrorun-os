@@ -14,6 +14,9 @@ if [ "${DISTRO}" = RetroRunOS ]; then
     RK3566|RG353|RG503|RGARCD)
       die "RK3566 bring-up currently supports package builds only. See docs/retrorun-os/rk3566-bringup.md."
       ;;
+    RK3399|RG552)
+      die "RG552 bring-up currently supports package builds only. See docs/retrorun-os/rg552-bringup.md."
+      ;;
   esac
 fi
 . config/multithread
