@@ -32,3 +32,13 @@ The boot target builds the pinned kernel and its DTBs before packaging U-Boot, S
 [AmberELEC ARC-D reference change](https://github.com/AmberELEC/AmberELEC/commit/f98ad8e9ff2cbe7f7af8ae4a60bc5da8a0ae8919)
 
 The RG552 is a separate RK3399 target with an inherited board profile. See the [RG552 bring-up](rg552-bringup.md).
+
+## RG353 SD preview
+
+The RG353 preview uses GPT partitions 3, 4 and 5 for boot, storage and GAMES.
+Its [post-flash hook](../../projects/Rockchip/devices/RG353/bootloader/preview-post-flash.sh)
+enables the GPT-aware mount helper and restores an empty password cache from
+the factory file. When repacking SYSTEM without root, give the image builder
+read access to the factory shadow file and set its packed permissions back to
+mode 000. Device setup replaces the generic factory FE model with the exact
+model from the device tree.

@@ -12,15 +12,26 @@ retrorun_select_games() {
   [ ! -e /storage/.please_resize_me ] || return 1
   rr_storage=$(awk '$2=="/storage" && $3=="ext4" {print $1; exit}' /proc/mounts)
   rr_flash=$(awk '$2=="/flash" && $3=="vfat" {print $1; exit}' /proc/mounts)
-  case "$rr_storage" in /dev/mmcblk[0-9]p2) rr_disk=${rr_storage%p2};; *) return 1;; esac
-  [ "$rr_flash" = "${rr_disk}p1" ] || return 1
-
-  # Enable only on the reviewed dual-slot device. SD's removable flag may be
-  # zero on MMC hosts; device/type distinguishes SD from soldered MMC/eMMC.
   rr_model=
   if [ -r /proc/device-tree/model ]; then
     rr_model=$(tr -d '\000' < /proc/device-tree/model)
   fi
+  case "$rr_model" in
+    "Anbernic RG353M"|"Anbernic RG353P"|"Anbernic RG353V")
+      case "$rr_storage" in /dev/mmcblk[0-9]p4) rr_disk=${rr_storage%p4};; *) return 1;; esac
+      [ "$rr_flash" = "${rr_disk}p3" ] || return 1
+      [ "$(cat "/sys/class/block/${rr_disk##*/}/device/type" 2>/dev/null)" = SD ] || return 1
+      rr_games_partition=5
+      ;;
+    *)
+      case "$rr_storage" in /dev/mmcblk[0-9]p2) rr_disk=${rr_storage%p2};; *) return 1;; esac
+      [ "$rr_flash" = "${rr_disk}p1" ] || return 1
+      rr_games_partition=3
+      ;;
+  esac
+
+  # Enable only on the reviewed dual-slot device. SD's removable flag may be
+  # zero on MMC hosts; device/type distinguishes SD from soldered MMC/eMMC.
   case "$rr_model" in "Anbernic RG351MP"|"Anbernic RG351V")
     for rr_sys in /sys/class/block/mmcblk[0-9]; do
       [ -e "$rr_sys" ] || continue
@@ -55,7 +66,7 @@ retrorun_select_games() {
     return 1
   fi
 
-  rr_games=${rr_disk}p3
+  rr_games=${rr_disk}p${rr_games_partition}
   [ -b "$rr_games" ] && [ ! -L "$rr_games" ] || return 1
   # Explicit util-linux probe: BusyBox standalone ash's applet ignores -s/-o.
   rr_type=$(/usr/sbin/blkid -s TYPE -o value "$rr_games")

@@ -21,7 +21,7 @@ static volatile sig_atomic_t stopping;
 static snd_mixer_t *mixer;
 static snd_mixer_elem_t *volume, *route;
 static long volume_min, volume_max;
-static int fn_pressed, headphones, wheel_device, vertical_device, rg35_device, d007_device;
+static int fn_pressed, headphones, wheel_device, vertical_device, rg35_device, d007_device, rg353_device;
 static int volume_socket = -1;
 static void stop(int sig) { (void)sig; stopping = 1; }
 static long read_number(const char *path, long fallback) {
@@ -97,7 +97,11 @@ static void audio_route(int headphones) {
     for (int i = 0; i < items; ++i) {
         char name[64];
         if (snd_mixer_selem_get_enum_item_name(route, i, sizeof(name), name) == 0 && !strcmp(name, wanted)) {
-            snd_mixer_selem_set_enum_item(route, SND_MIXER_SCHN_FRONT_LEFT, i); break;
+            unsigned current;
+            if (snd_mixer_selem_get_enum_item(route, SND_MIXER_SCHN_FRONT_LEFT, &current) < 0 ||
+                current != (unsigned)i)
+                snd_mixer_selem_set_enum_item(route, SND_MIXER_SCHN_FRONT_LEFT, i);
+            break;
         }
     }
 }
@@ -107,17 +111,21 @@ static void init_audio(void) {
         snd_mixer_close(mixer); mixer = NULL; return;
     }
     for (snd_mixer_elem_t *e = snd_mixer_first_elem(mixer); e; e = snd_mixer_elem_next(e)) {
-        if (!strcmp(snd_mixer_selem_get_name(e), "Playback")) volume = e;
+        if (snd_mixer_selem_has_playback_volume(e) &&
+            !strcmp(snd_mixer_selem_get_name(e), rg353_device ? "DAC" : "Playback")) volume = e;
         if (!strcmp(snd_mixer_selem_get_name(e), "Playback Path")) route = e;
     }
     // Powering a codec path can reset its DAC gain; apply volume afterwards.
     audio_route(headphones);
     if (volume) {
         snd_mixer_selem_get_playback_volume_range(volume, &volume_min, &volume_max);
+        // RK817 advertises 255 but its setter rejects values above 252.
+        if (rg353_device && volume_max == 255) volume_max = 252;
         const long range = volume_max-volume_min;
         long level = (range*90+50)/100;
         const long remembered = read_number("/storage/.config/retrorun-launcher/audio-volume.state", -1);
         if (remembered > 0 && remembered <= range) level = remembered;
+        else if (rg353_device) return;
         snd_mixer_selem_set_playback_volume_all(volume, volume_min + level);
     }
 }
@@ -160,6 +168,7 @@ static int inputs(struct pollfd *fds) {
         const int osh_controller = (wheel_device || vertical_device) &&
             !strcmp(name, "OpenSimHardware OSH PB Controller");
         if (strstr(name, "rg351") || strstr(name, "GO-Super") || osh_controller ||
+            (rg353_device && !strcmp(name, "gpio-keys")) ||
             (sw & (1UL << SW_HEADPHONE_INSERT))) {
             fds[count++] = (struct pollfd){.fd=fd, .events=POLLIN};
             fprintf(stderr, "Monitoring %s (%s)\n", path, name);
@@ -203,6 +212,8 @@ int main(void) {
         wheel_device=!strcmp(name,"Anbernic RG351P") || !strcmp(name,"Anbernic RG351M");
         vertical_device=!strcmp(name,"Anbernic RG351V");
         rg35_device=!strcmp(name,"Anbernic RG35");
+        rg353_device=!strcmp(name,"Anbernic RG353M") || !strcmp(name,"Anbernic RG353P") ||
+                     !strcmp(name,"Anbernic RG353V");
         d007_device=!strcmp(name,"SZDiiER D007 Plus");
     }
     if(d007_device){

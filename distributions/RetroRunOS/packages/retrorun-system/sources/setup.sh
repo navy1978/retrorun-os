@@ -22,6 +22,24 @@ if [ -f /usr/config/retrorun/retrorun.cfg ] && [ -f /storage/.config/retrorun/re
    [ ! -L /storage/.config/retrorun/retrorun.cfg ]; then
   /usr/lib/retrorun-os/merge-core-defaults /usr/config/retrorun/retrorun.cfg /storage/.config/retrorun/retrorun.cfg
 fi
+# RG353 is the image family. RetroRun FE needs the exact board model.
+runtime_config=/storage/.config/retrorun/retrorun.cfg
+if [ -r /proc/device-tree/model ] && [ -f "$runtime_config" ] && [ ! -L "$runtime_config" ]; then
+  case "$(tr -d '\000' < /proc/device-tree/model)" in
+    "Anbernic RG353M") runtime_model=RG353M ;;
+    "Anbernic RG353P") runtime_model=RG353P ;;
+    "Anbernic RG353V") runtime_model=RG353V ;;
+    *) runtime_model= ;;
+  esac
+  if [ -n "$runtime_model" ] && grep -qx 'retrorun_device_name = RG353' "$runtime_config"; then
+    staged=$(mktemp "$runtime_config.model.XXXXXX")
+    if ! sed "s/^retrorun_device_name = RG353$/retrorun_device_name = $runtime_model/" "$runtime_config" > "$staged" ||
+       ! mv -f "$staged" "$runtime_config"; then
+      rm -f "$staged"
+      exit 1
+    fi
+  fi
+fi
 # Extend only known factory defaults, preserving custom profiles and core paths.
 if [ ! -e /storage/.config/retrorun-launcher/.system-profiles-v5 ] &&
    [ -f /storage/.config/retrorun-launcher/es_systems.cfg ]; then
