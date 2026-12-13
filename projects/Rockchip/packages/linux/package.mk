@@ -149,7 +149,7 @@ pre_make_target() {
     sed -i "s|CONFIG_EXTRA_FIRMWARE=.*|CONFIG_EXTRA_FIRMWARE=\"${FW_LIST}\"|" ${PKG_BUILD}/.config
   fi
 
-  if [[ ! "${DEVICE}" =~ ^(RG353|RG503|RGARCD)$ ]]; then
+  if [[ ! "${DEVICE}" =~ ^(RG353|RG503|RGARCD|RK3566)$ ]]; then
     # Add EXFat, kinda gross but I don't want it as a module.
     PREEXF=`pwd`
     cd ${PKG_BUILD}/fs
@@ -180,7 +180,7 @@ pre_make_target() {
 
 make_target() {
   kernel_make modules
-  if [[ ! "${DEVICE}" =~ ^(RG353|RG503|RGARCD)$ ]]; then
+  if [[ ! "${DEVICE}" =~ ^(RG353|RG503|RGARCD|RK3566)$ ]]; then
     kernel_make INSTALL_MOD_PATH=${INSTALL}/$(get_kernel_overlay_dir) modules_install
     rm -f ${INSTALL}/$(get_kernel_overlay_dir)/lib/modules/*/build
     rm -f ${INSTALL}/$(get_kernel_overlay_dir)/lib/modules/*/source
@@ -243,7 +243,7 @@ make_target() {
   # file with symbols from built-in and external modules.
   # Without that it'll contain only the symbols from the kernel
   kernel_make ${KERNEL_TARGET} ${KERNEL_MAKE_EXTRACMD} modules
-  if [[ "${DEVICE}" =~ ^(RG353|RG503|RGARCD)$ ]]; then
+  if [[ "${DEVICE}" =~ ^(RG353|RG503|RGARCD|RK3566)$ ]]; then
     kernel_make INSTALL_MOD_PATH=${INSTALL}/$(get_kernel_overlay_dir) modules_install
     rm -f ${INSTALL}/$(get_kernel_overlay_dir)/lib/modules/*/build
     rm -f ${INSTALL}/$(get_kernel_overlay_dir)/lib/modules/*/source
