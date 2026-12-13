@@ -9,7 +9,12 @@ parser.add_argument('--image',type=pathlib.Path,required=True)
 args=parser.parse_args()
 repo=args.repo.resolve();report=args.report.resolve();img=args.image.resolve()
 device=args.device;model='Anbernic '+device;rotation=3 if device=='RG351P' else 0
-build=repo/f'build.RetroRunOS-{device}.aarch64';out=report/'verification';out.mkdir(exist_ok=True)
+build=repo/f'build.RetroRunOS-{device}.aarch64'
+out=report/'verification'
+try:
+ out.mkdir()
+except FileExistsError:
+ parser.error('Verification output already exists. Use a fresh --report directory.')
 base=img.name[:-7];sdk=build/'toolchain'
 def digest(p):
  h=hashlib.sha256()
@@ -53,7 +58,7 @@ with tarfile.open(repo/'target'/(base+'.tar')) as t:
   assert hashlib.sha256(t.extractfile(member).read()).hexdigest()==digest(out/name)
 root=out/'root'
 unsquash=shutil.which('unsquashfs') or sdk/'bin/unsquashfs'
-if not root.exists():run([unsquash,'-no-progress','-d',root,out/'SYSTEM'])
+run([unsquash,'-no-progress','-d',root,out/'SYSTEM'])
 assert os.readlink(root/'bin')=='/usr/bin', 'Image must provide /bin/sh for first-boot services'
 for shell, binary in [('sh','busybox'),('bash','retrorun-bash')]:
  shell_path=root/'usr/bin'/shell

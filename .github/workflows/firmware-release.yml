@@ -45,14 +45,13 @@ jobs:
           [[ "$CUSTOM_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
           export LIBREELEC_VERSION="$CUSTOM_VERSION" OS_VERSION=1.0 ADDON_VERSION=1.0
           export CUSTOM_GIT_HASH="$(git rev-parse HEAD)"
-          report="$RUNNER_TEMP/verify-$DEVICE"
-          mkdir -p "$report"
+          report="$(mktemp -d "$RUNNER_TEMP/verify-$DEVICE.XXXXXX")"
           python3 tools/retrorun-release-source-manifest.py "$report/source-manifest.json"
           ./tools/build-retrorun-os.sh --device "$DEVICE"
           artifact="RetroRunOS-$DEVICE.aarch64-$CUSTOM_VERSION"
           mkdir -p release
           gzip -t "target/$artifact.img.gz"
-          python3 tools/verify-retrorun-rg351p-image.py --device "$DEVICE" --repo "$PWD" --report "$RUNNER_TEMP/verify-$DEVICE" --image "target/$artifact.img.gz"
+          python3 tools/verify-retrorun-rg351p-image.py --device "$DEVICE" --repo "$PWD" --report "$report" --image "target/$artifact.img.gz"
           mv "target/$artifact.img.gz" "target/$artifact.tar" release/
       - uses: actions/upload-artifact@v4
         with:
