@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Layout based on the AmberELEC RK3566 SD images.
+
+rk3566_bootloader_dir="${RELEASE_DIR}/3rdparty/bootloader"
+
+rk3566_check_image_slots() {
+  local name start end size
+  while read -r name start end; do
+    [ -s "${rk3566_bootloader_dir}/${name}" ] || return 1
+    size=$(wc -c < "${rk3566_bootloader_dir}/${name}") || return 1
+    [ "${end}" -gt "${start}" ] && [ "${size}" -le "$((end - start))" ] || return 1
+  done <<SLOTS
+idbloader.img 32768 8388608
+u-boot.itb 8388608 12582912
+resource.img 12582912 $((SYSTEM_PART_START * 512))
+SLOTS
+}
+
+if ! rk3566_check_image_slots; then
+  echo "RK3566 boot files are missing or exceed their reserved SD image slots" >&2
+  exit 1
+fi
+
+dd if="${rk3566_bootloader_dir}/idbloader.img" of="${DISK}" bs=32k seek=1 conv=fsync,notrunc >"${SAVE_ERROR}" 2>&1 || show_error
+dd if="${rk3566_bootloader_dir}/u-boot.itb" of="${DISK}" bs=64k seek=128 conv=fsync,notrunc >"${SAVE_ERROR}" 2>&1 || show_error
+dd if="${rk3566_bootloader_dir}/resource.img" of="${DISK}" bs=64k seek=192 conv=fsync,notrunc >"${SAVE_ERROR}" 2>&1 || show_error
+
+for dtb in "${rk3566_bootloader_dir}"/rk3566-*.dtb; do
+  [ -s "${dtb}" ] || exit 1
+  mcopy -o "${dtb}" :: || exit 1
+done
+mkdir -p "${LE_TMP}/extlinux"
+sed -e "s/@BOOT_UUID@/${UUID_SYSTEM}/g" -e "s/@DISK_UUID@/${UUID_STORAGE}/g" \
+  "${rk3566_bootloader_dir}/extlinux/extlinux.conf" > "${LE_TMP}/extlinux/extlinux.conf" || exit 1
+mcopy -so "${LE_TMP}/extlinux" :: || exit 1

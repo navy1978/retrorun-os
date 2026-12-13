@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+. "${PROJECT_DIR}/${PROJECT}/bootloader/rk3566-mkimage"
