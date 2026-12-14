@@ -31,9 +31,11 @@ if [ -r /proc/device-tree/model ] && [ -f "$runtime_config" ] && [ ! -L "$runtim
     "Anbernic RG353V") runtime_model=RG353V ;;
     *) runtime_model= ;;
   esac
-  if [ -n "$runtime_model" ] && grep -qx 'retrorun_device_name = RG353' "$runtime_config"; then
+  if [ -n "$runtime_model" ] &&
+     grep -Eq '^retrorun_device_name = RG353([MPV])?$' "$runtime_config" &&
+     ! grep -Fxq "retrorun_device_name = $runtime_model" "$runtime_config"; then
     staged=$(mktemp "$runtime_config.model.XXXXXX")
-    if ! sed "s/^retrorun_device_name = RG353$/retrorun_device_name = $runtime_model/" "$runtime_config" > "$staged" ||
+    if ! sed -E "s/^retrorun_device_name = RG353([MPV])?$/retrorun_device_name = $runtime_model/" "$runtime_config" > "$staged" ||
        ! mv -f "$staged" "$runtime_config"; then
       rm -f "$staged"
       exit 1
