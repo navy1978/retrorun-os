@@ -20,7 +20,9 @@
 static volatile sig_atomic_t stopping;
 static snd_mixer_t *mixer;
 static snd_mixer_elem_t *volume, *route;
-static long volume_min, volume_max;
+static long volume_min, volume_max, volume_save_after;
+static const char audio_master_state[]="/storage/.config/retrorun-launcher/audio-master.state";
+static const char audio_audible_state[]="/storage/.config/retrorun-launcher/audio-volume.state";
 static int fn_pressed, headphones, wheel_device, vertical_device, rg35_device, d007_device, rg353_device;
 static int volume_socket = -1;
 static void stop(int sig) { (void)sig; stopping = 1; }
@@ -66,17 +68,21 @@ static void motor_commands(void){
         write_number(motor_path,1000000-(long)(900000ULL*strength/65535));motor_until=milliseconds()+duration;
     }
 }
-static void publish_volume(long value) {
-    if (volume_max <= volume_min) return;
+static int volume_percent(long value) {
     long percent = ((value-volume_min)*100+(volume_max-volume_min)/2)/(volume_max-volume_min);
     if (percent < 0) percent = 0;
     if (percent > 100) percent = 100;
+    return (int)percent;
+}
+static void publish_volume(long value) {
+    if (volume_max <= volume_min) return;
+    const int percent=volume_percent(value);
     if (volume_socket < 0) volume_socket = socket(AF_UNIX, SOCK_DGRAM|SOCK_NONBLOCK|SOCK_CLOEXEC, 0);
     if (volume_socket < 0) return;
     struct sockaddr_un address = {.sun_family = AF_UNIX};
     snprintf(address.sun_path, sizeof(address.sun_path), "/run/retrorun-launcher/volume.sock");
     char message[64];
-    int length = snprintf(message, sizeof(message), "RRV1 %ld %lld", percent, (long long)milliseconds());
+    int length = snprintf(message, sizeof(message), "RRV1 %d %lld", percent, (long long)milliseconds());
     // Notification only: no receiver during gameplay is normal. Never wait/retry
     // or write persistent state for key repeat; ALSA remains the source of truth.
     sendto(volume_socket, message, (size_t)length, MSG_DONTWAIT|MSG_NOSIGNAL,
@@ -105,6 +111,16 @@ static void audio_route(int headphones) {
         }
     }
 }
+static void save_volume(void) {
+    volume_save_after=0;
+    long gain;
+    if(!volume || volume_max<=volume_min ||
+       snd_mixer_selem_get_playback_volume(volume,SND_MIXER_SCHN_FRONT_LEFT,&gain)<0)return;
+    const int range=(int)(volume_max-volume_min);
+    if((gain>volume_min && bounded_state_save(audio_audible_state,(int)(gain-volume_min),1,range)<0) ||
+       bounded_state_save(audio_master_state,volume_percent(gain),0,100)<0)
+        fprintf(stderr,"Cannot persist audio volume\n");
+}
 static void init_audio(void) {
     if (snd_mixer_open(&mixer, 0) < 0) return;
     if (snd_mixer_attach(mixer, "default") < 0 || snd_mixer_selem_register(mixer, NULL, NULL) < 0 || snd_mixer_load(mixer) < 0) {
@@ -122,10 +138,12 @@ static void init_audio(void) {
         // RK817 advertises 255 but its setter rejects values above 252.
         if (rg353_device && volume_max == 255) volume_max = 252;
         const long range = volume_max-volume_min;
-        long level = (range*90+50)/100;
-        const long remembered = read_number("/storage/.config/retrorun-launcher/audio-volume.state", -1);
-        if (remembered > 0 && remembered <= range) level = remembered;
-        else if (rg353_device) return;
+        const int master=bounded_state_load(audio_master_state,0,100);
+        long level=(range*(master>=0?master:90)+50)/100;
+        if(master<0){
+            const int remembered=bounded_state_load(audio_audible_state,1,(int)range);
+            if(remembered>0)level=remembered;
+        }
         snd_mixer_selem_set_playback_volume_all(volume, volume_min + level);
     }
 }
@@ -146,8 +164,10 @@ static void adjust(int direction) {
         if (value > volume_max) value = volume_max;
         if (snd_mixer_selem_set_playback_volume_all(volume, value) == 0) {
             snd_mixer_handle_events(mixer);
-            if (snd_mixer_selem_get_playback_volume(volume, SND_MIXER_SCHN_FRONT_LEFT, &value) == 0)
+            if (snd_mixer_selem_get_playback_volume(volume, SND_MIXER_SCHN_FRONT_LEFT, &value) == 0) {
                 publish_volume(value);
+                volume_save_after=milliseconds()+350;
+            }
         }
     }
 }
@@ -239,11 +259,13 @@ int main(void) {
         }
         long now = milliseconds();
         motor_tick(now);
+        if(volume_save_after && now>=volume_save_after)save_volume();
         if (now >= next_led) { battery_led(); next_led = now+15000; }
         if (!mixer) init_audio();
         int timeout = (int)(next_led-now);
         if ((!count || !mixer || hotplug < 0) && timeout > 1000) timeout = 1000;
         if(motor_until && motor_until-now<timeout)timeout=(int)(motor_until-now);
+        if(volume_save_after && volume_save_after-now<timeout)timeout=(int)(volume_save_after-now);
         fds[count+1]=(struct pollfd){.fd=motor_socket,.events=POLLIN};
         fds[count] = (struct pollfd){.fd=hotplug, .events=POLLIN};
         int ready = poll(fds, (nfds_t)count+2, timeout);
@@ -285,6 +307,7 @@ int main(void) {
     for (int i = 0; i < count; ++i) close(fds[i].fd);
     motor_stop();if(motor_socket>=0)close(motor_socket);
     if (hotplug >= 0) close(hotplug);
+    if(volume_save_after)save_volume();
     if (mixer) snd_mixer_close(mixer);
     if (volume_socket >= 0) close(volume_socket);
     brightness_state(0);
