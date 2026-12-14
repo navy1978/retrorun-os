@@ -138,6 +138,17 @@ static int present(const char *output) {
     fprintf(stderr,"Framebuffer output is Linux-only; use --preview.\n"); return 1;
 #endif
 }
+static double read_seconds(const char *root,const char *suffix) {
+    char path[1024];
+    if (!path_for(path,sizeof path,root,suffix)) return -1;
+    FILE *input=fopen(path,"r");
+    if (!input) return -1;
+    double seconds;
+    const int valid=fscanf(input,"%lf",&seconds)==1 && seconds>=0 && seconds<=1e9;
+    fclose(input);
+    return valid?seconds:-1;
+}
+
 static int boot_status(const char *root,const char *output,const char *value,const char *stage,int dim,int updating) {
     char *end=NULL;
     errno=0;
@@ -175,6 +186,13 @@ static int boot_status(const char *root,const char *output,const char *value,con
     char progress[64];
     snprintf(progress,sizeof progress,"%s progress: %ld%%",updating?"Update":"Startup",percent);
     text(left,compact?237:334,progress,1,white);
+    const char *clock_root=output?root:"";
+    const double now=read_seconds(clock_root,"/proc/uptime");
+    const double started=updating?read_seconds(clock_root,"/dev/.retrorun-update-start"):0;
+    if (started>=0 && now>=started) {
+        snprintf(progress,sizeof progress,"Elapsed: %lu s",(unsigned long)(now-started));
+        text(left,compact?257:368,progress,1,gray);
+    }
     if (updating) text(left,compact?282:414,"Keep power connected during the update.",1,gray);
     else {
         const char *info_root=(!*root && access("/sysroot/etc/os-release",R_OK)==0)?"/sysroot":root;

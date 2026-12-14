@@ -117,6 +117,24 @@ class FirstbootStatusTests(unittest.TestCase):
         pixels=self.output.read_bytes().split(b'255\n',1)[1]
         self.assertEqual(pixels[(310*640+610)*3:(310*640+610)*3+3],bytes.fromhex('eeeeee'))
 
+    def test_elapsed_uses_uptime_for_boot_and_its_own_origin_for_updates(self):
+        (self.fixture/'dev').mkdir()
+        uptime=self.fixture/'proc/uptime'
+        started=self.fixture/'dev/.retrorun-update-start'
+        command=[str(self.binary),'--preview',str(self.fixture),str(self.output)]
+        def timer(mode):
+            subprocess.run(command+[mode,'50','Working...'],check=True)
+            pixels=self.output.read_bytes().split(b'255\n',1)[1]
+            return pixels[368*640*3:400*640*3]
+        uptime.write_text('18.00 0.00\n')
+        started.write_text('15.00\n')
+        update=timer('--update')
+        self.assertNotEqual(update,timer('--boot'))
+        uptime.write_text('28.00 0.00\n')
+        self.assertNotEqual(update,timer('--update'))
+        started.write_text('25.00\n')
+        self.assertEqual(update,timer('--update'))
+
     def test_invalid_progress_or_font_fails_without_output(self):
         for value in ('-1','101','oops'):
             self.render(value,success=False)

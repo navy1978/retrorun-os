@@ -1066,6 +1066,12 @@ do_cleanup() {
   [ "$1" = quiet ] || StopProgress "done"
 }
 
+show_update_header() {
+  clear >/dev/console
+  printf '%s\n\n%s\n\n' "UPDATE IN PROGRESS" \
+    "Wait for the update to finish before restarting or turning off the console."
+}
+
 check_update() {
   local tar_update_ui=no tar_watcher=
   progress "Checking for updates"
@@ -1123,21 +1129,20 @@ check_update() {
   mkdir -p $UPDATE_DIR/.tmp &>/dev/null
   sync
 
-  clear >/dev/console
-  echo "UPDATE IN PROGRESS"
-  echo ""
-  echo "Wait for the update to finish before restarting or turning off the console."
-  echo ""
-
   if [ -f "$UPDATE_TAR" ]; then
     TARRESULT="0"
-
-    echo "Found new .tar archive"
     UPDATE_FILENAME="$UPDATE_TAR"
+    local update_start archive_size
+    if read -r update_start _ < /proc/uptime; then
+      printf '%s\n' "$update_start" > /dev/.retrorun-update-start
+    fi
     if draw_tar_update 5 "Extracting update archive..."; then
       tar_update_ui=yes
-      start_tar_activity "Extracting update archive..." 5
+      archive_size=$(progress_file_bytes "$UPDATE_TAR")
+      start_tar_activity "Extracting update archive..." 5 "$UPDATE_DIR/.tmp/SYSTEM" "$archive_size" 30
     else
+      show_update_header
+      echo "Found new .tar archive"
       StartProgress spinner "Extracting contents of archive... "
     fi
       if [ -n "$GAMES_UPDATE_TAR" ]; then
@@ -1146,18 +1151,17 @@ check_update() {
         tar -xf "$UPDATE_TAR" -C $UPDATE_DIR/.tmp 1>/dev/null 2>/tmp/tarresult.txt || TARRESULT="1"
       fi
 
-    [ "$tar_update_ui" != yes ] || stop_tar_activity
-
     if [ "${TARRESULT}" -eq "0" ]; then
       [ -n "$GAMES_UPDATE_TAR" ] || mv $UPDATE_DIR/.tmp/*/target/* $UPDATE_DIR &>/dev/null
       sync
       if [ "$tar_update_ui" = yes ]; then
+        stop_tar_activity
         draw_tar_update 30 "Checking update files..."
       else
         StopProgress "done"
       fi
     else
-      if [ "$tar_update_ui" = yes ]; then clear >/dev/console; else StopProgress "FAILED"; fi
+      if [ "$tar_update_ui" = yes ]; then stop_tar_activity; clear >/dev/console; else StopProgress "FAILED"; fi
       echo "Failed to extract contents of archive file!"
       echo "tar result: '$(cat /tmp/tarresult.txt)'"
 
@@ -1168,6 +1172,7 @@ check_update() {
       return 0
     fi
   elif [ -f "$UPDATE_IMG_GZ" -o -f "$UPDATE_IMG" ]; then
+    show_update_header
     mkdir -p $UPDATE_DIR/.tmp/mnt &>/dev/null
     IMG_FILE="$UPDATE_DIR/.tmp/update.img"
     GZRESULT="0"
@@ -1230,10 +1235,11 @@ check_update() {
     UPDATE_DIR=$UPDATE_ROOT/.tmp/mnt
     UPDATE_KERNEL="@KERNEL_NAME@"
   else
+    show_update_header
     UPDATE_FILENAME="$UPDATE_DIR/$UPDATE_SYSTEM"
   fi
 
-  sync
+  [ "$tar_update_ui" = yes ] || sync
 
   if [ ! -b "/$IMAGE_KERNEL" -a ! -f "/flash/$IMAGE_KERNEL" ] || [ ! -f "/flash/$IMAGE_SYSTEM" ]; then
     echo "Missing (target) ${IMAGE_KERNEL} or ${IMAGE_SYSTEM}!"
@@ -1376,9 +1382,11 @@ check_update() {
       read -r console_loglevel _ < /proc/sys/kernel/printk
       { printf '0\n' > /proc/sys/kernel/printk; } 2>/dev/null
     fi
+    start_tar_activity "Update complete. Restarting..." 100
     sleep 5
     do_cleanup quiet >/dev/null 2>&1
     sync
+    stop_tar_activity
     do_reboot quiet >/dev/null 2>&1
     [ -z "$console_loglevel" ] || { printf '%s\n' "$console_loglevel" > /proc/sys/kernel/printk; } 2>/dev/null
   else
@@ -1630,7 +1638,27 @@ for BOOT_STEP in \
     check_update \
     prepare_sysroot
 do
-  $BOOT_STEP
+  if [ "$BOOT_STEP" = mount_games ] && [ -e /dev/.retrorun-normal-boot ]; then
+    (
+      ticks=0
+      while [ ! -e /dev/.retrorun-storage-drawn ]; do
+        usleep 250000
+        [ ! -e /dev/.retrorun-storage-drawn ] || break
+        ticks=$((ticks + 1))
+        if [ "$ticks" -eq 4 ]; then
+          draw_normal_boot 35 "Preparing game storage..."
+          ticks=0
+        fi
+      done
+    ) &
+    storage_watcher=$!
+    mount_games
+    : > /dev/.retrorun-storage-drawn
+    wait "$storage_watcher"
+    rm -f /dev/.retrorun-storage-drawn
+  else
+    $BOOT_STEP
+  fi
   case "$BOOT_STEP" in
     mount_games) draw_normal_boot 65 "Checking for updates..." ;;
     check_update) draw_normal_boot 85 "Preparing system services..." ;;

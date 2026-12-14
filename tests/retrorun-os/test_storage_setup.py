@@ -48,6 +48,8 @@ class StorageSetupTests(unittest.TestCase):
         source=(SOURCES/'setup.sh').read_text().replace('/usr/share/retrorun-os/storage-browser',str(self.root/'browser-mode')).replace('/usr/lib/retrorun-os/mount-games',str(self.hook)).replace('/usr/lib/retrorun-os/games-ready',str(self.ready))
         source=source.replace('/usr/lib/retrorun-os/retrorun-firstboot',str(helper))
         source=source.replace('/usr/share/retrorun-os/systems.list',str(self.list))
+        self.image_info=self.root/'image-info'
+        source=source.replace('/usr/share/retrorun-os/image-info',str(self.image_info)).replace('/proc/mounts',str(self.mounts))
         source=source.replace('/usr/config',str(self.config)).replace('/flash',str(self.flash)).replace('/storage',str(self.storage))
         self.setup=self.root/'setup'; self.setup.write_text(source)
 
@@ -71,6 +73,16 @@ class StorageSetupTests(unittest.TestCase):
         self.run_setup()
         self.assertEqual((self.storage/'.ssh/authorized_keys').stat().st_mode&0o777,0o600)
         self.assertEqual((self.storage/'.ssh').stat().st_mode&0o777,0o700)
+
+    def test_rg353_preview_creates_update_only_on_mounted_games(self):
+        self.image_info.write_text("target=RG353\n")
+        self.run_setup()
+        update=self.storage/'roms/update'
+        self.assertFalse(update.exists())
+        with self.mounts.open('a') as f:
+            f.write(f'{self.root}/dev/mmcblk0p5 {self.storage}/roms exfat rw 0 0\n')
+        self.run_setup()
+        self.assertTrue(update.is_dir())
 
     def test_existing_scripts_file_is_preserved_without_blocking_boot(self):
         self.new_layout();scripts=self.storage/'roms/scripts';scripts.parent.mkdir();scripts.write_bytes(b'user file')
