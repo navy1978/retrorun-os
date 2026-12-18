@@ -23,7 +23,7 @@ static snd_mixer_elem_t *volume, *route;
 static long volume_min, volume_max, volume_save_after;
 static const char audio_master_state[]="/storage/.config/retrorun-launcher/audio-master.state";
 static const char audio_audible_state[]="/storage/.config/retrorun-launcher/audio-volume.state";
-static int fn_pressed, headphones, wheel_device, vertical_device, rg35_device, d007_device, rg353_device;
+static int fn_pressed, headphones, wheel_device, vertical_device, rg35_device, d007_device, rk817_device, rg552_device;
 static int volume_socket = -1;
 static void stop(int sig) { (void)sig; stopping = 1; }
 static long read_number(const char *path, long fallback) {
@@ -74,7 +74,7 @@ static int volume_percent(long value) {
     if (percent > 100) percent = 100;
     return (int)percent;
 }
-static void publish_volume(long value) {
+static void publish_volume(long value, int at_limit) {
     if (volume_max <= volume_min) return;
     const int percent=volume_percent(value);
     if (volume_socket < 0) volume_socket = socket(AF_UNIX, SOCK_DGRAM|SOCK_NONBLOCK|SOCK_CLOEXEC, 0);
@@ -82,7 +82,7 @@ static void publish_volume(long value) {
     struct sockaddr_un address = {.sun_family = AF_UNIX};
     snprintf(address.sun_path, sizeof(address.sun_path), "/run/retrorun-launcher/volume.sock");
     char message[64];
-    int length = snprintf(message, sizeof(message), "RRV1 %d %lld", percent, (long long)milliseconds());
+    int length = snprintf(message, sizeof(message), "RRV1 %d %lld%s", percent, (long long)milliseconds(), at_limit ? " !" : "");
     // Notification only: no receiver during gameplay is normal. Never wait/retry
     // or write persistent state for key repeat; ALSA remains the source of truth.
     sendto(volume_socket, message, (size_t)length, MSG_DONTWAIT|MSG_NOSIGNAL,
@@ -104,9 +104,20 @@ static void audio_route(int headphones) {
         char name[64];
         if (snd_mixer_selem_get_enum_item_name(route, i, sizeof(name), name) == 0 && !strcmp(name, wanted)) {
             unsigned current;
-            if (snd_mixer_selem_get_enum_item(route, SND_MIXER_SCHN_FRONT_LEFT, &current) < 0 ||
-                current != (unsigned)i)
-                snd_mixer_selem_set_enum_item(route, SND_MIXER_SCHN_FRONT_LEFT, i);
+            if (snd_mixer_selem_get_enum_item(route, SND_MIXER_SCHN_FRONT_LEFT, &current) == 0 &&
+                current == (unsigned)i) break;
+
+            // RK817 writes a route-specific default into the DAC during this
+            // operation. Preserve the current level, including mute.
+            long gain;
+            const int preserve = (rk817_device || rg552_device) && volume && volume_max > volume_min &&
+                snd_mixer_handle_events(mixer) >= 0 &&
+                snd_mixer_selem_get_playback_volume(volume, SND_MIXER_SCHN_FRONT_LEFT, &gain) == 0;
+            if (snd_mixer_selem_set_enum_item(route, SND_MIXER_SCHN_FRONT_LEFT, i) >= 0 && preserve) {
+                if (gain < volume_min) gain = volume_min;
+                if (gain > volume_max) gain = volume_max;
+                snd_mixer_selem_set_playback_volume_all(volume, gain);
+            }
             break;
         }
     }
@@ -114,38 +125,63 @@ static void audio_route(int headphones) {
 static void save_volume(void) {
     volume_save_after=0;
     long gain;
-    if(!volume || volume_max<=volume_min ||
+    if(!volume || volume_max<=volume_min || snd_mixer_handle_events(mixer)<0 ||
        snd_mixer_selem_get_playback_volume(volume,SND_MIXER_SCHN_FRONT_LEFT,&gain)<0)return;
     const int range=(int)(volume_max-volume_min);
-    if((gain>volume_min && bounded_state_save(audio_audible_state,(int)(gain-volume_min),1,range)<0) ||
-       bounded_state_save(audio_master_state,volume_percent(gain),0,100)<0)
-        fprintf(stderr,"Cannot persist audio volume\n");
+    int failed=bounded_state_save(audio_master_state,volume_percent(gain),0,100)<0;
+    if(gain>volume_min && bounded_state_save(audio_audible_state,(int)(gain-volume_min),1,range)<0)failed=1;
+    if(failed)fprintf(stderr,"Cannot persist audio volume\n");
+}
+static void close_audio(void) {
+    if (mixer) snd_mixer_close(mixer);
+    mixer = NULL;
+    route = NULL;
+    volume = NULL;
 }
 static void init_audio(void) {
     if (snd_mixer_open(&mixer, 0) < 0) return;
     if (snd_mixer_attach(mixer, "default") < 0 || snd_mixer_selem_register(mixer, NULL, NULL) < 0 || snd_mixer_load(mixer) < 0) {
-        snd_mixer_close(mixer); mixer = NULL; return;
+        close_audio();
+        return;
+    }
+    const int dac_device = rk817_device || rg552_device;
+    const char *names[] = {dac_device ? "DAC" : "Playback", "Master", "Headphone", "Speaker", "PCM"};
+    const size_t count = dac_device ? sizeof(names)/sizeof(names[0]) : 1;
+    for (size_t i = 0; i < count && !volume; ++i) {
+        for (snd_mixer_elem_t *e = snd_mixer_first_elem(mixer); e; e = snd_mixer_elem_next(e)) {
+            if (snd_mixer_selem_is_active(e) && snd_mixer_selem_has_playback_volume(e) &&
+                !strcmp(snd_mixer_selem_get_name(e), names[i])) {
+                volume = e;
+                break;
+            }
+        }
     }
     for (snd_mixer_elem_t *e = snd_mixer_first_elem(mixer); e; e = snd_mixer_elem_next(e)) {
-        if (snd_mixer_selem_has_playback_volume(e) &&
-            !strcmp(snd_mixer_selem_get_name(e), rg353_device ? "DAC" : "Playback")) volume = e;
         if (!strcmp(snd_mixer_selem_get_name(e), "Playback Path")) route = e;
     }
-    // Powering a codec path can reset its DAC gain; apply volume afterwards.
-    audio_route(headphones);
-    if (volume) {
-        snd_mixer_selem_get_playback_volume_range(volume, &volume_min, &volume_max);
-        // RK817 advertises 255 but its setter rejects values above 252.
-        if (rg353_device && volume_max == 255) volume_max = 252;
-        const long range = volume_max-volume_min;
-        const int master=bounded_state_load(audio_master_state,0,100);
-        long level=(range*(master>=0?master:90)+50)/100;
-        if(master<0){
-            const int remembered=bounded_state_load(audio_audible_state,1,(int)range);
-            if(remembered>0)level=remembered;
-        }
-        snd_mixer_selem_set_playback_volume_all(volume, volume_min + level);
+    if (!volume) {
+        audio_route(headphones);
+        close_audio(); // ALSA can register the controls after the device unit starts.
+        return;
     }
+    volume_min = volume_max = 0;
+    audio_route(headphones);
+    snd_mixer_selem_get_playback_volume_range(volume, &volume_min, &volume_max);
+    if (rk817_device && volume_max == 255 && !strcmp(snd_mixer_selem_get_name(volume), "DAC"))
+        volume_max = 252;
+    const long range = volume_max-volume_min;
+    if (range <= 0) {
+        close_audio();
+        return;
+    }
+    const int master=bounded_state_load(audio_master_state,0,100);
+    long level=(range*(master>=0?master:90)+50)/100;
+    if(master<0){
+        const int remembered=bounded_state_load(audio_audible_state,1,(int)range);
+        if(remembered>0)level=remembered;
+    }
+    if (snd_mixer_selem_set_playback_volume_all(volume, volume_min + level) < 0)
+        close_audio();
 }
 static void adjust(int direction) {
     if (fn_pressed) {
@@ -159,13 +195,17 @@ static void adjust(int direction) {
         long value = volume_min;
         snd_mixer_handle_events(mixer);
         if (snd_mixer_selem_get_playback_volume(volume, SND_MIXER_SCHN_FRONT_LEFT, &value) < 0) return;
+        if ((direction < 0 && value <= volume_min) || (direction > 0 && value >= volume_max)) {
+            publish_volume(value, 1);
+            return;
+        }
         value += direction*((volume_max-volume_min)/50+1);
         if (value < volume_min) value = volume_min;
         if (value > volume_max) value = volume_max;
         if (snd_mixer_selem_set_playback_volume_all(volume, value) == 0) {
             snd_mixer_handle_events(mixer);
             if (snd_mixer_selem_get_playback_volume(volume, SND_MIXER_SCHN_FRONT_LEFT, &value) == 0) {
-                publish_volume(value);
+                publish_volume(value, 0);
                 volume_save_after=milliseconds()+350;
             }
         }
@@ -188,7 +228,8 @@ static int inputs(struct pollfd *fds) {
         const int osh_controller = (wheel_device || vertical_device) &&
             !strcmp(name, "OpenSimHardware OSH PB Controller");
         if (strstr(name, "rg351") || strstr(name, "GO-Super") || osh_controller ||
-            (rg353_device && !strcmp(name, "gpio-keys")) ||
+            (rk817_device && !strcmp(name, "gpio-keys")) ||
+            (rg552_device && !strcmp(name, "volume-keys")) ||
             (sw & (1UL << SW_HEADPHONE_INSERT))) {
             fds[count++] = (struct pollfd){.fd=fd, .events=POLLIN};
             fprintf(stderr, "Monitoring %s (%s)\n", path, name);
@@ -232,8 +273,9 @@ int main(void) {
         wheel_device=!strcmp(name,"Anbernic RG351P") || !strcmp(name,"Anbernic RG351M");
         vertical_device=!strcmp(name,"Anbernic RG351V");
         rg35_device=!strcmp(name,"Anbernic RG35");
-        rg353_device=!strcmp(name,"Anbernic RG353M") || !strcmp(name,"Anbernic RG353P") ||
-                     !strcmp(name,"Anbernic RG353V");
+        rk817_device=!strcmp(name,"Anbernic RG353M") || !strcmp(name,"Anbernic RG353P") ||
+                     !strcmp(name,"Anbernic RG353V") || !strcmp(name,"Anbernic RG503");
+        rg552_device=!strcmp(name,"Anbernic RG552");
         d007_device=!strcmp(name,"SZDiiER D007 Plus");
     }
     if(d007_device){

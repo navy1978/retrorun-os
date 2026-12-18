@@ -1638,27 +1638,7 @@ for BOOT_STEP in \
     check_update \
     prepare_sysroot
 do
-  if [ "$BOOT_STEP" = mount_games ] && [ -e /dev/.retrorun-normal-boot ]; then
-    (
-      ticks=0
-      while [ ! -e /dev/.retrorun-storage-drawn ]; do
-        usleep 250000
-        [ ! -e /dev/.retrorun-storage-drawn ] || break
-        ticks=$((ticks + 1))
-        if [ "$ticks" -eq 4 ]; then
-          draw_normal_boot 35 "Preparing game storage..."
-          ticks=0
-        fi
-      done
-    ) &
-    storage_watcher=$!
-    mount_games
-    : > /dev/.retrorun-storage-drawn
-    wait "$storage_watcher"
-    rm -f /dev/.retrorun-storage-drawn
-  else
-    $BOOT_STEP
-  fi
+  $BOOT_STEP
   case "$BOOT_STEP" in
     mount_games) draw_normal_boot 65 "Checking for updates..." ;;
     check_update) draw_normal_boot 85 "Preparing system services..." ;;

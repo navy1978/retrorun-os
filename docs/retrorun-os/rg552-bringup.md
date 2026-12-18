@@ -9,8 +9,15 @@ make toolchain-RK3399
 make rg552-boot
 ```
 
-The current release matrix remains on RK3326. Before enabling a full RG552
-image, build and audit its cores, verify the boot partition and GAMES layout,
-then test SD boot, panel, controls, audio and updates on an RG552.
+The SD preview has been tested on an RG552, including the launcher and
+IPTV with Rockchip hardware decoding and software fallback. R9 seeds
+`media` in the GAMES exFAT partition before flashing. The
+[`post-flash.sh`](../../tools/rg552-preview/post-flash.sh) hook on the
+preview boot partition recreates missing `media` and `update` directories
+on the selected SD card. The preview uses the tested AmberELEC boot stack
+with internal eMMC excluded from the Linux DTB.
+
+The release workflow still builds RK3326 images. A regular RG552 release
+needs a reproducible image build, a core audit and update validation.
 
 [AmberELEC RG552 profile](https://github.com/AmberELEC/AmberELEC/tree/66feb7579b600ed1bd38802b98d5b2521008d8b7/projects/Rockchip/devices/RG552)

@@ -97,8 +97,8 @@ if [ -e /storage/.retrorun-storage-layout ] || [ -e /storage/.please_resize_me ]
   done
 else
   mkdir -p /storage/bios /storage/saves /storage/screenshots
-  # The RG353 SD preview mounts GAMES directly, without the storage-layout marker.
-  if grep -Fqx 'target=RG353' /usr/share/retrorun-os/image-info &&
+  # The RK3566 SD previews mount GAMES directly without the storage-layout marker.
+  if grep -Eq '^target=(RG353|RG503)$' /usr/share/retrorun-os/image-info &&
      awk '$2 == "/storage/roms" && $4 ~ /(^|,)rw(,|$)/ { found=1 } END { exit !found }' /proc/mounts &&
      [ ! -e /storage/roms/update ] && [ ! -L /storage/roms/update ]; then
     mkdir -p /storage/roms/update

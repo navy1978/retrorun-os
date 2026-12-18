@@ -96,7 +96,10 @@ static int framebuffer(void) {
     if (ioctl(fd,FBIOGET_FSCREENINFO,&fixed) || ioctl(fd,FBIOGET_VSCREENINFO,&var) ||
         fixed.type!=FB_TYPE_PACKED_PIXELS ||
         (fixed.visual!=FB_VISUAL_TRUECOLOR && fixed.visual!=FB_VISUAL_DIRECTCOLOR) ||
-        (var.bits_per_pixel!=16 && var.bits_per_pixel!=32) || !((var.xres==640 && var.yres==480) || (var.xres==320 && var.yres==480)) ||
+        (var.bits_per_pixel!=16 && var.bits_per_pixel!=32) ||
+        !((var.xres==640 && var.yres==480) || (var.xres==320 && var.yres==480) ||
+          (var.xres==960 && var.yres==544) ||
+          (var.xres==1152 && var.yres==1920) || (var.xres==1920 && var.yres==1152)) ||
         !fixed.smem_len || fixed.smem_len>64u*1024u*1024u ||
         fixed.line_length<var.xres*(var.bits_per_pixel/8) ||
         (uint64_t)fixed.line_length*var.yres>fixed.smem_len) { close(fd); return 0; }
@@ -115,7 +118,20 @@ static int framebuffer(void) {
              * matching AmberELEC fbcon and SDL KMSDRM orientation. */
             unsigned sx=var.xres==320?canvas_width-1-y*canvas_width/var.yres:x;
             unsigned sy=var.xres==320?x*canvas_height/var.xres:y;
-            uint32_t rgb=canvas[sy*canvas_width+sx];
+            uint32_t rgb=0x080808;
+            if (var.xres==960 || var.xres>=1152) {
+                // Fit wide panels without stretching. The RG552 framebuffer
+                // can be native portrait even though the UI is landscape.
+                const int rotated=var.xres==1152;
+                const unsigned output_width=rotated?var.yres:var.xres;
+                const unsigned output_height=rotated?var.xres:var.yres;
+                const unsigned dx=rotated?output_width-1-y:x;
+                const unsigned dy=rotated?x:y;
+                const unsigned width=canvas_width*output_height/canvas_height;
+                const unsigned left=(output_width-width)/2;
+                if (dx>=left && dx<left+width)
+                    rgb=canvas[(dy*canvas_height/output_height)*canvas_width+(dx-left)*canvas_width/width];
+            } else rgb=canvas[sy*canvas_width+sx];
             uint32_t packed=channel((rgb>>16)&255,var.red)|channel((rgb>>8)&255,var.green)|
                             channel(rgb&255,var.blue)|channel(255,var.transp);
             memcpy(pixels+page+(size_t)y*fixed.line_length+x*bytes,&packed,bytes);
@@ -187,11 +203,13 @@ static int boot_status(const char *root,const char *output,const char *value,con
     snprintf(progress,sizeof progress,"%s progress: %ld%%",updating?"Update":"Startup",percent);
     text(left,compact?237:334,progress,1,white);
     const char *clock_root=output?root:"";
-    const double now=read_seconds(clock_root,"/proc/uptime");
-    const double started=updating?read_seconds(clock_root,"/dev/.retrorun-update-start"):0;
-    if (started>=0 && now>=started) {
-        snprintf(progress,sizeof progress,"Elapsed: %lu s",(unsigned long)(now-started));
-        text(left,compact?257:368,progress,1,gray);
+    if (updating) {
+        const double now=read_seconds(clock_root,"/proc/uptime");
+        const double started=read_seconds(clock_root,"/dev/.retrorun-update-start");
+        if (started>=0 && now>=started) {
+            snprintf(progress,sizeof progress,"Elapsed: %lu s",(unsigned long)(now-started));
+            text(left,compact?257:368,progress,1,gray);
+        }
     }
     if (updating) text(left,compact?282:414,"Keep power connected during the update.",1,gray);
     else {

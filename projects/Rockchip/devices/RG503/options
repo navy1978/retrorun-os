@@ -37,7 +37,7 @@
     OPENGLES="libmali"
 
   # kernel serial console
-    EXTRA_CMDLINE="console=ttyS2,1500000 console=tty0 net.ifnames=0 fbcon=rotate:0 vt.global_cursor_default=0 ssh consoleblank=0 systemd.show_status=0 loglevel=0 panic=20"
+    EXTRA_CMDLINE="console=ttyS2,1500000 net.ifnames=0 fbcon=rotate:0 vt.global_cursor_default=0 ssh consoleblank=0 systemd.show_status=0 loglevel=0 panic=20"
 
     LINUX="RG503"
     UBOOT_SYSTEM="rg503"

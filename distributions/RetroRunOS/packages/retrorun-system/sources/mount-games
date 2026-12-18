@@ -17,7 +17,7 @@ retrorun_select_games() {
     rr_model=$(tr -d '\000' < /proc/device-tree/model)
   fi
   case "$rr_model" in
-    "Anbernic RG353M"|"Anbernic RG353P"|"Anbernic RG353V")
+    "Anbernic RG353M"|"Anbernic RG353P"|"Anbernic RG353V"|"Anbernic RG503")
       case "$rr_storage" in /dev/mmcblk[0-9]p4) rr_disk=${rr_storage%p4};; *) return 1;; esac
       [ "$rr_flash" = "${rr_disk}p3" ] || return 1
       [ "$(cat "/sys/class/block/${rr_disk##*/}/device/type" 2>/dev/null)" = SD ] || return 1
@@ -27,6 +27,9 @@ retrorun_select_games() {
       case "$rr_storage" in /dev/mmcblk[0-9]p2) rr_disk=${rr_storage%p2};; *) return 1;; esac
       [ "$rr_flash" = "${rr_disk}p1" ] || return 1
       rr_games_partition=3
+      if [ "$rr_model" = "Anbernic RG552" ]; then
+        [ "$(cat "/sys/class/block/${rr_disk##*/}/device/type" 2>/dev/null)" = SD ] || return 1
+      fi
       ;;
   esac
 
@@ -85,6 +88,13 @@ mount_retrorun_games() {
   esac
   mount -t "$rr_type" -o "$rr_options" "$rr_games" /storage/roms || return 1
   retrorun_games_mounted || return 1
+  # The updater runs before userconfig.service. Create the inbox as soon as
+  # the selected writable games volume has been verified.
+  for directory in update media; do
+    if [ ! -e "/storage/roms/$directory" ] && [ ! -L "/storage/roms/$directory" ]; then
+      mkdir "/storage/roms/$directory" || printf 'Could not create GAMES/%s\n' "$directory" >&2
+    fi
+  done
   return 0
 }
 

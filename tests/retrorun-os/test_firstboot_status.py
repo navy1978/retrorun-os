@@ -117,7 +117,7 @@ class FirstbootStatusTests(unittest.TestCase):
         pixels=self.output.read_bytes().split(b'255\n',1)[1]
         self.assertEqual(pixels[(310*640+610)*3:(310*640+610)*3+3],bytes.fromhex('eeeeee'))
 
-    def test_elapsed_uses_uptime_for_boot_and_its_own_origin_for_updates(self):
+    def test_elapsed_counts_only_during_updates(self):
         (self.fixture/'dev').mkdir()
         uptime=self.fixture/'proc/uptime'
         started=self.fixture/'dev/.retrorun-update-start'
@@ -129,8 +129,10 @@ class FirstbootStatusTests(unittest.TestCase):
         uptime.write_text('18.00 0.00\n')
         started.write_text('15.00\n')
         update=timer('--update')
-        self.assertNotEqual(update,timer('--boot'))
+        boot=timer('--boot')
+        self.assertNotEqual(update,boot)
         uptime.write_text('28.00 0.00\n')
+        self.assertEqual(boot,timer('--boot'))
         self.assertNotEqual(update,timer('--update'))
         started.write_text('25.00\n')
         self.assertEqual(update,timer('--update'))

@@ -84,6 +84,26 @@ class StorageSetupTests(unittest.TestCase):
         self.run_setup()
         self.assertTrue(update.is_dir())
 
+    def test_rg503_gpt_uses_games_on_the_boot_sd(self):
+        (self.root/'model').write_text('Anbernic RG503')
+        dev=self.root/'dev'
+        (dev/'mmcblk0p5').touch()
+        card=self.root/'sys/mmcblk0/device'
+        card.mkdir(parents=True)
+        (card/'type').write_text('SD')
+        self.mounts.write_text(
+            f'{dev}/mmcblk0p3 {self.flash} vfat ro 0 0\n'
+            f'{dev}/mmcblk0p4 {self.storage} ext4 rw 0 0\n'
+            f'{dev}/mmcblk0p5 {self.storage}/roms exfat rw 0 0\n'
+        )
+        self.new_layout(mounted=False)
+        self.assertEqual(subprocess.run(['sh',str(self.ready)],check=False).returncode,0)
+        self.image_info.write_text("target=RG503\n")
+        self.run_setup()
+        self.assertTrue((self.storage/'roms/update').is_dir())
+        (card/'type').write_text('MMC')
+        self.assertNotEqual(subprocess.run(['sh',str(self.ready)],check=False).returncode,0)
+
     def test_existing_scripts_file_is_preserved_without_blocking_boot(self):
         self.new_layout();scripts=self.storage/'roms/scripts';scripts.parent.mkdir();scripts.write_bytes(b'user file')
         self.run_setup();self.assertEqual(scripts.read_bytes(),b'user file')

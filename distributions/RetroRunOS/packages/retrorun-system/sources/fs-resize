@@ -93,6 +93,10 @@ report 75 "Checking GAMES filesystem" "Verifying that user storage can be mounte
 save_phase formatted
 mkdir -p /storage/roms
 mount -t exfat -o rw,noatime,nodev,nosuid,exec,fmask=0022,dmask=0022 "$games" /storage/roms
+if ! mkdir -p /storage/roms/media; then
+  umount /storage/roms
+  refuse 'could not create GAMES/media'
+fi
 umount /storage/roms
 # Remove the trigger first: a leftover phase file is harmless after a power cut.
 rm "$marker"
