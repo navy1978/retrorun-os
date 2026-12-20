@@ -1,0 +1,28 @@
+--- a/src/input/input.cpp
++++ b/src/input/input.cpp
+@@ -1474,8 +1474,8 @@
+             else if (configured->second == "257")
+                 controller = RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 0);
+         }
+-        bind(RETRO_DEVICE_ID_JOYPAD_Y, face.a);
+-        bind(RETRO_DEVICE_ID_JOYPAD_B, face.b);
++        bind(RETRO_DEVICE_ID_JOYPAD_Y, face.b);
++        bind(RETRO_DEVICE_ID_JOYPAD_B, face.a);
+         bind(RETRO_DEVICE_ID_JOYPAD_A, face.c);
+         bind(RETRO_DEVICE_ID_JOYPAD_L, face.x);
+         bind(RETRO_DEVICE_ID_JOYPAD_X, face.y);
+--- a/src/input/rumble.cpp
++++ b/src/input/rumble.cpp
+@@ -188,6 +188,12 @@
+     rumble_effect.id =  rumble_id;
+     rumble_effect.u.rumble.strong_magnitude = rumble_strong;
+     rumble_effect.u.rumble.weak_magnitude = rumble_weak;
++    if (isRGARCD()) {
++        // The BSP's single PWM actuator reads only the strong channel.
++        rumble_effect.u.rumble.strong_magnitude = std::max(rumble_strong, rumble_weak);
++        rumble_effect.u.rumble.weak_magnitude = 0;
++        rumble_effect.replay.length = 1000;
++    }
+ 
+     if (ioctl(rumble_fd, EVIOCSFF, &rumble_effect) == -1)
+     {

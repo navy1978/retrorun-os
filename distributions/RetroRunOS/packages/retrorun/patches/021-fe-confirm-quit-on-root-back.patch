@@ -1,0 +1,84 @@
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -1380,7 +1380,7 @@
+         itemsInfo.emplace_back(
+             "Flycast catalog", &menuInfoFlycastCatalog, fake);
+ 
+-    MenuItem menuItem_q = MenuItem("Are you sure?", [](int button) {
++    MenuItem menuItem_q = MenuItem("Quit game?", [](int button) {
+         if (button == A_BUTTON) { isRunning = false; }
+     });
+     menuItem_q.setQuitItem();
+@@ -1399,6 +1399,7 @@
+         MenuItem("Quit", &menuInfoQuit, fake)};
+     Menu menu = Menu("Main Menu", items);
+     menuManager.setCurrentMenu(&menu);
++    menuManager.setRootBackMenu(&menuInfoQuit);
+ 
+     // --- Main loop ---
+ 
+--- a/src/menu/menu_manager.cpp
++++ b/src/menu/menu_manager.cpp
+@@ -185,7 +185,7 @@
+                 {
+                     mi.execute(A_BUTTON);
+                 }
+-                if (mi.isQuestion())
++                if (mi.isQuestion() || quit == 0)
+                 {
+                     // we go back to the main menu
+                     if (!queueMenus.empty())
+@@ -225,6 +225,8 @@
+                 }
+                 currentMenu_ = mi.getMenu();
+                 currentMenu_->resetSelected();
++                if (currentMenu_ == rootBackMenu_)
++                    currentMenu_->getItems().front().setValue(0);
+             }
+             else
+             {
+@@ -239,6 +241,13 @@
+                 Menu *prevMenu = queueMenus.top();
+                 queueMenus.pop();
+                 currentMenu_ = prevMenu;
++            }
++            else if (currentMenu_ == rootMenu_ && rootBackMenu_ != nullptr)
++            {
++                queueMenus.push(rootMenu_);
++                currentMenu_ = rootBackMenu_;
++                currentMenu_->resetSelected();
++                currentMenu_->getItems().front().setValue(0);
+             }
+         }
+     }
+@@ -256,6 +265,12 @@
+     currentMenu_ = menu;
+     if (rootMenu_ == nullptr)
+         rootMenu_ = menu;
++}
++
++void MenuManager::setRootBackMenu(Menu* menu)
++{
++    std::lock_guard<std::mutex> lock(current_menu_mutex_);
++    rootBackMenu_ = menu;
+ }
+ 
+ void MenuManager::beginSession()
+--- a/src/menu/menu_manager.h
++++ b/src/menu/menu_manager.h
+@@ -38,6 +38,7 @@
+     void handle_input_credits(int buttonPressed);
+     Menu& getCurrentMenu();
+     void setCurrentMenu(Menu* menu);
++    void setRootBackMenu(Menu* menu);
+     Menu& getPreviousMenu();
+     void setPreviousMenu(Menu* menu);
+     void resetMenu();
+@@ -48,6 +49,7 @@
+     Menu* currentMenu_ = nullptr;
+     Menu* previousMenu_ = nullptr;
+     Menu* rootMenu_ = nullptr;
++    Menu* rootBackMenu_ = nullptr;
+     std::stack<Menu*> queueMenus;
+     //std::queue<int> queueItems;
+     std::mutex current_menu_mutex_;

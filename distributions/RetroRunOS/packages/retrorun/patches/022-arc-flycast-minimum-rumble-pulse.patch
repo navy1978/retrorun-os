@@ -1,0 +1,67 @@
+--- a/src/input/rumble.cpp
++++ b/src/input/rumble.cpp
+@@ -20,6 +20,7 @@
+ #include "rumble.h"
+ #include "globals.h"
+ #include "platform.h"
++#include <chrono>
+ 
+ #if defined(__linux__)
+ #include <algorithm>
+@@ -83,6 +84,9 @@
+ 
+     static uint16_t rumble_strong = 0;
+     static uint16_t rumble_weak = 0;
++#ifdef RR_PLATFORM_GO2
++    const bool wasActive = rumble_strong || rumble_weak;
++#endif
+     if (effect == RETRO_RUMBLE_STRONG)
+         rumble_strong = strength;
+     else if (effect == RETRO_RUMBLE_WEAK)
+@@ -158,8 +162,33 @@
+         }
+     }
+ 
++    uint16_t driveStrong = rumble_strong;
++    unsigned arcReplayMs = 1000;
++    if (isRGARCD() && (isFlycast() || isFlycast2021())) {
++        // On this motor, very short Flycast pulses can end before spin-up.
++        // Re-arm the same evdev effect for the remainder of the minimum;
++        // the kernel stops it even if the core does not call us again.
++        using Clock = std::chrono::steady_clock;
++        constexpr auto minimum = std::chrono::milliseconds(150);
++        static Clock::time_point started;
++        static bool stopScheduled = false;
++        const auto now = Clock::now();
++        if (rumble_strong || rumble_weak) {
++            if (!wasActive)
++                started = now;
++            stopScheduled = false;
++        } else if (rumble_id >= 0 && now - started < minimum) {
++            if (stopScheduled)
++                return true;
++            driveStrong = rumble_effect.u.rumble.strong_magnitude;
++            arcReplayMs = static_cast<unsigned>(
++                std::chrono::ceil<std::chrono::milliseconds>(minimum - (now - started)).count());
++            stopScheduled = true;
++        }
++    }
++
+     // A core can stop one motor while the other is still active.
+-    if (rumble_strong == 0 && rumble_weak == 0)
++    if (driveStrong == 0 && rumble_weak == 0)
+     {
+         if (rumble_id >= 0)
+         {
+@@ -190,9 +219,9 @@
+     rumble_effect.u.rumble.weak_magnitude = rumble_weak;
+     if (isRGARCD()) {
+         // The BSP's single PWM actuator reads only the strong channel.
+-        rumble_effect.u.rumble.strong_magnitude = std::max(rumble_strong, rumble_weak);
++        rumble_effect.u.rumble.strong_magnitude = std::max(driveStrong, rumble_weak);
+         rumble_effect.u.rumble.weak_magnitude = 0;
+-        rumble_effect.replay.length = 1000;
++        rumble_effect.replay.length = arcReplayMs;
+     }
+ 
+     if (ioctl(rumble_fd, EVIOCSFF, &rumble_effect) == -1)

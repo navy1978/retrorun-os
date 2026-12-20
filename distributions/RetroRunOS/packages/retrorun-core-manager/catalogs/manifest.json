@@ -40,8 +40,8 @@
     },
     "genesis_plus_gx_libretro.so": {
       "core_sha256": "93185e921106a16528d98b0fdf5607cb9fecba0c514d3c824c33b97f9405213c",
-      "catalog_sha256": "7afafa49436cd2516710de3f8430d3a5f42114f6d2141434299f130274ee6427",
-      "options": 62,
+      "catalog_sha256": "3b1e2d2d885ca3d7c525b723ebedb0086aea68a8d7f0c84b3c9fa46ac1e23f43",
+      "options": 63,
       "library": "Genesis Plus GX",
       "version": "v1.7.4 363f640f",
       "device_sha256": {
@@ -64,8 +64,8 @@
     },
     "pcsx_rearmed_libretro.so": {
       "core_sha256": "3dd6d435fb3987eaaa2d57975596f3074d57917a2d38149e5bdf743037a6b117",
-      "catalog_sha256": "247ba7b755805fd36a2075845436ace50fb52ed22f265070ad821432d35e8e66",
-      "options": 59,
+      "catalog_sha256": "8c33589a1d6259c1d63555dfc21a06bc2fe75d319803c00c9c2ed9c4093598c6",
+      "options": 60,
       "library": "PCSX-ReARMed",
       "version": "r26da2cb8ecd17fd0932ab6d94774c0522beebce6e3",
       "device_sha256": {
@@ -236,7 +236,7 @@
     },
     "mame2003_plus_libretro.so": {
       "core_sha256": "361ad6929c649d458dd83177a5d3a38514916cabffbbc0292daa3d3fab5bfe05",
-      "catalog_sha256": "d30895f7f41ea226c4909206750cc4742e51777eb83494a64e74785446142fb7",
+      "catalog_sha256": "5b123467d9d4bfee1e6cd8e65cd693f369ed8245115c1b8605391ab7074e8c22",
       "options": 38,
       "library": "MAME 2003-Plus",
       "version": " 363f640f",

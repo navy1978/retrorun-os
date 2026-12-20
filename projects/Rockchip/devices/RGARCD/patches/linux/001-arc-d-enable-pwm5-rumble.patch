@@ -1,0 +1,26 @@
+--- a/arch/arm64/boot/dts/rockchip/rk3566-arc-d.dts
++++ b/arch/arm64/boot/dts/rockchip/rk3566-arc-d.dts
+@@ -11,6 +11,7 @@
+ 		/* Match the native RG ARC joypad expected by the UOS mappings. */
+ 		compatible = "singleadc-joypad";
+ 		joypad-name = "rg_arc_joypad";
++		pwms = <&pwm5 0 10000 0>;
+ 		joypad-product = <0x0a2c>;
+ 		joypad-revision = <0x0100>;
+ 		hw_info = <0x05>;
+@@ -142,13 +143,13 @@
+ 	};
+ };
+ 
+-/* ARC has digital controls and no sticks or rumble motor. */
++/* Use the ARC-specific joypad in place of the inherited analog pad. */
+ 	&joypad {
+ 	status = "disabled";
+ };
+ 
+ &pwm5 {
+-	status = "disabled";
++	status = "okay";
+ };
+ 
+ &backlight {

@@ -1,5 +1,9 @@
 <?xml version="1.0"?>
 <coreOptions core="pcsx_rearmed_libretro.so" bytes="1857136" modified="1792648577000000000" library="PCSX-ReARMed" version="r26da2cb8ecd17fd0932ab6d94774c0522beebce6e3">
+	<option key="pcsx_rearmed_port1_controller" label="Player 1 Controller" default="dualshock" description="Selects the libretro controller type on next launch.">
+		<value id="dualshock" label="DualShock" />
+		<value id="standard" label="Standard Digital Pad" />
+	</option>
 	<option key="pcsx_rearmed_region" label="Region" default="auto">
 		<value id="auto" label="Auto" />
 		<value id="NTSC" label="NTSC" />

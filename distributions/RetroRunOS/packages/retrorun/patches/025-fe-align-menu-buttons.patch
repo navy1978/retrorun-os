@@ -1,0 +1,96 @@
+--- a/src/input/input.cpp
++++ b/src/input/input.cpp
+@@ -1,4 +1,5 @@
+ #include <filesystem>
++#include "config.h"
+ #include <optional>
+ #include "diagnostics/input_trace.h"
+ #include <atomic>
+@@ -560,11 +561,29 @@
+     has_right_analog = false;
+ }
+ 
++static rr_input_button_t menuFaceButton(bool confirm)
++{
++    static const bool retroRunOs = std::filesystem::is_regular_file(
++        "/usr/share/retrorun-os/retrorun-version");
++    if (retroRunOs) {
++        confirm ^= configValueIsTrue("retrorun_swap_menu_ab");
++#ifndef RR_PLATFORM_SDL
++        // The factory ARC SDL mapping assigns BTN_EAST to confirm and
++        // BTN_WEST to back. GO2 uses the printed labels for gameplay.
++        if (isRGARCD())
++            return confirm ? RRInputButton_A : RRInputButton_Y;
++#endif
++    }
++    return confirm ? aButton : bButton;
++}
++
+ void manageCredits(){
++const auto confirm = menuFaceButton(true);
++const auto back = menuFaceButton(false);
+ setCreditsAccelerated(
+-    rr_input_state_button_get(gamepadState, aButton) == RRButtonState_Pressed);
+-if (rr_input_state_button_get(gamepadState, bButton) == RRButtonState_Pressed &&
+-    rr_input_state_button_get(prevGamepadState, bButton) == RRButtonState_Released)
++    rr_input_state_button_get(gamepadState, confirm) == RRButtonState_Pressed);
++if (rr_input_state_button_get(gamepadState, back) == RRButtonState_Pressed &&
++    rr_input_state_button_get(prevGamepadState, back) == RRButtonState_Released)
+     {
+         menuManager.handle_input_credits(B_BUTTON);
+     }
+@@ -639,8 +658,8 @@
+         return false;
+     };
+ 
+-    if (pressed_edge(bButton)) { menuManager.handle_input(B_BUTTON); return; }
+-    if (pressed_edge(aButton)) { menuManager.handle_input(A_BUTTON); return; }
++    if (pressed_edge(menuFaceButton(false))) { menuManager.handle_input(B_BUTTON); return; }
++    if (pressed_edge(menuFaceButton(true))) { menuManager.handle_input(A_BUTTON); return; }
+     if (direction_trigger(upButton, up_repeat)) menuManager.handle_input(UP);
+     if (direction_trigger(downButton, down_repeat)) menuManager.handle_input(DOWN);
+     if (direction_trigger(leftButton, left_repeat)) menuManager.handle_input(LEFT);
+@@ -848,8 +867,13 @@
+                       rr_input_state_button_get(prevGamepadState, leftButton) == RRButtonState_Released;
+ const bool rightEdge = rr_input_state_button_get(gamepadState, rightButton) == RRButtonState_Pressed &&
+                        rr_input_state_button_get(prevGamepadState, rightButton) == RRButtonState_Released;
+-const bool aEdge = isAPressed && rr_input_state_button_get(prevGamepadState, aButton) == RRButtonState_Released;
+-const bool bEdge = isBPressed && wasBReleased;
++const auto menuEdge = [](bool confirm) {
++    const auto button = menuFaceButton(confirm);
++    return rr_input_state_button_get(gamepadState, button) == RRButtonState_Pressed &&
++           rr_input_state_button_get(prevGamepadState, button) == RRButtonState_Released;
++};
++const bool aEdge = menuEdge(true);
++const bool bEdge = menuEdge(false);
+ const bool xEdge = isXPressed && rr_input_state_button_get(prevGamepadState, xButton) == RRButtonState_Released;
+ 
+ if (rr_keyboard_virtual_visible()) {
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -1121,6 +1121,14 @@
+         MenuItem("Analog to digital", getAnalogToDigitalSetting,
+                  setAnalogToDigitalSetting, "analog-to-digital"),
+         MenuItem("Swap triggers", getSwapTriggers, setSwapTriggers, "bool"),
++        MenuItem("Swap menu A/B",
++                 [] { return int(configValueIsTrue("retrorun_swap_menu_ab")); },
++                 [](int button) {
++                     if (button != LEFT && button != RIGHT) return;
++                     if (!persistConfigSetting("retrorun_swap_menu_ab",
++                             configValueIsTrue("retrorun_swap_menu_ab") ? "false" : "true"))
++                         logger.log(Logger::ERR, "Unable to save the menu A/B preference");
++                 }, "bool"),
+         MenuItem("Swap analog sticks", getSwapSticks, setSwapSticks, "bool"),
+         MenuItem("Alternative hotkeys", getAlternativeInputSetting,
+                  setAlternativeInputSetting, "bool"),
+--- a/src/config/config.cpp
++++ b/src/config/config.cpp
+@@ -526,7 +526,7 @@
+     if(!managedProfileSettings())return persistConfigFileSetting(activeConfigFile,setting,value);
+     // Account identity is global; retain legacy credential storage and never
+     // pass secrets through helper arguments or game/core preferences.
+-    if(setting=="retrorun_achievements_username" || setting=="retrorun_achievements_password" || setting=="retrorun_achievements_token"){
++    if(setting=="retrorun_swap_menu_ab" || setting=="retrorun_achievements_username" || setting=="retrorun_achievements_password" || setting=="retrorun_achievements_token"){
+         const auto base=conf_map.find("retrorun_profile_base");
+         return base!=conf_map.end() && !base->second.empty() && base->second.front()=='/' && persistConfigFileSetting(base->second,setting,value);
+     }

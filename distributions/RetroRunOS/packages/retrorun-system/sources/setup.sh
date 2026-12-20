@@ -17,6 +17,19 @@ for name in retrorun-launcher retrorun retrorun-os SDL-GameControllerDB; do
     [ -e "/storage/.config/$name/${file##*/}" ] || cp "$file" "/storage/.config/$name/"
   done
 done
+# ARC-D previews can have the previous factory file in persistent storage.
+# Replace an exact factory copy and preserve edited system configurations.
+systems_config=/storage/.config/retrorun-launcher/es_systems.cfg
+previous_default=/usr/share/retrorun-os/previous-dreamcast-default.sha256
+if [ -f "$previous_default" ] && [ -f "$systems_config" ] && [ ! -L "$systems_config" ] &&
+   printf '%s  %s\n' "$(cat "$previous_default")" "$systems_config" | sha256sum -cs; then
+  staged=$(mktemp "$systems_config.factory.XXXXXX")
+  if ! cat /usr/config/retrorun-launcher/es_systems.cfg > "$staged" ||
+     ! mv -f "$staged" "$systems_config"; then
+    rm -f "$staged"
+    exit 1
+  fi
+fi
 # Extend core defaults only; user runtime/device/account values stay untouched.
 if [ -f /usr/config/retrorun/retrorun.cfg ] && [ -f /storage/.config/retrorun/retrorun.cfg ] &&
    [ ! -L /storage/.config/retrorun/retrorun.cfg ]; then

@@ -6,6 +6,27 @@ fi
 export CFW_NAME=RetroRunOS
 export controlfolder=${RETRORUN_PM_HOME:-/storage/roms/ports/PortMaster}
 
+# Upstream's single-ADC probe can mistake the ARC-D for another handheld.
+if grep -qx 'DEVICE_NAME=RGARCD' /usr/share/retrorun-os/device.env; then
+  get_controls() {
+    export DEVICE=1900d6324b4800002c0a000000010000
+    export param_device=rg_arc
+    export HOTKEY=guide ANALOGSTICKS=0 LOWRES=N
+    local database=/storage/.config/SDL-GameControllerDB/gamecontrollerdb.txt
+    local launcher_database=/usr/config/SDL-GameControllerDB/gamecontrollerdb.txt
+    local launcher_mapping
+    launcher_mapping=$(grep -m1 "^$DEVICE," "$launcher_database")
+    if ! sdl_controllerconfig=$(grep -m1 "^$DEVICE," "$database" 2>/dev/null) ||
+       [ "$sdl_controllerconfig" = "$launcher_mapping" ]; then
+      database="${RETRORUN_PM_INTEGRATION:-/usr/lib/retrorun-portmaster}/arc-gamecontrollerdb.txt"
+      sdl_controllerconfig=$(grep -m1 "^$DEVICE," "$database") || return 1
+    fi
+    export SDL_GAMECONTROLLERCONFIG_FILE="$database"
+    export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
+  }
+  get_controls
+fi
+
 # The LÖVE runtime adds its own directory but also uses PortMaster's shared
 # architecture-specific libraries, such as libtheoradec.
 if [ "${RETRORUN_NATIVE_PORT:-}" = 1 ]; then

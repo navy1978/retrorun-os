@@ -11,7 +11,13 @@ configure_target() { :; }
 make_target() { :; }
 makeinstall_target() {
   mkdir -p "${INSTALL}/usr/config/retrorun-launcher" "${INSTALL}/usr/config/retrorun" "${INSTALL}/usr/config/retrorun-os" "${INSTALL}/usr/config/SDL-GameControllerDB" "${INSTALL}/usr/lib/retrorun-os" "${INSTALL}/usr/share/retrorun-os"
-  cp es_systems.cfg "${INSTALL}/usr/config/retrorun-launcher/"
+  "${TOOLCHAIN}/bin/python3" "${ROOT}/tools/generate-retrorun-systems.py" \
+    es_systems.cfg --factory-device "${DEVICE}" > "${INSTALL}/usr/config/retrorun-launcher/es_systems.cfg" \
+    || die "RetroRun OS factory system configuration generation failed"
+  if [ "${DEVICE}" = RGARCD ]; then
+    sha256sum es_systems.cfg | cut -d ' ' -f 1 \
+      > "${INSTALL}/usr/share/retrorun-os/previous-dreamcast-default.sha256"
+  fi
   cp retrorun-profiles.xml "${INSTALL}/usr/config/retrorun-launcher/"
   cp retrorun.cfg "${INSTALL}/usr/config/retrorun/"
   sed -i "s/^retrorun_device_name = .*/retrorun_device_name = ${DEVICE}/" "${INSTALL}/usr/config/retrorun/retrorun.cfg"

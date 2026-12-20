@@ -1,0 +1,96 @@
+--- a/src/input/input.cpp
++++ b/src/input/input.cpp
+@@ -1435,6 +1435,16 @@
+ }
+ }
+ 
++bool core_input_arc_megadrive(const char *content)
++{
++    if (!isRGARCD() || !content || coreName != "Genesis Plus GX")
++        return false;
++    const std::filesystem::path path(content);
++    const auto extension = path.extension();
++    return std::find(path.begin(), path.end(), "megadrive") != path.end() ||
++           extension == ".md" || extension == ".gen" || extension == ".smd";
++}
++
+ unsigned core_input_configure_content(const char *content)
+ {
+     if (!isRGARCD() || !content)
+@@ -1455,10 +1465,15 @@
+         bind(RETRO_DEVICE_ID_JOYPAD_X, face.a);
+         bind(RETRO_DEVICE_ID_JOYPAD_L, face.b);
+         bind(RETRO_DEVICE_ID_JOYPAD_R, face.c);
+-    } else if (coreName == "Genesis Plus GX" &&
+-               (inFolder("megadrive") || path.extension() == ".md" ||
+-                path.extension() == ".gen" || path.extension() == ".smd")) {
++    } else if (core_input_arc_megadrive(content)) {
+         controller = RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 1);
++        const auto configured = conf_map.find("genesis_plus_gx_port1_controller");
++        if (configured != conf_map.end()) {
++            if (configured->second == "1")
++                controller = RETRO_DEVICE_JOYPAD;
++            else if (configured->second == "257")
++                controller = RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 0);
++        }
+         bind(RETRO_DEVICE_ID_JOYPAD_Y, face.a);
+         bind(RETRO_DEVICE_ID_JOYPAD_B, face.b);
+         bind(RETRO_DEVICE_ID_JOYPAD_A, face.c);
+--- a/src/input/input.h
++++ b/src/input/input.h
+@@ -59,6 +59,7 @@
+ rr_input_state_t* input_gampad_current_get();
+ void core_input_poll(void);
+ void core_input_begin_frame(void);
++bool core_input_arc_megadrive(const char *content);
+ unsigned core_input_configure_content(const char *content);
+ void core_input_configure_early(bool enabled);
+ void core_input_poll_fallback(void);
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -893,7 +893,6 @@
+     const bool earlyThreadedN64=coreName=="Mupen64Plus-Next" &&
+         threadedN64!=conf_map.end() && threadedN64->second=="True" &&
+         (n64Rdp==conf_map.end() || n64Rdp->second=="gliden64");
+-    const unsigned controller = core_input_configure_content(opt_no_content ? nullptr : arg_rom);
+     core_input_configure_early(earlyThreadedN64);
+     core_load_game(opt_no_content?nullptr:arg_rom);
+     const std::string flycastFrameSkipping = flycastFrameSkippingMode();
+@@ -1039,12 +1038,13 @@
+     }
+ 
+     bool redrawInfo = true;
+-    unsigned portOneController = controller;
++    unsigned portOneController = core_input_configure_content(opt_no_content ? nullptr : arg_rom);
+     const auto psxController = conf_map.find("pcsx_rearmed_port1_controller");
+     if (coreName == "PCSX-ReARMed" && psxController != conf_map.end() &&
+         psxController->second == "dualshock")
+         portOneController = RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_ANALOG, 1);
+-    g_retro.retro_set_controller_port_device(0, portOneController);
++    deviceTypeSelected = portOneController;
++    g_retro.retro_set_controller_port_device(0, deviceTypeSelected);
+ 
+     if (isFlycast())
+     {
+--- a/src/menu_setup.cpp
++++ b/src/menu_setup.cpp
+@@ -734,6 +734,19 @@
+ 
+ std::function<void(int)> setDeviceType = [](int button)
+ {
++    if (core_input_arc_megadrive(arg_rom)) {
++        const int devices[] = {RETRO_DEVICE_JOYPAD,
++            RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 0),
++            RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 1)};
++        const auto current = std::find(std::begin(devices), std::end(devices), deviceTypeSelected);
++        if (current == std::end(devices) || (button != LEFT && button != RIGHT))
++            return;
++        const auto offset = current - std::begin(devices);
++        deviceTypeSelected = devices[(offset + (button == LEFT ? 2 : 1)) % 3];
++        g_retro.retro_set_controller_port_device(0, deviceTypeSelected);
++        persistConfigSetting("genesis_plus_gx_port1_controller", std::to_string(deviceTypeSelected));
++        return;
++    }
+     auto it = controllerMap.find(deviceTypeSelected);
+     if (it != controllerMap.end())
+     {
