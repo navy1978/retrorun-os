@@ -16,12 +16,12 @@ PKG_NEED_UNPACK="${PROJECT_DIR}/${PROJECT}/bootloader"
 
 if [[ "${DEVICE}" =~ RG351 ]]; then
   PKG_VERSION="d8ad98256d4913bf39153a404f5e26e94cfe8b14"
+  PKG_SHA256="66ade89db79bfebdec75bcec77b0864a90f07d93b8aef5790e47cdb0253e84e3"
   if [[ "${DEVICE}" == RG351MP ]]; then
     PKG_VERSION="cc3640ed903c6ee62398da9f021ff9b2fed65b30"
+    PKG_SHA256="4592d2e085bfc7f1c18100037834461e920ad1122c9bc0995825dbc9bd23e12a"
   fi
-  PKG_GIT_CLONE_SINGLE="yes"
-  PKG_GIT_CLONE_DEPTH="1"
-  PKG_URL="https://github.com/AmberELEC/uboot_rg351.git"
+  PKG_URL="https://github.com/AmberELEC/uboot_rg351/archive/${PKG_VERSION}.tar.gz"
 elif [[ "${DEVICE}" =~ RG552 ]]; then
   PKG_VERSION="866ca972d6c3cabeaf6dbac431e8e08bb30b3c8e"
   PKG_GIT_CLONE_BRANCH=v2024.01

@@ -106,6 +106,9 @@ PKG_MESON_OPTS_TARGET="--libdir=/usr/lib \
 pre_configure_target() {
   unset CFLAGS
   export TARGET_CFLAGS="${TARGET_CFLAGS} -fno-schedule-insns -fno-schedule-insns2 -Wno-format-truncation"
+  # The compiler was built in the SoC template; resolve DT_NEEDED libraries
+  # of the intermediate systemd objects in this device's sysroot at link time.
+  export TARGET_LDFLAGS="${TARGET_LDFLAGS} -Wl,-rpath-link,${SYSROOT_PREFIX}/usr/lib -Wl,-rpath-link,${SYSROOT_PREFIX}/lib"
   export LC_ALL=en_US.UTF-8
 }
 
