@@ -75,13 +75,12 @@ jobs:
           case "$DEVICE" in
             RG351P|RG351V|RG351MP)
               python3 tools/verify-retrorun-rg351p-image.py --device "$DEVICE" --repo "$PWD" --report "$report" --image "target/$artifact.img.gz"
-              mv "target/$artifact.tar" release/
               ;;
             *)
-              python3 tools/verify-retrorun-sd-image.py --device "$DEVICE" --report "$report" --image "target/$artifact.img.gz"
+              python3 tools/verify-retrorun-sd-image.py --device "$DEVICE" --report "$report" --image "target/$artifact.img.gz" --tar "target/$artifact.tar"
               ;;
           esac
-          mv "target/$artifact.img.gz" release/
+          mv "target/$artifact.img.gz" "target/$artifact.tar" release/
       - uses: actions/upload-artifact@v4
         with:
           name: firmware-${{ matrix.device }}

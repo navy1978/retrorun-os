@@ -32,7 +32,7 @@ def describe(archive):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    devices = ("RG351P", "RG351V", "RG351MP")
+    devices = ("RG351P", "RG351V", "RG351MP", "RG353", "RG503", "RG552", "RGARCD")
     parser.add_argument("version")
     parser.add_argument("directory", type=Path)
     parser.add_argument("--device", choices=devices, help="Build a single-target lab manifest")

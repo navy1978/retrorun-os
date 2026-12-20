@@ -155,8 +155,13 @@ def download(entry, part, ready):
 def main():
     operation, channel = sys.argv[1:3]
     target = os.environ.get("DEVICE_NAME")
-    if target not in {"RG351P", "RG351V", "RG351MP"}:
+    sd_targets = {"RG353", "RG503", "RG552", "RGARCD"}
+    if target not in {"RG351P", "RG351V", "RG351MP"} | sd_targets:
         raise ValueError("Unsupported firmware target")
+    if target in sd_targets:
+        layout = Path("/usr/share/retrorun-os/ota-sd-layout")
+        if not layout.is_file() or layout.read_text().strip() != "sd-v1":
+            raise ValueError("Install the OTA-compatible SD image first")
     installed = next(line.split("=", 1)[1].strip().strip('"') for line in
                      Path("/etc/os-release").read_text().splitlines() if line.startswith("VERSION="))
     installed = re.split(r"-rg351(?:p|v|mp)-", installed, maxsplit=1, flags=re.I)[0]

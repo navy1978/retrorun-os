@@ -2,11 +2,13 @@
 """Verify the SD-only layouts before adding images to a release."""
 import argparse
 import gzip
+import hashlib
 import json
 from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import tarfile
 import xml.etree.ElementTree as ET
 
 DEVICES = {
@@ -23,7 +25,7 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def verify(device, image, report):
+def verify(device, image, archive, report):
     with tempfile.TemporaryDirectory(dir=report) as tmp:
         work = Path(tmp)
         raw = work / 'image.img'
@@ -66,6 +68,15 @@ def verify(device, image, report):
             destination = work / Path(file).name
             subprocess.run(['mcopy', '-i', fat, f'::/{file}', destination], check=True)
             require(destination.stat().st_size > 0, f'Empty boot file: {file}')
+        with tarfile.open(archive, 'r:') as update:
+            for file in ('KERNEL', 'SYSTEM'):
+                name = f'{archive.stem}/target/{file}'
+                member = update.getmember(name)
+                require(member.isfile(), f'Invalid OTA payload: {file}')
+                with update.extractfile(member) as payload, (work / file).open('rb') as installed:
+                    require(hashlib.file_digest(payload, 'sha256').digest() ==
+                            hashlib.file_digest(installed, 'sha256').digest(),
+                            f'OTA and SD image payloads differ: {file}')
         config = (work / 'extlinux.conf').read_text()
         require('LINUX /KERNEL' in config and f'boot=UUID={boot_uuid}' in config
                 and f'disk=UUID={storage_uuid}' in config, 'Invalid extlinux boot command')
@@ -75,7 +86,8 @@ def verify(device, image, report):
             require(f'FDT /{DEVICES[device][0]}' in config, 'Wrong DTB in extlinux')
         if device == 'RGARCD':
             hook = subprocess.check_output(['mcopy', '-i', fat, '::/post-flash.sh', '-'])
-            require(b'UPDATE_DISABLED=yes' in hook, 'Missing ARC-D boot hook')
+            require(b'draw_arc_boot()' in hook and b'UPDATE_DISABLED=yes' not in hook,
+                    'Wrong ARC-D boot hook')
             dtb = work / DEVICES[device][0]
             for node in ('/sdhci@fe310000', '/dwmmc@fe2c0000'):
                 status = subprocess.check_output(['fdtget', dtb, node, 'status'], text=True)
@@ -84,6 +96,13 @@ def verify(device, image, report):
         for directory in MOUNTPOINTS:
             require(any(line.startswith('d') and line.endswith(f' squashfs-root/{directory}')
                         for line in entries.splitlines()), f'SYSTEM is missing /{directory}')
+        marker = subprocess.check_output([
+            'unsquashfs', '-cat', work / 'SYSTEM', 'usr/share/retrorun-os/ota-sd-layout'])
+        require(marker.strip() == b'sd-v1', 'SYSTEM is missing its SD OTA layout marker')
+        for dtb in DEVICES[device]:
+            payload = subprocess.check_output([
+                'unsquashfs', '-cat', work / 'SYSTEM', f'usr/share/bootloader/{dtb}'])
+            require(payload == (work / dtb).read_bytes(), f'SYSTEM and boot DTBs differ: {dtb}')
         if device == 'RGARCD':
             factory = subprocess.check_output([
                 'unsquashfs', '-cat', work / 'SYSTEM', 'usr/config/retrorun-launcher/es_systems.cfg'])
@@ -99,7 +118,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--device', required=True, choices=DEVICES)
     parser.add_argument('--image', required=True, type=Path)
+    parser.add_argument('--tar', required=True, type=Path)
     parser.add_argument('--report', required=True, type=Path)
     args = parser.parse_args()
     args.report.mkdir(parents=True, exist_ok=True)
-    verify(args.device, args.image, args.report)
+    verify(args.device, args.image, args.tar, args.report)

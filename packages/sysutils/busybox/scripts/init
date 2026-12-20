@@ -857,6 +857,7 @@ mount_storage() {
 
 mount_games() {
   if [ -f /storage/.retrorun-storage-layout ] ||
+     [ -f /sysroot/usr/share/retrorun-os/ota-sd-layout ] ||
      { [ -e /storage/.please_resize_me ] && [ -f /sysroot/usr/lib/retrorun-os/mount-games ]; }; then
     if [ -f /sysroot/usr/lib/retrorun-os/mount-games ]; then
       RETRORUN_SYSTEM_ROOT=/sysroot
@@ -982,10 +983,18 @@ check_out_of_space() {
 # markers on the private system partition.
 find_games_update() {
   local inbox=${1:-/storage/roms/update} file candidate= name
-  [ -f /storage/.retrorun-storage-layout ] && [ ! -e /storage/.please_resize_me ] || return 1
+  [ ! -e /storage/.please_resize_me ] || return 1
   /usr/bin/busybox mountpoint -q /storage/roms || return 1
   [ -d "$inbox" ] && [ ! -L "$inbox" ] || return 1
-  case "$GAMES_UPDATE_TARGET" in RG351P|RG351V|RG351MP) ;; *) return 1;; esac
+  case "$GAMES_UPDATE_TARGET" in
+    RG351P|RG351V|RG351MP)
+      [ -f /storage/.retrorun-storage-layout ] || return 1
+      ;;
+    RG353|RG503|RG552|RGARCD)
+      sd_update_card_matches || return 1
+      ;;
+    *) return 1 ;;
+  esac
   for file in "$inbox"/RetroRunOS-"$GAMES_UPDATE_TARGET".aarch64-*.tar; do
     [ -f "$file" ] && [ ! -L "$file" ] || continue
     name=${file##*/}
@@ -995,6 +1004,50 @@ find_games_update() {
   done
   [ -n "$candidate" ] || return 1
   printf '%s\n' "$candidate"
+}
+
+# New SD profiles require the boot, private storage and games partitions
+# to belong to the same removable SD. Never accept eMMC or a second card.
+sd_update_card_matches() {
+  local model boot_part storage_part games_part
+  grep -Fxq sd-v1 /sysroot/usr/share/retrorun-os/ota-sd-layout || return 1
+  model=$(tr -d '\000' < /proc/device-tree/model) || return 1
+  case "$GAMES_UPDATE_TARGET:$model" in
+    "RG353:Anbernic RG353M"|"RG353:Anbernic RG353P"|"RG353:Anbernic RG353V"|    "RG503:Anbernic RG503"|"RGARCD:Anbernic RG ARC-D")
+      boot_part=3 storage_part=4 games_part=5 ;;
+    "RG552:Anbernic RG552")
+      boot_part=1 storage_part=2 games_part=3 ;;
+    *) return 1 ;;
+  esac
+  RETRORUN_SYSTEM_ROOT=/sysroot
+  . /sysroot/usr/lib/retrorun-os/mount-games
+  retrorun_select_games || return 1
+  case "${rr_disk:-}" in /dev/mmcblk[0-9]) ;; *) return 1 ;; esac
+  [ "$(cat "/sys/class/block/${rr_disk##*/}/device/type" 2>/dev/null)" = SD ] &&
+    [ "$rr_flash" = "${rr_disk}p$boot_part" ] &&
+    [ "$rr_storage" = "${rr_disk}p$storage_part" ] &&
+    [ "$rr_games" = "${rr_disk}p$games_part" ] &&
+    retrorun_games_mounted
+}
+
+# These TARs update KERNEL and SYSTEM only. A different boot DTB requires a
+# fresh SD image, since replacing a selected board file is not part of OTA.
+sd_update_dtbs_match() {
+  local dtb dtbs current_hash update_hash
+  grep -Fxq sd-v1 /update/usr/share/retrorun-os/ota-sd-layout || return 1
+  case "$GAMES_UPDATE_TARGET" in
+    RG353) dtbs="rk3566-353m.dtb rk3566-353p.dtb rk3566-353v.dtb" ;;
+    RG503) dtbs=rk3566-503.dtb ;;
+    RG552) dtbs=rk3399-rg552-linux.dtb ;;
+    RGARCD) dtbs=rk3566-arc-d-sd-probe.dtb ;;
+    *) return 1 ;;
+  esac
+  for dtb in $dtbs; do
+    [ -s "/flash/$dtb" ] && [ -s "/update/usr/share/bootloader/$dtb" ] || return 1
+    current_hash=$(/usr/bin/busybox sha256sum < "/flash/$dtb") || return 1
+    update_hash=$(/usr/bin/busybox sha256sum < "/update/usr/share/bootloader/$dtb") || return 1
+    [ "$current_hash" = "$update_hash" ] || return 1
+  done
 }
 
 extract_games_update() {
@@ -1073,15 +1126,27 @@ show_update_header() {
 }
 
 check_update() {
-  local tar_update_ui=no tar_watcher=
+  local tar_update_ui=no tar_watcher= sd_update=no
   progress "Checking for updates"
+  GAMES_UPDATE_TARGET=$(sed -n 's/^target=//p' /sysroot/usr/share/retrorun-os/image-info 2>/dev/null)
+  case "$GAMES_UPDATE_TARGET" in
+    RG353|RG503|RG552|RGARCD)
+      [ "$UPDATE_DISABLED" != yes ] && sd_update_card_matches || return 0
+      sd_update=yes
+      ;;
+  esac
   UPDATE_TAR=$(ls -1 "$UPDATE_DIR"/*.tar 2>/dev/null | head -n 1)
   UPDATE_IMG_GZ=$(ls -1 "$UPDATE_DIR"/*.img.gz 2>/dev/null | head -n 1)
   UPDATE_IMG=$(ls -1 "$UPDATE_DIR"/*.img 2>/dev/null | head -n 1)
+  if [ "$sd_update" = yes ] &&
+     { [ -n "$UPDATE_TAR$UPDATE_IMG_GZ$UPDATE_IMG" ] ||
+       [ -f "$UPDATE_DIR/$UPDATE_KERNEL" ] || [ -f "$UPDATE_DIR/$UPDATE_SYSTEM" ]; }; then
+    echo "RetroRunOS SD firmware updates must use a target-specific TAR in GAMES."
+    return 0
+  fi
   GAMES_UPDATE_TAR=
   if [ "$UPDATE_DISABLED" != yes ] && [ -z "$UPDATE_TAR$UPDATE_IMG_GZ$UPDATE_IMG" ] &&
      ! [ -f "$UPDATE_DIR/$UPDATE_KERNEL" -a -f "$UPDATE_DIR/$UPDATE_SYSTEM" ]; then
-    GAMES_UPDATE_TARGET=$(sed -n 's/^target=//p' /sysroot/usr/share/retrorun-os/image-info 2>/dev/null)
     OTA_DIR=/storage/roms/.retrorun-ota/install
     OTA_SHA=/storage/.cache/retrorun-ota/pending.sha256
     GAMES_UPDATE_TAR=$(find_games_update "$OTA_DIR") || GAMES_UPDATE_TAR=
@@ -1317,6 +1382,12 @@ check_update() {
     return 0
   fi
 
+  if [ "$sd_update" = yes ] && ! sd_update_dtbs_match; then
+    echo "SD boot configuration differs. Install the matching full SD image."
+    do_cleanup
+    return 0
+  fi
+
   # Verify that the new update is compatible with the current system - this should avoid creating
   # non-booting systems after (for example) an RPi tar is incorrectly applied to an RPi2 system.
   if [ -n "$GAMES_UPDATE_TAR" ] || [ ! -f "$UPDATE_ROOT/.nocompat" ]; then
@@ -1373,7 +1444,7 @@ check_update() {
   fi
   umount /sysroot &>/dev/null
   update_file "System" "$UPDATE_SYSTEM" "/flash/$IMAGE_SYSTEM" || { echo "System write failed."; return 1; }
-  update_bootloader
+  [ "$sd_update" = yes ] || update_bootloader
   sync
   if [ "$tar_update_ui" = yes ] && draw_tar_update 100 "Update complete. Restarting..."; then
     # Keep both the init console and kernel shutdown messages off the final frame.

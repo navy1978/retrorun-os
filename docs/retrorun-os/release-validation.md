@@ -64,16 +64,19 @@ before building firmware, so a clean runner does not need a pre-seeded workspace
 | Image targets | Download | OTA manifest |
 | --- | --- | --- |
 | RG351P, RG351V, RG351MP | SD image and update TAR | Yes |
-| RG353, RG503, RG552, RGARCD | SD image | No |
+| RG353, RG503, RG552, RGARCD | SD image and update TAR | Yes, after installing the OTA-capable SD image |
 
 The SD-only checks verify the board DTBs, boot configuration, volume identities
 and partition layout. These images use a preformatted 2 GiB GAMES volume and
-leave capacity beyond the image unallocated. The RG552 native boot path must
-be tested on TF1 before public delivery; the earlier preview booted a different
+leave capacity beyond the image unallocated. Their TAR updates only KERNEL
+and SYSTEM on the boot SD. The installer checks the board, all three mount
+identities, and that the FAT DTBs match the destination firmware. A release
+requiring different boot DTBs, SPL, U-Boot or extlinux needs a new SD image.
+The RG552 native boot path must be tested on TF1 before public delivery; the earlier preview booted a different
 kernel and bootloader combination.
 
 After all seven jobs pass, the workflow creates a draft GitHub Release with the
-images, eligible update TARs, SHA256SUMS, and ota-manifest.json. Both OTA
+images, update TARs, SHA256SUMS, and ota-manifest.json. Both OTA
 channels use the Releases page. The production client reads public release
 assets anonymously. Versions with -rc.N are GitHub prereleases.
 

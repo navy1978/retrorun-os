@@ -1,7 +1,5 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-# ARC-D TF1 preview. The board DTB excludes eMMC and TF2.
-UPDATE_DISABLED=yes
-check_update() { :; }
+# ARC-D TF1 boot display. The board DTB excludes eMMC and TF2.
 
 draw_arc_boot() {
   local mode=--boot

@@ -21,6 +21,11 @@ makeinstall_target() {
     sha256sum es_systems.cfg | cut -d ' ' -f 1 \
       > "${INSTALL}/usr/share/retrorun-os/previous-dreamcast-default.sha256"
   fi
+  case "${DEVICE}" in
+    RG353|RG503|RG552|RGARCD)
+      printf 'sd-v1\n' > "${INSTALL}/usr/share/retrorun-os/ota-sd-layout"
+      ;;
+  esac
   cp retrorun-profiles.xml "${INSTALL}/usr/config/retrorun-launcher/"
   cp retrorun.cfg "${INSTALL}/usr/config/retrorun/"
   sed -i "s/^retrorun_device_name = .*/retrorun_device_name = ${DEVICE}/" "${INSTALL}/usr/config/retrorun/retrorun.cfg"
