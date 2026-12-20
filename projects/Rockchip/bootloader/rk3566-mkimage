@@ -33,3 +33,7 @@ mkdir -p "${LE_TMP}/extlinux"
 sed -e "s/@BOOT_UUID@/${UUID_SYSTEM}/g" -e "s/@DISK_UUID@/${UUID_STORAGE}/g" \
   "${rk3566_bootloader_dir}/extlinux/extlinux.conf" > "${LE_TMP}/extlinux/extlinux.conf" || exit 1
 mcopy -so "${LE_TMP}/extlinux" :: || exit 1
+
+if [ -f "${rk3566_bootloader_dir}/post-flash.sh" ]; then
+  mcopy -o "${rk3566_bootloader_dir}/post-flash.sh" :: || exit 1
+fi

@@ -22,7 +22,7 @@ done
 systems_config=/storage/.config/retrorun-launcher/es_systems.cfg
 previous_default=/usr/share/retrorun-os/previous-dreamcast-default.sha256
 if [ -f "$previous_default" ] && [ -f "$systems_config" ] && [ ! -L "$systems_config" ] &&
-   printf '%s  %s\n' "$(cat "$previous_default")" "$systems_config" | sha256sum -cs; then
+   [ "$(sha256sum "$systems_config" | cut -d ' ' -f 1)" = "$(cat "$previous_default")" ]; then
   staged=$(mktemp "$systems_config.factory.XXXXXX")
   if ! cat /usr/config/retrorun-launcher/es_systems.cfg > "$staged" ||
      ! mv -f "$staged" "$systems_config"; then

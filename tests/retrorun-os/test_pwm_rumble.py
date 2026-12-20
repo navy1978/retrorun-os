@@ -8,7 +8,7 @@ class PwmRumbleTests(unittest.TestCase):
     def test_bounded_pulse_stop_expiry_and_invalid_commands(self):
         source=SOURCE.read_text()
         functions=source[source.index('static const char *motor_path='):source.index('static void motor_init(')]
-        functions+=source[source.index('static void motor_commands('):source.index('static void publish_volume(')]
+        functions+=source[source.index('static void motor_commands('):source.index('static int volume_percent(')]
         harness=r'''
 #include <sys/socket.h>
 #include <string.h>

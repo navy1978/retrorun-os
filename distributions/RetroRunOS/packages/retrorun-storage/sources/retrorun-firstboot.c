@@ -98,7 +98,7 @@ static int framebuffer(void) {
         (fixed.visual!=FB_VISUAL_TRUECOLOR && fixed.visual!=FB_VISUAL_DIRECTCOLOR) ||
         (var.bits_per_pixel!=16 && var.bits_per_pixel!=32) ||
         !((var.xres==640 && var.yres==480) || (var.xres==320 && var.yres==480) ||
-          (var.xres==960 && var.yres==544) ||
+          (var.xres==960 && var.yres==544) || (var.xres==480 && var.yres==640) ||
           (var.xres==1152 && var.yres==1920) || (var.xres==1920 && var.yres==1152)) ||
         !fixed.smem_len || fixed.smem_len>64u*1024u*1024u ||
         fixed.line_length<var.xres*(var.bits_per_pixel/8) ||
@@ -118,6 +118,10 @@ static int framebuffer(void) {
              * matching AmberELEC fbcon and SDL KMSDRM orientation. */
             unsigned sx=var.xres==320?canvas_width-1-y*canvas_width/var.yres:x;
             unsigned sy=var.xres==320?x*canvas_height/var.xres:y;
+            if (var.xres==480 && var.yres==640) {
+                sx=y;
+                sy=canvas_height-1-x;
+            }
             uint32_t rgb=0x080808;
             if (var.xres==960 || var.xres>=1152) {
                 // Fit wide panels without stretching. The RG552 framebuffer
@@ -165,7 +169,7 @@ static double read_seconds(const char *root,const char *suffix) {
     return valid?seconds:-1;
 }
 
-static int boot_status(const char *root,const char *output,const char *value,const char *stage,int dim,int updating) {
+static int boot_status(const char *root,const char *output,const char *value,const char *stage,int dim,int updating,int boot_log) {
     char *end=NULL;
     errno=0;
     long percent=strtol(value,&end,10);
@@ -174,6 +178,44 @@ static int boot_status(const char *root,const char *output,const char *value,con
     if (path_for(model_path,sizeof model_path,output?root:"","/proc/device-tree/model")) {
         FILE *input=fopen(model_path,"rb");
         if (input) { size_t n=fread(model,1,sizeof model-1,input); model[n]=0; fclose(input); }
+    }
+    if (boot_log) {
+        const int left=28, bar=(int)canvas_width-2*left;
+        rect(0,0,canvas_width,canvas_height,0x080808);
+        text(left,24,"STARTING RETRORUN OS",2,0xeeeeee);
+        text(left,75,stage,1,0xeeeeee);
+        rect(left,108,bar,12,0x303030);
+        rect(left,108,(int)(bar*percent/100),12,0xeeeeee);
+        char label[32];
+        snprintf(label,sizeof label,"Startup progress: %ld%%",percent);
+        text(left,136,label,1,0xeeeeee);
+        rect(left,278,bar,1,0x444444);
+        text(left,292,"BOOT LOG",1,0xaaaaaa);
+        char entries[6][80] = {{0}};
+        unsigned count=0;
+        if (path_for(path,sizeof path,output?root:"","/dev/.retrorun-boot-log")) {
+            FILE *log=fopen(path,"r");
+            if (log) {
+                char line[512];
+                while (fgets(line,sizeof line,log)) {
+                    const unsigned limit=canvas_width>2*left
+                        ? ((canvas_width-2*left)/(font.width+1)) : 0;
+                    unsigned length=0;
+                    while (length<limit && length<sizeof entries[0]-1 &&
+                           line[length] && line[length]!='\n') {
+                        const unsigned c=(unsigned char)line[length];
+                        entries[count%6][length++]=(c>=32 && c<127)?(char)c:' ';
+                    }
+                    entries[count%6][length]=0;
+                    ++count;
+                }
+                fclose(log);
+            }
+        }
+        const unsigned first=count>6?count-6:0;
+        for (unsigned index=first;index<count;++index)
+            text(left,320+(int)(index-first)*24,entries[index%6],1,0xeeeeee);
+        return present(output);
     }
     const int compact=!strcmp(model,"Anbernic RG351P") || !strcmp(model,"Anbernic RG351M");
     if (compact) { canvas_width=480; canvas_height=320; }
@@ -233,9 +275,11 @@ int main(int argc,char **argv) {
     if (argc-first<2 || argc-first>3) {
         fprintf(stderr,"Usage: %s [--root ROOT | --preview ROOT OUT.ppm] PERCENT|- STAGE [DETAIL] | --loading MESSAGE | --update PERCENT STAGE | --boot PERCENT STAGE\n",argv[0]); return 2;
     }
-    if (!strcmp(argv[first],"--boot") || !strcmp(argv[first],"--update") || !strcmp(argv[first],"--update-pulse"))
+    if (!strcmp(argv[first],"--boot-log") || !strcmp(argv[first],"--boot") ||
+        !strcmp(argv[first],"--update") || !strcmp(argv[first],"--update-pulse"))
         return argc-first==3 ? boot_status(root,output,argv[first+1],argv[first+2],
-                                           !strcmp(argv[first],"--update-pulse"),strcmp(argv[first],"--boot")!=0) : 2;
+                                           !strcmp(argv[first],"--update-pulse"),!strncmp(argv[first],"--update",8),
+                                           !strcmp(argv[first],"--boot-log")) : 2;
     if (!strcmp(argv[first], "--loading")) {
         if (argc-first != 2 || !load_font(root)) return 1;
         char model[100] = "";

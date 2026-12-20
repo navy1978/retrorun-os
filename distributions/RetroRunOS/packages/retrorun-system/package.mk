@@ -15,6 +15,9 @@ makeinstall_target() {
     es_systems.cfg --factory-device "${DEVICE}" > "${INSTALL}/usr/config/retrorun-launcher/es_systems.cfg" \
     || die "RetroRun OS factory system configuration generation failed"
   if [ "${DEVICE}" = RGARCD ]; then
+    for directory in dev flash proc run storage sys tmp var; do
+      mkdir -p "${INSTALL}/$directory"
+    done
     sha256sum es_systems.cfg | cut -d ' ' -f 1 \
       > "${INSTALL}/usr/share/retrorun-os/previous-dreamcast-default.sha256"
   fi
