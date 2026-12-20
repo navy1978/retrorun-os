@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+loader="${RELEASE_DIR}/3rdparty/bootloader/u-boot-rockchip.bin"
+[ -s "$loader" ] || show_error
+[ "$(wc -c < "$loader")" -le "$((SYSTEM_PART_START * 512 - 32768))" ] || show_error
+dd if="$loader" of="${DISK}" bs=32k seek=1 conv=fsync,notrunc >"${SAVE_ERROR}" 2>&1 || show_error

@@ -9,7 +9,7 @@ on:
       device:
         description: Firmware target
         type: choice
-        options: [all, RG351MP]
+        options: [all, RG351P, RG351V, RG351MP, RG353, RG503, RG552, RGARCD]
         default: all
   push:
     tags: ['v*']
@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        device: ${{ fromJSON(inputs.device == 'RG351MP' && '["RG351MP"]' || '["RG351P","RG351V","RG351MP"]') }}
+        device: ${{ fromJSON((inputs.device && inputs.device != 'all') && format('["{0}"]', inputs.device) || '["RG351P","RG351V","RG351MP","RG353","RG503","RG552","RGARCD"]') }}
     steps:
       - uses: actions/checkout@v4
       - name: Install build tools on GitHub runner
@@ -32,7 +32,27 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential bc bison flex gawk gettext gperf \
             libncurses-dev libssl-dev rsync cpio xz-utils zip unzip zstd \
-            autoconf automake libtool pkg-config nasm texinfo help2man patchutils patchelf
+            autoconf automake libtool pkg-config nasm texinfo help2man patchutils patchelf \
+            device-tree-compiler dosfstools e2fsprogs exfatprogs fdisk mtools parted squashfs-tools uuid-runtime \
+            default-jre golang-go libjson-perl libxml-parser-perl lzop python-is-python3 \
+            qemu-user-binfmt wget xfonts-utils xsltproc
+      - name: Build base toolchain
+        env:
+          DEVICE: ${{ matrix.device }}
+          RETRORUN_OS_SDK: ${{ github.event.repository.private && vars.RETRORUN_OS_SDK || '' }}
+          RETRORUN_OS_SOURCE_CACHE: ${{ github.event.repository.private && vars.RETRORUN_OS_SOURCE_CACHE || '' }}
+        run: |
+          set -euo pipefail
+          case "$DEVICE" in
+            RG351P|RG351V|RG351MP) family=RK3326 ;;
+            RG353|RG503|RGARCD) family=RK3566 ;;
+            RG552) family=RK3399 ;;
+            *) echo "Unexpected firmware device: $DEVICE" >&2; exit 1 ;;
+          esac
+          if [[ -x "build.RetroRunOS-$family.aarch64/toolchain/bin/aarch64-libreelec-linux-gnueabi-g++" ]]; then
+            exit 0
+          fi
+          make "toolchain-$family"
       - name: Build and verify firmware
         env:
           REQUESTED_VERSION: ${{ inputs.version || github.ref_name }}
@@ -52,15 +72,23 @@ jobs:
           artifact="RetroRunOS-$DEVICE.aarch64-$CUSTOM_VERSION"
           mkdir -p release
           gzip -t "target/$artifact.img.gz"
-          python3 tools/verify-retrorun-rg351p-image.py --device "$DEVICE" --repo "$PWD" --report "$RUNNER_TEMP/verify-$DEVICE" --image "target/$artifact.img.gz"
-          mv "target/$artifact.img.gz" "target/$artifact.tar" release/
+          case "$DEVICE" in
+            RG351P|RG351V|RG351MP)
+              python3 tools/verify-retrorun-rg351p-image.py --device "$DEVICE" --repo "$PWD" --report "$report" --image "target/$artifact.img.gz"
+              mv "target/$artifact.tar" release/
+              ;;
+            *)
+              python3 tools/verify-retrorun-sd-image.py --device "$DEVICE" --report "$report" --image "target/$artifact.img.gz"
+              ;;
+          esac
+          mv "target/$artifact.img.gz" release/
       - uses: actions/upload-artifact@v4
         with:
           name: firmware-${{ matrix.device }}
           path: release/*
           if-no-files-found: error
   release:
-    if: inputs.device != 'RG351MP'
+    if: github.event_name == 'push' || inputs.device == 'all'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -80,6 +108,7 @@ jobs:
           set -euo pipefail
           version="${REQUESTED_VERSION#v}"
           python3 tools/create-retrorun-ota-manifest.py "$version" release
+          (cd release && sha256sum -- *.img.gz *.tar ota-manifest.json > SHA256SUMS)
           args=()
           [[ "$version" != *-rc.* ]] || args+=(--prerelease)
           gh release create "v$version" release/* \

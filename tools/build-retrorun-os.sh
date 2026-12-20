@@ -1,15 +1,15 @@
 #!/bin/bash
-# Build the selected RK3326 minimal profile, without unconditional package cleaning.
+# Build the selected RetroRunOS profile, without unconditional package cleaning.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 usage() {
-  printf 'Usage: %s [--device RG351P|RG351M|RG351V|RG351MP | --list-devices]\n' "${0##*/}"
+  printf 'Usage: %s [--device RG351P|RG351M|RG351V|RG351MP|RG353|RG503|RG552|RGARCD | --list-devices]\n' "${0##*/}"
 }
 device=${DEVICE:-RG351MP}
 case "${1:-}" in
   "") ;;
   -h|--help) usage; exit 0 ;;
-  --list-devices) printf '%s\n' 'RG351P  Anbernic RG351P/M' 'RG351V  Anbernic RG351V' 'RG351MP RG351MP/RG35, G350, RGB20S, XU10, R35S/R36S, D007 Plus'; exit 0 ;;
+  --list-devices) printf '%s\n' 'RG351P  Anbernic RG351P/M' 'RG351V  Anbernic RG351V' 'RG351MP RG351MP/RG35, G350, RGB20S, XU10, R35S/R36S, D007 Plus' 'RG353 RG353M/P/V' 'RG503 RG503' 'RG552 RG552' 'RGARCD ARC-D'; exit 0 ;;
   --device)
     if [ "$#" -ne 2 ] || [ -z "$2" ]; then usage >&2; exit 2; fi
     device=$2 ;;
@@ -18,7 +18,8 @@ esac
 case "$device" in
   RG351M) device=RG351P ;;
   RG35|G350|RGB20S|XU10|R35S|R36S|D007) device=RG351MP ;;
-  RG351MP|RG351P|RG351V) ;;
+  RG353M|RG353P|RG353V) device=RG353 ;;
+  RG351MP|RG351P|RG351V|RG353|RG503|RG552|RGARCD) ;;
   *) printf 'Unsupported RetroRun OS device: %s\n' "$device" >&2; exit 2 ;;
 esac
 export DISTRO=RetroRunOS PROJECT=Rockchip DEVICE="$device" ARCH=aarch64

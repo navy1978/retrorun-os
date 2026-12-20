@@ -28,7 +28,7 @@ elif [[ "${DEVICE}" =~ RG552 ]]; then
   PKG_GIT_CLONE_SINGLE="yes"
   PKG_GIT_CLONE_DEPTH="1"
   PKG_URL="https://github.com/u-boot/u-boot.git"
-  PKG_DEPENDS_TARGET+=" atf"
+  PKG_DEPENDS_TARGET+=" atf linux"
   ATF_PLATFORM="rk3399"
 elif [[ "${DEVICE}" == RGARCD ]]; then
   PKG_VERSION="ac855fb4865927bd379a0cca3dfe492f6cd774a3"

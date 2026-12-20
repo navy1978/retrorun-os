@@ -17,7 +17,7 @@ retrorun_select_games() {
     rr_model=$(tr -d '\000' < /proc/device-tree/model)
   fi
   case "$rr_model" in
-    "Anbernic RG353M"|"Anbernic RG353P"|"Anbernic RG353V"|"Anbernic RG503")
+    "Anbernic RG353M"|"Anbernic RG353P"|"Anbernic RG353V"|"Anbernic RG503"|"Anbernic RG ARC-D")
       case "$rr_storage" in /dev/mmcblk[0-9]p4) rr_disk=${rr_storage%p4};; *) return 1;; esac
       [ "$rr_flash" = "${rr_disk}p3" ] || return 1
       [ "$(cat "/sys/class/block/${rr_disk##*/}/device/type" 2>/dev/null)" = SD ] || return 1

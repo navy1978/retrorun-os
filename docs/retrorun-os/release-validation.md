@@ -57,12 +57,25 @@ unregister the VM runner. Public builds select GitHub-hosted ARM64 runners.
 Validate dependencies, available disk space and build times on that runner
 before publishing the first release.
 
-The workflow verifies each disk image against its update archive and creates
-a draft GitHub Release in this repository with all three `.img.gz` and `.tar`
-files plus `ota-manifest.json`. Both release channels share this Releases
-page. Publishing uses the workflow's built-in GitHub token. The production
-OTA client reads published assets anonymously once the repository is public.
-Version suffixes of the form `-rc.N` are GitHub prereleases.
+The release workflow builds seven SD images. The RG351P profile also covers RG351M,
+and RG353 covers RG353M/P/V. Each matrix job builds the SDK for its chip family
+before building firmware, so a clean runner does not need a pre-seeded workspace.
+
+| Image targets | Download | OTA manifest |
+| --- | --- | --- |
+| RG351P, RG351V, RG351MP | SD image and update TAR | Yes |
+| RG353, RG503, RG552, RGARCD | SD image | No |
+
+The SD-only checks verify the board DTBs, boot configuration, volume identities
+and partition layout. These images use a preformatted 2 GiB GAMES volume and
+leave capacity beyond the image unallocated. The RG552 native boot path must
+be tested on TF1 before public delivery; the earlier preview booted a different
+kernel and bootloader combination.
+
+After all seven jobs pass, the workflow creates a draft GitHub Release with the
+images, eligible update TARs, SHA256SUMS, and ota-manifest.json. Both OTA
+channels use the Releases page. The production client reads public release
+assets anonymously. Versions with -rc.N are GitHub prereleases.
 
 On the console, open Tools → Updates. The stable channel is the default.
 Enable the prerelease channel in the update screen to test release candidates.

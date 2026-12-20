@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+LINUX_DTS_DIR="$(get_build_dir linux)/.install_pkg/usr/share/bootloader"
+test -s u-boot-rockchip.bin || die "Missing built RK3399 combined bootloader"
+cp u-boot-rockchip.bin "${LINUX_DTS_DIR}/rk3399-rg552-linux.dtb" "${INSTALL}/usr/share/bootloader/"
