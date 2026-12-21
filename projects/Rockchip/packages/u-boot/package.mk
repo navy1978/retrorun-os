@@ -76,9 +76,8 @@ make_target() {
   else
     [ "${BUILD_WITH_DEBUG}" = "yes" ] && PKG_DEBUG=1 || PKG_DEBUG=0
     if [[ "${ATF_PLATFORM}" == "rk3399" ]]; then
-      if [ -f "$(get_build_dir atf)/.install_pkg/usr/share/bootloader/bl31.elf" ]; then
-        export BL31="$(get_build_dir atf)/.install_pkg/usr/share/bootloader/bl31.elf"
-      fi
+      export BL31="$(get_build_dir atf)/.install_pkg/usr/share/bootloader/bl31.elf"
+      [ -s "${BL31}" ] || die "Missing built RK3399 BL31 firmware"
     elif [[ "${DEVICE}" =~ ^(RG353|RG503|RGARCD)$ ]]; then
       export BL31="$(get_build_dir rkbin)/bin/rk35/rk3568_bl31_v1.44.elf"
       [ -s "${BL31}" ] || die "Missing RK3566 BL31 firmware"
