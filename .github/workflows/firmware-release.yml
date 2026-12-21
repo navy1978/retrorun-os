@@ -34,8 +34,10 @@ jobs:
             libncurses-dev libssl-dev rsync cpio xz-utils zip unzip zstd \
             autoconf automake libtool pkg-config nasm texinfo help2man patchutils patchelf \
             device-tree-compiler dosfstools e2fsprogs exfatprogs fdisk mtools parted squashfs-tools uuid-runtime \
-            default-jre golang-go libjson-perl libxml-parser-perl lzop python-is-python3 \
+            default-jre golang-go libjson-perl libparse-yapp-perl libxml-parser-perl lzop python-is-python3 \
             qemu-user-binfmt wget xfonts-utils xsltproc
+      - name: Check Samba host parser
+        run: perl -e 'use Parse::Yapp::Driver 1.05;'
       - name: Build base toolchain
         env:
           DEVICE: ${{ matrix.device }}
