@@ -38,11 +38,10 @@ jobs:
             qemu-user-binfmt wget xfonts-utils xsltproc
       - name: Check Samba host parser
         run: perl -e 'use Parse::Yapp::Driver 1.05;'
-      - name: Build base toolchain
+      - name: Select toolchain family
+        id: sdk
         env:
           DEVICE: ${{ matrix.device }}
-          RETRORUN_OS_SDK: ${{ github.event.repository.private && vars.RETRORUN_OS_SDK || '' }}
-          RETRORUN_OS_SOURCE_CACHE: ${{ github.event.repository.private && vars.RETRORUN_OS_SOURCE_CACHE || '' }}
         run: |
           set -euo pipefail
           case "$DEVICE" in
@@ -51,10 +50,42 @@ jobs:
             RG552) family=RK3399 ;;
             *) echo "Unexpected firmware device: $DEVICE" >&2; exit 1 ;;
           esac
-          if [[ -x "build.RetroRunOS-$family.aarch64/toolchain/bin/aarch64-libreelec-linux-gnueabi-g++" ]]; then
-            exit 0
+          printf 'family=%s\npath=build.RetroRunOS-%s.aarch64\n' "$family" "$family" >> "$GITHUB_OUTPUT"
+      - name: Restore base toolchain
+        id: sdk-cache
+        if: ${{ !github.event.repository.private }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.sdk.outputs.path }}
+          key: sdk-v1-ubuntu-24.04-arm-${{ steps.sdk.outputs.family }}-${{ hashFiles('Makefile', 'config/**', 'scripts/**', 'packages/devel/**', 'packages/lang/**', 'packages/virtual/toolchain/**', 'projects/Rockchip/options', 'projects/Rockchip/devices/RK*/options', 'distributions/RetroRunOS/options', 'distributions/RetroRunOS/device-options') }}
+      - name: Restore downloaded sources
+        id: source-cache
+        if: ${{ !github.event.repository.private }}
+        uses: actions/cache/restore@v4
+        with:
+          path: sources
+          key: sources-v1-${{ matrix.device }}-${{ hashFiles('packages/**/package.mk', 'projects/**/package.mk', 'distributions/**/package.mk') }}
+          restore-keys: |
+            sources-v1-${{ matrix.device }}-
+      - name: Build base toolchain
+        env:
+          FAMILY: ${{ steps.sdk.outputs.family }}
+          SDK_PATH: ${{ steps.sdk.outputs.path }}
+          RETRORUN_OS_SDK: ${{ github.event.repository.private && vars.RETRORUN_OS_SDK || '' }}
+          RETRORUN_OS_SOURCE_CACHE: ${{ github.event.repository.private && vars.RETRORUN_OS_SOURCE_CACHE || '' }}
+        run: |
+          set -euo pipefail
+          compiler="$SDK_PATH/toolchain/bin/aarch64-libreelec-linux-gnueabi-g++"
+          if [[ ! -x "$compiler" ]]; then
+            make "toolchain-$FAMILY"
           fi
-          make "toolchain-$family"
+          "$compiler" --version
+      - name: Save finished base toolchain
+        if: ${{ !github.event.repository.private && steps.sdk-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.sdk.outputs.path }}
+          key: ${{ steps.sdk-cache.outputs.cache-primary-key }}
       - name: Build and verify firmware
         env:
           REQUESTED_VERSION: ${{ inputs.version || github.ref_name }}
@@ -83,6 +114,12 @@ jobs:
               ;;
           esac
           mv "target/$artifact.img.gz" "target/$artifact.tar" release/
+      - name: Save sources even if firmware verification fails
+        if: ${{ !cancelled() && !github.event.repository.private && steps.source-cache.outputs.cache-primary-key != '' && steps.source-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: sources
+          key: ${{ steps.source-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         with:
           name: firmware-${{ matrix.device }}
