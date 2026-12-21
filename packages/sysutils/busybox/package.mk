@@ -17,7 +17,8 @@ PKG_LONGDESC="BusyBox combines tiny versions of many common UNIX utilities into 
 if [ "${DISTRO}" = RetroRunOS ]; then
   PKG_DEPENDS_INIT+=" terminus-font:init"
   PKG_NEED_UNPACK+=" ${DISTRO_DIR}/RetroRunOS/splash/update-logo.gray ${DISTRO_DIR}/RetroRunOS/packages/retrorun-storage/sources/retrorun-firstboot.c"
-  PKG_DEPENDS_TARGET="toolchain dosfstools e2fsprogs parted procps-ng usbutils"
+  # The target BusyBox configuration links libtirpc on a clean SDK.
+  PKG_DEPENDS_TARGET="toolchain dosfstools e2fsprogs parted procps-ng usbutils libtirpc"
 fi
 
 # nano text editor
