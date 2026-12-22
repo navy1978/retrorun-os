@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import struct
 import tempfile
 import tarfile
 import xml.etree.ElementTree as ET
@@ -47,6 +48,10 @@ def verify(device, image, archive, report):
         require(storage['start'] == boot['start'] + boot['size'], 'Wrong STORAGE offset')
         require(games['start'] == storage['start'] + storage['size'], 'Wrong GAMES offset')
         with raw.open('rb') as disk:
+            disk.seek(boot['start'] * 512)
+            bpb = disk.read(512)
+            fat_sectors = struct.unpack_from('<H', bpb, 19)[0] or struct.unpack_from('<I', bpb, 32)[0]
+            require(fat_sectors == boot['size'], 'FAT size must match the boot partition')
             disk.seek(games['start'] * 512 + 3)
             require(disk.read(8) == b'EXFAT   ', 'GAMES partition is not exFAT')
             disk.seek(storage['start'] * 512 + 1024 + 56)
