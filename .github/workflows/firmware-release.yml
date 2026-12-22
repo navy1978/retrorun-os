@@ -36,6 +36,37 @@ jobs:
             device-tree-compiler dos2unix dosfstools e2fsprogs exfatprogs fdisk mtools parted squashfs-tools uuid-runtime \
             default-jre golang-go libjson-perl libparse-yapp-perl libxml-parser-perl lzop python-is-python3 \
             qemu-user-binfmt wget xfonts-utils xsltproc
+      - name: Prepare x86-64 runtime for legacy Rockchip tools
+        if: ${{ !github.event.repository.private && startsWith(matrix.device, 'RG351') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          runtime="$RUNNER_TEMP/rockchip-amd64"
+          mkdir -p "$runtime"/{lists,packages,sysroot}
+          cat > "$runtime/sources.list" <<'EOF'
+          deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu noble main
+          deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu noble-updates main
+          deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://security.ubuntu.com/ubuntu noble-security main
+          EOF
+          apt_options=(
+            -o "Dir::Etc::sourcelist=$runtime/sources.list"
+            -o Dir::Etc::sourceparts=-
+            -o "Dir::State::lists=$runtime/lists"
+            -o APT::Architecture=amd64
+          )
+          apt-get "${apt_options[@]}" update
+          cd "$runtime/packages"
+          apt-get "${apt_options[@]}" download libc6:amd64 libgcc-s1:amd64 libstdc++6:amd64 zlib1g:amd64
+          for package in ./*.deb; do
+            dpkg-deb -x "$package" "$runtime/sysroot"
+          done
+          # Ubuntu Noble packages use merged /usr paths.
+          [[ -e "$runtime/sysroot/lib" ]] || ln -s usr/lib "$runtime/sysroot/lib"
+          mkdir -p "$runtime/sysroot/lib64"
+          ln -sfn ../usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 \
+            "$runtime/sysroot/lib64/ld-linux-x86-64.so.2"
+          qemu-x86_64 -L "$runtime/sysroot" "$runtime/sysroot/usr/lib/x86_64-linux-gnu/libc.so.6"
+          printf 'QEMU_LD_PREFIX=%s\n' "$runtime/sysroot" >> "$GITHUB_ENV"
       - name: Check Samba host parser
         run: perl -e 'use Parse::Yapp::Driver 1.05;'
       - name: Select toolchain family
