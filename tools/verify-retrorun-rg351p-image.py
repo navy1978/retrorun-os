@@ -26,7 +26,8 @@ system_mib=int(re.search(r'^SYSTEM_SIZE=(\d+)$',(repo/'distributions/RetroRunOS/
 assert p1start==32768 and p1count==system_mib*2048 and p2start==p1start+p1count and p2count==1024*2048
 assert mbr[478:510]==bytes(32),'Factory image must not include another preformatted partition'
 fat=f'{raw}@@{p1start*512}'
-def fatcopy(source,target):run([sdk/'bin/mcopy','-o','-i',fat,'::'+source,target])
+mtools = pathlib.Path(os.environ.get('MTOOLS_BIN_DIR', sdk/'bin'))
+def fatcopy(source,target):run([mtools/'mcopy','-o','-i',fat,'::'+source,target])
 board=device.lower()
 dtbs={f'rk3326-{board}-linux.dtb':model}
 if device!='RG351P':

@@ -30,7 +30,11 @@ LABEL ${DISTRO_BOOTLABEL}
   APPEND boot=UUID=${UUID_SYSTEM} disk=UUID=${UUID_STORAGE} quiet ${EXTRA_CMDLINE}
 EOF
 
-  [ -e "$dtb" ] && mcopy -o "$dtb" ::
+  if [ -e "$dtb" ]; then
+    mcopy -o "$dtb" :: >"$SAVE_ERROR" 2>&1 || show_error
+  fi
 done
- mcopy -so "${LE_TMP}/boot.ini" ::
- mcopy -so "${LE_TMP}/extlinux" ::
+if [ -f "${LE_TMP}/boot.ini" ]; then
+  mcopy -o "${LE_TMP}/boot.ini" :: >"$SAVE_ERROR" 2>&1 || show_error
+fi
+mcopy -so "${LE_TMP}/extlinux" :: >"$SAVE_ERROR" 2>&1 || show_error
