@@ -33,7 +33,7 @@ jobs:
           sudo apt-get install -y build-essential bc bison flex gawk gettext gperf \
             libncurses-dev libssl-dev rsync cpio xz-utils zip unzip zstd \
             autoconf automake libtool pkg-config nasm texinfo help2man patchutils patchelf \
-            device-tree-compiler dosfstools e2fsprogs exfatprogs fdisk mtools parted squashfs-tools uuid-runtime \
+            device-tree-compiler dos2unix dosfstools e2fsprogs exfatprogs fdisk mtools parted squashfs-tools uuid-runtime \
             default-jre golang-go libjson-perl libparse-yapp-perl libxml-parser-perl lzop python-is-python3 \
             qemu-user-binfmt wget xfonts-utils xsltproc
       - name: Check Samba host parser
@@ -114,6 +114,9 @@ jobs:
               ;;
           esac
           mv "target/$artifact.img.gz" "target/$artifact.tar" release/
+      - name: Report disk space on failure
+        if: ${{ failure() }}
+        run: df -h "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
       - name: Save sources even if firmware verification fails
         if: ${{ !cancelled() && !github.event.repository.private && steps.source-cache.outputs.cache-primary-key != '' && steps.source-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v4
