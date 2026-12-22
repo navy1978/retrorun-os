@@ -194,6 +194,11 @@ else:
             for name in sorted(actual):
                 core = root/'system/cores'/name
                 catalog = target('/usr/share/retrorun-core-manager/core-options/'+name+'.xml')
+                record = records[name]
+                if record.get('catalog_available') is False:
+                    if catalog or hashlib.sha256(core.read_bytes()).hexdigest() != record['core_sha256']:
+                        errors.append('Unaudited core metadata mismatch: '+name)
+                    continue
                 if not catalog:
                     errors.append('Missing core option catalog: '+name)
                     continue

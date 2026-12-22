@@ -49,6 +49,16 @@ class CoreManagerPackageTests(unittest.TestCase):
             module.prepare(self.image,self.templates)
         self.assertEqual(output.read_bytes(),before)
 
+    def test_rebuilt_core_does_not_receive_its_stale_catalog(self):
+        module.prepare(self.image,self.templates)
+        self.core.write_bytes(b'new unaudited core')
+        self.assertEqual(module.prepare(self.image,self.templates,omit_unaudited=True),0)
+        installed=self.image/'usr/share/retrorun-core-manager'
+        self.assertFalse((installed/'core-options/fixture_libretro.so.xml').exists())
+        entry=json.loads((installed/'manifest.json').read_text())['cores'][self.core.name]
+        self.assertEqual(entry,{'core_sha256':hashlib.sha256(self.core.read_bytes()).hexdigest(),
+                                'catalog_available':False})
+
     def test_device_specific_audit_requires_matching_target(self):
         self.core.write_bytes(b'device build')
         digest=hashlib.sha256(self.core.read_bytes()).hexdigest()

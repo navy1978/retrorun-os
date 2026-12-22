@@ -2,7 +2,7 @@
 """Bind previously audited option catalogs to exact cores in a SquashFS image.
 
 Build-time only: never executes cores or ships Python in the target image.
-Changed binaries require a fresh audit; timestamps alone cannot authorize reuse.
+Only catalogs for audited binaries can be installed.
 """
 import argparse
 import hashlib
@@ -20,7 +20,7 @@ def state_identity(data):
     return f'{value:016x}'
 
 
-def prepare(root, templates, device=None):
+def prepare(root, templates, device=None, *, omit_unaudited=False):
     root, templates = Path(root), Path(templates)
     manifest = json.loads((templates/'manifest.json').read_text())
     if manifest.get('version') != 1:
@@ -39,15 +39,20 @@ def prepare(root, templates, device=None):
             raise ValueError('Invalid core/catalog file: '+name)
         binary = core.read_bytes()
         digest = hashlib.sha256(binary).hexdigest()
-        if digest not in (record['core_sha256'], record.get('device_sha256', {}).get(device)):
+        audited = digest in (record['core_sha256'], record.get('device_sha256', {}).get(device))
+        if not audited and not omit_unaudited:
             raise ValueError('Core changed; regenerate option audit: '+name)
-        record['core_sha256'] = digest
         data = catalog.read_bytes()
         if hashlib.sha256(data).hexdigest() != record['catalog_sha256']:
             raise ValueError('Catalog checksum mismatch: '+name)
         tree = ET.fromstring(data)
         if tree.tag != 'coreOptions' or tree.get('core') != name or len(tree.findall('option')) != record['options']:
             raise ValueError('Invalid audited catalog: '+name)
+        record['core_sha256'] = digest
+        if not audited:
+            print(f'Omitting unaudited core options: {name} ({digest})')
+            records[name] = {'core_sha256': digest, 'catalog_available': False}
+            continue
         stamp = core.stat()
         # SHA-256 was verified above; do not trust stale template identities.
         tree.set('identity', state_identity(binary))
@@ -77,5 +82,6 @@ if __name__ == '__main__':
     parser.add_argument('root', type=Path)
     parser.add_argument('templates', type=Path)
     parser.add_argument('--device')
+    parser.add_argument('--omit-unaudited', action='store_true')
     args = parser.parse_args()
-    print('Prepared %d audited core catalogs' % prepare(args.root, args.templates, args.device))
+    print('Prepared %d audited core catalogs' % prepare(args.root, args.templates, args.device, omit_unaudited=args.omit_unaudited))
