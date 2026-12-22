@@ -139,14 +139,10 @@ fi
 # create filesystem on part1
 echo "image: creating filesystem on part1..."
 OFFSET=$(( ${SYSTEM_PART_START} * 512 ))
-HEADS=4
-TRACKS=32
-SECTORS=$(( ${SYSTEM_SIZE} * 1024 * 1024 / 512 / ${HEADS} / ${TRACKS} ))
-
-MTOOLS_BIN_DIR="${MTOOLS_BIN_DIR:-${TOOLCHAIN}/bin}"
+SYSTEM_PART_COUNT=$(( SYSTEM_PART_END - SYSTEM_PART_START + 1 ))
 
 mformat() {
-  "${MTOOLS_BIN_DIR}/mformat" -i "${DISK}@@${OFFSET}" -h "${HEADS}" -t "${TRACKS}" -s "${SECTORS}" "$@"
+  "${MTOOLS_BIN_DIR}/mformat" -i "${DISK}@@${OFFSET}" -T "${SYSTEM_PART_COUNT}" "$@"
 }
 mcopy() {
   "${MTOOLS_BIN_DIR}/mcopy" -i "${DISK}@@${OFFSET}" "$@"
@@ -355,7 +351,6 @@ dd if="${LE_TMP}/part2.ext4" of="${DISK}" bs=512 seek="${STORAGE_PART_START}" co
 
 # extract part1 from image to run fsck
 echo "image: extracting part1 from image..."
-SYSTEM_PART_COUNT=$(( ${SYSTEM_PART_END} - ${SYSTEM_PART_START} + 1 ))
 sync
 dd if="${DISK}" of="${LE_TMP}/part1.fat" bs=512 skip="${SYSTEM_PART_START}" count="${SYSTEM_PART_COUNT}" conv=fsync >"${SAVE_ERROR}" 2>&1 || show_error
 echo "image: checking filesystem on part1..."

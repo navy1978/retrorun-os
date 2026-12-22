@@ -25,6 +25,11 @@ p1start,p1count=struct.unpack_from('<II',mbr,446+8);p2start,p2count=struct.unpac
 system_mib=int(re.search(r'^SYSTEM_SIZE=(\d+)$',(repo/'distributions/RetroRunOS/options').read_text(),re.M).group(1))
 assert p1start==32768 and p1count==system_mib*2048 and p2start==p1start+p1count and p2count==1024*2048
 assert mbr[478:510]==bytes(32),'Factory image must not include another preformatted partition'
+with raw.open('rb') as disk:
+ disk.seek(p1start * 512)
+ bpb = disk.read(512)
+ fat_sectors = struct.unpack_from('<H', bpb, 19)[0] or struct.unpack_from('<I', bpb, 32)[0]
+ assert fat_sectors == p1count, 'FAT size must match the boot partition'
 fat=f'{raw}@@{p1start*512}'
 mtools = pathlib.Path(os.environ.get('MTOOLS_BIN_DIR', sdk/'bin'))
 def fatcopy(source,target):run([mtools/'mcopy','-o','-i',fat,'::'+source,target])
