@@ -181,7 +181,7 @@ jobs:
           path: release/*
           if-no-files-found: error
   release:
-    if: github.event_name == 'push' || inputs.device == 'all'
+    if: github.event_name == 'push' || inputs.device == 'all' || contains(inputs.version, '-rc.')
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -197,13 +197,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REQUESTED_VERSION: ${{ inputs.version || github.ref_name }}
+          REQUESTED_DEVICE: ${{ inputs.device || 'all' }}
         run: |
           set -euo pipefail
           version="${REQUESTED_VERSION#v}"
-          python3 tools/create-retrorun-ota-manifest.py "$version" release
+          manifest_args=()
+          release_args=()
+          if [[ "$version" == *-rc.* ]]; then
+            release_args+=(--prerelease --latest=false)
+            if [[ "$REQUESTED_DEVICE" != all ]]; then
+              manifest_args+=(--device "$REQUESTED_DEVICE")
+            fi
+          fi
+          python3 tools/create-retrorun-ota-manifest.py "$version" release "${manifest_args[@]}"
           (cd release && sha256sum -- *.img.gz *.tar ota-manifest.json > SHA256SUMS)
-          args=()
-          [[ "$version" != *-rc.* ]] || args+=(--prerelease)
           gh release create "v$version" release/* \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
-            --title "RetroRunOS $version" --notes "Firmware build $GITHUB_SHA." "${args[@]}"
+            --title "RetroRunOS $version" --notes "Firmware build $GITHUB_SHA." "${release_args[@]}"

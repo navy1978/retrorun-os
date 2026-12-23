@@ -107,3 +107,17 @@ connection can be resumed against a Range-capable server, and that
 installation returns to the launcher on the offered version. Exercise both
 insufficient-space cases and verify that ROMs, saves and settings survive.
 Repeat on RG351P/M and RG351V before enabling a stable release.
+
+
+## Release candidates
+
+In **Actions → Firmware release → Run workflow**, enter an unused version such
+as `1.0.2-rc.1` and select **all** or a single device profile. When verification
+passes, Actions creates a prerelease draft with the relevant SD images and OTA
+archives. Open the draft in **Releases** and publish it as a prerelease to make
+the downloads public.
+
+To test OTA, select **Updates → Channel: Prerelease** in RetroRun Launcher
+and check for updates. The Stable channel skips prereleases. Use a fresh
+candidate version for each draft, including single-device builds. Stable
+releases require all device profiles in the manifest.

@@ -1,28 +1,39 @@
 # RetroRun OS
 
-A lightweight Linux operating system for retro handhelds, built around
-**RetroRun Launcher** and the **RetroRun libretro runtime**. Designed for fast,
-controller-first navigation with a small, readable SDL2 interface.
+<p align="center">
+  <img src="distributions/RetroRunOS/splash/splash-640.png" alt="RetroRun OS boot logo" width="360">
+</p>
 
-**RetroRun OS is derived from [AmberELEC](https://github.com/AmberELEC/AmberELEC).**
-Its build system, package infrastructure and much of the Rockchip/RG351MP
-boot, kernel and hardware integration come from AmberELEC and its upstreams.
-RetroRun OS adds its own launcher, runtime integration and selected system
-services. It is an independently maintained distribution. Original authorship,
-copyright headers and component licenses are retained; see
-[upstream provenance](docs/retrorun-os/upstream-provenance.md).
+**RetroRun OS is a lightweight Linux firmware for retro handhelds.** It is
+designed for quick startup, responsive controller navigation and efficient
+emulation. RetroRun Launcher provides the SDL2 interface, and RetroRun FE
+runs games with libretro cores selected for each hardware profile.
 
-## Device support
+RetroRun OS is built on [AmberELEC](https://github.com/AmberELEC/AmberELEC)
+and inherits its build system and much of its Rockchip hardware support.
+Its launcher, in-game menus and day-to-day workflow are developed separately
+around RetroRun. See [upstream provenance](docs/retrorun-os/upstream-provenance.md)
+for component credits.
 
-| Handheld | Build target | Status |
-| --- | --- | --- |
-| Anbernic RG351P / RG351M | `RG351P` | Shared image. The RG351P has been used for hardware testing. |
-| Anbernic RG351V | `RG351V` | Separate image. The RC8 image passed a hardware test. |
-| Anbernic RG351MP | `RG351MP` | Separate image. |
+## Supported handhelds and downloads
 
-The **1.0.0** firmware is in release-candidate testing. See the [device roadmap](docs/retrorun-os/devices.md)
-for additional AmberELEC models and the [quick start](docs/retrorun-os/quick-start.md)
-for installation and first boot.
+Download the `.img.gz` for your model to make a fresh microSD installation.
+The table links to the **1.0.1** images. For newer versions, see the
+[latest stable release](https://github.com/navy1978/retrorun-os/releases/latest).
+
+| Manufacturer | Models | Image profile | Download |
+| --- | --- | --- | --- |
+| Anbernic | RG351P, RG351M | `RG351P` | [RG351P / RG351M](https://github.com/navy1978/retrorun-os/releases/download/v1.0.1/RetroRunOS-RG351P.aarch64-1.0.1.img.gz) |
+| Anbernic | RG351V | `RG351V` | [RG351V](https://github.com/navy1978/retrorun-os/releases/download/v1.0.1/RetroRunOS-RG351V.aarch64-1.0.1.img.gz) |
+| Anbernic | RG351MP | `RG351MP` | [RG351MP](https://github.com/navy1978/retrorun-os/releases/download/v1.0.1/RetroRunOS-RG351MP.aarch64-1.0.1.img.gz) |
+| Anbernic | RG353M, RG353P, RG353V | `RG353` | [RG353 family](https://github.com/navy1978/retrorun-os/releases/download/v1.0.1/RetroRunOS-RG353.aarch64-1.0.1.img.gz) |
+| Anbernic | RG503 | `RG503` | [RG503](https://github.com/navy1978/retrorun-os/releases/download/v1.0.1/RetroRunOS-RG503.aarch64-1.0.1.img.gz) |
+| Anbernic | RG552 | `RG552` | [RG552](https://github.com/navy1978/retrorun-os/releases/download/v1.0.1/RetroRunOS-RG552.aarch64-1.0.1.img.gz) |
+| Anbernic | RG ARC-D | `RGARCD` | [RG ARC-D](https://github.com/navy1978/retrorun-os/releases/download/v1.0.1/RetroRunOS-RGARCD.aarch64-1.0.1.img.gz) |
+
+The image filename starts with `RetroRunOS-<profile>.aarch64-`. If RetroRun OS
+is already installed, use **Updates → Check for updates** in RetroRun Launcher.
+See the [quick start](docs/retrorun-os/quick-start.md) for installation and first boot.
 
 ## Features
 

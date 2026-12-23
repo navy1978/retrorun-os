@@ -1,0 +1,43 @@
+--- a/src/platform/SystemInfo.cpp
++++ b/src/platform/SystemInfo.cpp
+@@ -23,17 +23,24 @@
+     while (!value.empty() && (value.back()=='\0' || value.back()=='\r')) value.pop_back();
+     return value;
+ }
+-std::string osVersion()
++std::string osReleaseValue(const std::string& key)
+ {
+     std::ifstream file("/etc/os-release");
+     std::string line;
++    const auto prefix=key+"=";
+     while (std::getline(file,line)) {
+-        if (line.rfind("PRETTY_NAME=",0)==0) {
+-            auto value=line.substr(12);
++        if (line.rfind(prefix,0)==0) {
++            auto value=line.substr(prefix.size());
+             if (value.size()>=2 && value.front()=='"' && value.back()=='"') value=value.substr(1,value.size()-2);
+             return value;
+         }
+     }
++    return {};
++}
++
++std::string osVersion()
++{
++    if (const auto name=osReleaseValue("PRETTY_NAME"); !name.empty()) return name;
+ #ifdef __APPLE__
+     return "macOS (development host)";
+ #else
+@@ -52,9 +59,10 @@
+     std::string frontend=firstLine("/usr/share/retrorun-os/retrorun-version");
+     if (frontend.empty()) frontend=firstLine(componentDirectory/"retrorun-version");
+     if (frontend.empty()) frontend="Not available";
++    const auto firmwareVersion=osReleaseValue("ID")=="retrorunos" ? osReleaseValue("VERSION") : std::string{};
+     std::vector<std::string> info{
+         "Console: "+model,
+-        "OS: "+osVersion(),
++        firmwareVersion.empty() ? "OS: "+osVersion() : "RetroRunOS: "+firmwareVersion,
+-        "RetroRun Launcher: "+launcherVersion,
++        "RetroRunLauncher: "+launcherVersion,
+         "RetroRun FE: "+frontend
+     };
