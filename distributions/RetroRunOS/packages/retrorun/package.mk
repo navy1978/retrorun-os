@@ -1,9 +1,9 @@
 PKG_NAME="retrorun"
-PKG_VERSION="8aea716d4c6f3299e2f5362a271b833fd6f75fd2"
+PKG_VERSION="d393909867878193bfd1a93318d3abb77fdd2f62"
 PKG_LICENSE="GPLv2"
 PKG_SITE="https://github.com/navy1978/retrorun"
 PKG_URL="${PKG_SITE}.git"
-PKG_GIT_CLONE_BRANCH="fix/n64-threaded-input"
+PKG_GIT_CLONE_BRANCH="cleanup/firmware-assets"
 PKG_DEPENDS_TARGET="toolchain SDL2 libpng curl zlib libdrm libevdev librga openal-soft ${OPENGLES}"
 PKG_TOOLCHAIN="manual"
 # The pinned branch includes managed settings, loading UI, effects and shutdown.
