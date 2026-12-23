@@ -36,9 +36,5 @@ makeinstall_target() {
   mkdir -p "${INSTALL}/usr/share/retrorun-os"
   runtime_version="$(sed -n 's/^std::string release = "\([^"]*\)";.*/\1/p' "${PKG_BUILD}/src/globals.cpp")"
   [ -n "${runtime_version}" ] || runtime_version="unknown"
-  runtime_version+=" · ${PKG_VERSION:0:7}"
-  if [ -n "${PKG_GIT_CLONE_BRANCH}" ]; then
-    runtime_version+=" (${PKG_GIT_CLONE_BRANCH})"
-  fi
-  printf '%s\n' "${runtime_version}" > "${INSTALL}/usr/share/retrorun-os/retrorun-version"
+  printf '%s (%s, GO2 default + SDL2, OSD themes)\n' "${runtime_version}" "${PKG_VERSION:0:7}" > "${INSTALL}/usr/share/retrorun-os/retrorun-version"
 }
