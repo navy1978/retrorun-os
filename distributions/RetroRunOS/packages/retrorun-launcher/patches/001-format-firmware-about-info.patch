@@ -1,6 +1,6 @@
 --- a/src/platform/SystemInfo.cpp
 +++ b/src/platform/SystemInfo.cpp
-@@ -23,17 +23,24 @@
+@@ -23,17 +23,31 @@
      while (!value.empty() && (value.back()=='\0' || value.back()=='\r')) value.pop_back();
      return value;
  }
@@ -22,22 +22,32 @@
 +    return {};
 +}
 +
++std::string buildVersion(std::string version,const std::string& commit,const std::string& branch)
++{
++    if (!commit.empty()) version+=" · "+commit.substr(0,7);
++    if (!branch.empty()) version+=" ("+branch+")";
++    return version;
++}
++
 +std::string osVersion()
 +{
 +    if (const auto name=osReleaseValue("PRETTY_NAME"); !name.empty()) return name;
  #ifdef __APPLE__
      return "macOS (development host)";
  #else
-@@ -52,9 +59,10 @@
+@@ -52,10 +66,13 @@
      std::string frontend=firstLine("/usr/share/retrorun-os/retrorun-version");
      if (frontend.empty()) frontend=firstLine(componentDirectory/"retrorun-version");
      if (frontend.empty()) frontend="Not available";
 +    const auto firmwareVersion=osReleaseValue("ID")=="retrorunos" ? osReleaseValue("VERSION") : std::string{};
++    const auto launcherCommit=firstLine("/usr/share/retrorun-launcher/source-commit");
++    const auto launcherBranch=firstLine("/usr/share/retrorun-launcher/source-branch");
      std::vector<std::string> info{
          "Console: "+model,
 -        "OS: "+osVersion(),
-+        firmwareVersion.empty() ? "OS: "+osVersion() : "RetroRunOS: "+firmwareVersion,
 -        "RetroRun Launcher: "+launcherVersion,
-+        "RetroRunLauncher: "+launcherVersion,
++        firmwareVersion.empty() ? "OS: "+osVersion() : "RetroRunOS: "+buildVersion(firmwareVersion,osReleaseValue("BUILD_ID"),osReleaseValue("RETRORUN_BUILD_BRANCH")),
++        "RetroRunLauncher: "+buildVersion(launcherVersion,launcherCommit,launcherBranch),
          "RetroRun FE: "+frontend
      };
+     if (haveKernel) {

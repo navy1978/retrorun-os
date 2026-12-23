@@ -129,6 +129,7 @@ jobs:
       - name: Build and verify firmware
         env:
           REQUESTED_VERSION: ${{ inputs.version || github.ref_name }}
+          CUSTOM_GIT_BRANCH: ${{ github.ref_type == 'branch' && github.ref_name || '' }}
           DEVICE: ${{ matrix.device }}
           RETRORUN_OS_SDK: ${{ github.event.repository.private && vars.RETRORUN_OS_SDK || '' }}
           RETRORUN_OS_SOURCE_CACHE: ${{ github.event.repository.private && vars.RETRORUN_OS_SOURCE_CACHE || '' }}
