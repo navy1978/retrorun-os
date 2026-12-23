@@ -26,7 +26,9 @@ NINJA_OPTS=""
 TARGET_CPPFLAGS="$TARGET_CPPFLAGS --sysroot=${SYSROOT_PREFIX}"
 TARGET_CFLAGS="$TARGET_CFLAGS --sysroot=${SYSROOT_PREFIX} -I${SYSROOT_PREFIX}/usr/include -Wall -pipe $PROJECT_CFLAGS"
 TARGET_CXXFLAGS="$TARGET_CFLAGS"
-TARGET_LDFLAGS="$TARGET_LDFLAGS --sysroot=${SYSROOT_PREFIX} -L${SYSROOT_PREFIX}/usr/lib $LD_OPTIM"
+# Resolve indirect target libraries in the device sysroot even when GCC
+# was built in a separate SoC template. This does not embed runtime paths.
+TARGET_LDFLAGS="$TARGET_LDFLAGS --sysroot=${SYSROOT_PREFIX} -L${SYSROOT_PREFIX}/usr/lib -Wl,-rpath-link,${SYSROOT_PREFIX}/usr/lib -Wl,-rpath-link,${SYSROOT_PREFIX}/lib $LD_OPTIM"
 TARGET_LIBDIR="$SYSROOT_PREFIX/lib $SYSROOT_PREFIX/usr/lib"
 TARGET_INCDIR="$SYSROOT_PREFIX/include $SYSROOT_PREFIX/usr/include"
 

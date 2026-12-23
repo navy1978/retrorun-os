@@ -1,0 +1,36 @@
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -1387,6 +1387,10 @@
+     std::vector<MenuItem> quit_sure = {menuItem_q};
+     Menu menuInfoQuit = Menu("Quit", quit_sure);
+ 
++    MenuItem resumeQuestion("Resume game?", resume);
++    resumeQuestion.setQuestionItem();
++    Menu menuConfirmResume("Resume", {resumeQuestion});
++
+     Menu menuInfo = Menu("Info", itemsInfo);
+     std::vector<MenuItem> items = {
+         MenuItem("Resume", resume),
+@@ -1399,7 +1403,7 @@
+         MenuItem("Quit", &menuInfoQuit, fake)};
+     Menu menu = Menu("Main Menu", items);
+     menuManager.setCurrentMenu(&menu);
+-    menuManager.setRootBackMenu(&menuInfoQuit);
++    menuManager.setRootBackMenu(&menuConfirmResume);
+ 
+     // --- Main loop ---
+ 
+--- a/src/menu/menu_manager.cpp
++++ b/src/menu/menu_manager.cpp
+@@ -225,8 +225,9 @@
+                 }
+                 currentMenu_ = mi.getMenu();
+                 currentMenu_->resetSelected();
+-                if (currentMenu_ == rootBackMenu_)
+-                    currentMenu_->getItems().front().setValue(0);
++                auto& submenuItems = currentMenu_->getItems();
++                if (!submenuItems.empty() && submenuItems.front().isQuit())
++                    submenuItems.front().setValue(0);
+             }
+             else
+             {

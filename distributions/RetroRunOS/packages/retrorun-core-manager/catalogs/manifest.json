@@ -8,7 +8,12 @@
       "catalog_sha256": "8ce618397b9ddf256c6d2ed925a2175d86639b4620544dddc08c2390013b3223",
       "options": 44,
       "library": "FCEUmm",
-      "version": "(SVN) 363f640f"
+      "version": "(SVN) 363f640f",
+      "device_sha256": {
+        "RG351MP": "4ec4109258db7f240469b618fe2df3038dceb0c21f2e4629bdd5da642514d214",
+        "RG351V": "4ec4109258db7f240469b618fe2df3038dceb0c21f2e4629bdd5da642514d214",
+        "RG351P": "4ec4109258db7f240469b618fe2df3038dceb0c21f2e4629bdd5da642514d214"
+      }
     },
     "flycast2022_libretro.so": {
       "core_sha256": "6b3fb8b354d03ae962e2e9bafade505054e5651aa1a71f6a42e36a8c0ca25e9b",
@@ -26,28 +31,48 @@
       "catalog_sha256": "398c2feb5b23b42e057aeece8453a440fa808a54b0e8909716e5b7d52845e08c",
       "options": 32,
       "library": "Gambatte",
-      "version": "v0.5.0-netlink 363f640f"
+      "version": "v0.5.0-netlink 363f640f",
+      "device_sha256": {
+        "RG351MP": "57424441e070474ffafd9f2bfb44e1892ad286bf6d7396d1cd17a2ad8d1130e2",
+        "RG351V": "317a95afc68bd1bb60d98405e0332c8e0110ecb8714688d14512dc12c3aafae4",
+        "RG351P": "317a95afc68bd1bb60d98405e0332c8e0110ecb8714688d14512dc12c3aafae4"
+      }
     },
     "genesis_plus_gx_libretro.so": {
       "core_sha256": "93185e921106a16528d98b0fdf5607cb9fecba0c514d3c824c33b97f9405213c",
-      "catalog_sha256": "7afafa49436cd2516710de3f8430d3a5f42114f6d2141434299f130274ee6427",
-      "options": 62,
+      "catalog_sha256": "3b1e2d2d885ca3d7c525b723ebedb0086aea68a8d7f0c84b3c9fa46ac1e23f43",
+      "options": 63,
       "library": "Genesis Plus GX",
-      "version": "v1.7.4 363f640f"
+      "version": "v1.7.4 363f640f",
+      "device_sha256": {
+        "RG351MP": "ebf161220467f73b1bc653b5e4b78a3a55c710f6e36c408fc9f110a617cea4e9",
+        "RG351V": "ebf161220467f73b1bc653b5e4b78a3a55c710f6e36c408fc9f110a617cea4e9",
+        "RG351P": "ebf161220467f73b1bc653b5e4b78a3a55c710f6e36c408fc9f110a617cea4e9"
+      }
     },
     "mgba_libretro.so": {
       "core_sha256": "19928e07554bc84efa6963ee3adb498ec597067e59b566cfb59ef6dd88476bdd",
       "catalog_sha256": "745ebdd1134c0ee7e4f2aa899066296a31dc3d46521e24bf2f36440ab4104b88",
       "options": 17,
       "library": "mGBA",
-      "version": "0.11-main-3035-363f640f-dirty"
+      "version": "0.11-main-3035-363f640f-dirty",
+      "device_sha256": {
+        "RG351MP": "c8b482cf2b67fc5dae8d81d810e3dfb8c85b924929cf30c1604d0df5d0cdb7d7",
+        "RG351V": "c8b482cf2b67fc5dae8d81d810e3dfb8c85b924929cf30c1604d0df5d0cdb7d7",
+        "RG351P": "c8b482cf2b67fc5dae8d81d810e3dfb8c85b924929cf30c1604d0df5d0cdb7d7"
+      }
     },
     "pcsx_rearmed_libretro.so": {
       "core_sha256": "3dd6d435fb3987eaaa2d57975596f3074d57917a2d38149e5bdf743037a6b117",
-      "catalog_sha256": "247ba7b755805fd36a2075845436ace50fb52ed22f265070ad821432d35e8e66",
-      "options": 59,
+      "catalog_sha256": "8c33589a1d6259c1d63555dfc21a06bc2fe75d319803c00c9c2ed9c4093598c6",
+      "options": 60,
       "library": "PCSX-ReARMed",
-      "version": "r26da2cb8ecd17fd0932ab6d94774c0522beebce6e3"
+      "version": "r26da2cb8ecd17fd0932ab6d94774c0522beebce6e3",
+      "device_sha256": {
+        "RG351MP": "8ecfa93db233b62ee7cd4e8da0e085d5362c610aab46e17089c9d991b8f4d374",
+        "RG351V": "5472b70d79f1b34746fada61c042faef5822b27a5b9e8b2c1e45d8aa63878f3a",
+        "RG351P": "5472b70d79f1b34746fada61c042faef5822b27a5b9e8b2c1e45d8aa63878f3a"
+      }
     },
     "picodrive_libretro.so": {
       "core_sha256": "be08038fedbd3e995ff7011cd9db8fd3b5aab461b490b868879ae168d8cc472f",
@@ -61,14 +86,24 @@
       "catalog_sha256": "440cbe7a04e7441e4acf4e952575eadfa537b2745d585f88569f367bfdb9e4c4",
       "options": 16,
       "library": "Snes9x 2010",
-      "version": "1.52.4 363f640f"
+      "version": "1.52.4 363f640f",
+      "device_sha256": {
+        "RG351MP": "73fe9eb677f5bd021a9c4df832440721dea1789d43a97de649fb7f9ca742fa63",
+        "RG351V": "73fe9eb677f5bd021a9c4df832440721dea1789d43a97de649fb7f9ca742fa63",
+        "RG351P": "73fe9eb677f5bd021a9c4df832440721dea1789d43a97de649fb7f9ca742fa63"
+      }
     },
     "stella_libretro.so": {
       "core_sha256": "fbe98bfd0da8900d4a25f73a8b6f4c34750e31c611b3a4ec37e908264ba2af6f",
       "catalog_sha256": "a4ca6e81738063f6a393368d718e30a95c2f5fa682a2f9714953fa83e9a02262",
       "options": 26,
       "library": "Stella",
-      "version": "8.0_pre 363f640f"
+      "version": "8.0_pre 363f640f",
+      "device_sha256": {
+        "RG351MP": "3d2f1df9411f43d768dfe344ca546e931763cedb9a40ce2b74c8f566f9eeb0a7",
+        "RG351V": "3d2f1df9411f43d768dfe344ca546e931763cedb9a40ce2b74c8f566f9eeb0a7",
+        "RG351P": "3d2f1df9411f43d768dfe344ca546e931763cedb9a40ce2b74c8f566f9eeb0a7"
+      }
     },
     "yabasanshiro_libretro.so": {
       "core_sha256": "01cfddd37e216aff8d05dfd434c580b80cae9737712fec8e59986c707be3e371",
@@ -79,7 +114,12 @@
       "capture": "metadata-only",
       "extensions": "cue|iso|mds|ccd|chd",
       "need_fullpath": true,
-      "block_extract": true
+      "block_extract": true,
+      "device_sha256": {
+        "RG351MP": "6c245d78f2063847a2b609f8d82f6e0e5fb088f769816cafd6d9b2be77fc8a0d",
+        "RG351V": "6c245d78f2063847a2b609f8d82f6e0e5fb088f769816cafd6d9b2be77fc8a0d",
+        "RG351P": "6c245d78f2063847a2b609f8d82f6e0e5fb088f769816cafd6d9b2be77fc8a0d"
+      }
     },
     "parallel_n64_libretro.so": {
       "core_sha256": "9a7ddf9bf190d493e0f73d1a7bed7bd7b3b41c12d72ddb276bbce33c1971429c",
@@ -90,7 +130,12 @@
       "capture": "metadata-only",
       "extensions": "n64|v64|z64|bin|u1|ndd",
       "need_fullpath": false,
-      "block_extract": false
+      "block_extract": false,
+      "device_sha256": {
+        "RG351MP": "8bc376ff48a893fc316992b5f9dbe35c9a253f3a737a0ce537986861d1aa258e",
+        "RG351V": "49e0a681f97694433dcc087baa26da3fef448c205a19235bb8a5d4e74b2d7e34",
+        "RG351P": "49e0a681f97694433dcc087baa26da3fef448c205a19235bb8a5d4e74b2d7e34"
+      }
     },
     "ppsspp_libretro.so": {
       "core_sha256": "2e407edd788893c5cbac8717388de1a474f910f1b0355239ddeea5e2489e21bb",
@@ -102,7 +147,12 @@
       "extensions": "elf|iso|cso|prx|pbp|chd",
       "need_fullpath": true,
       "block_extract": false,
-      "source_commit": "fa50bb1976065c4f8b1b47af227d367fe9771555"
+      "source_commit": "fa50bb1976065c4f8b1b47af227d367fe9771555",
+      "device_sha256": {
+        "RG351MP": "36b6648edd62821ce3ba555e72f348e2c0b74fc0a89f5eed9ecdbe2e79ed97cc",
+        "RG351V": "36b6648edd62821ce3ba555e72f348e2c0b74fc0a89f5eed9ecdbe2e79ed97cc",
+        "RG351P": "36b6648edd62821ce3ba555e72f348e2c0b74fc0a89f5eed9ecdbe2e79ed97cc"
+      }
     },
     "virtualjaguar_libretro.so": {
       "core_sha256": "aff6f8de8e29d1c3fddea2250b1de2c81a926e9075e62304fa0b0c971db7e019",
@@ -113,7 +163,12 @@
       "capture": "metadata-only",
       "extensions": "j64|jag|rom|abs|cof|bin|prg|cue|cdi",
       "need_fullpath": false,
-      "block_extract": false
+      "block_extract": false,
+      "device_sha256": {
+        "RG351MP": "7c80f25459f08ea70fd5b25d838054f4f1292308039d33b1430e9952f93069b9",
+        "RG351V": "7c80f25459f08ea70fd5b25d838054f4f1292308039d33b1430e9952f93069b9",
+        "RG351P": "7c80f25459f08ea70fd5b25d838054f4f1292308039d33b1430e9952f93069b9"
+      }
     },
     "dosbox_pure_libretro.so": {
       "core_sha256": "b8732f475d12f79ab147a6991bb651f1fb3897131d877afc181a78cf9460873a",
@@ -124,7 +179,12 @@
       "capture": "test-content",
       "extensions": "zip|dosz|exe|com|bat|iso|chd|cue|ins|img|ima|vhd|jrc|m3u|m3u8|conf|/",
       "need_fullpath": true,
-      "block_extract": true
+      "block_extract": true,
+      "device_sha256": {
+        "RG351MP": "8de3ebda6e97485cc92c9c6d266b9926f9c13dffad28edec1c61df6c94e10249",
+        "RG351V": "8de3ebda6e97485cc92c9c6d266b9926f9c13dffad28edec1c61df6c94e10249",
+        "RG351P": "8de3ebda6e97485cc92c9c6d266b9926f9c13dffad28edec1c61df6c94e10249"
+      }
     },
     "beetle_vb_libretro.so": {
       "core_sha256": "9f8ace83f50a8fb86bbe3baab48d3b8897ab1a8c7ed62533dc37165b712e0b99",
@@ -135,7 +195,12 @@
       "capture": "metadata-only",
       "extensions": "vb|vboy|bin",
       "need_fullpath": false,
-      "block_extract": false
+      "block_extract": false,
+      "device_sha256": {
+        "RG351MP": "af9c25eba423e404e0bb2a1e5fe29eaea50f8233dc5e5b80425132e55b94b2d7",
+        "RG351V": "af9c25eba423e404e0bb2a1e5fe29eaea50f8233dc5e5b80425132e55b94b2d7",
+        "RG351P": "af9c25eba423e404e0bb2a1e5fe29eaea50f8233dc5e5b80425132e55b94b2d7"
+      }
     },
     "flycast2021_libretro.so": {
       "core_sha256": "b85a776c4290a1832a3249461649dc183c245ea2a5f35038540efff7ebbca0e9",
@@ -162,16 +227,26 @@
       "library": "FinalBurn Neo",
       "version": "v1.0.0.03 260909 GIT363f640f",
       "capture": "Factory SDK rebuild metadata/init-only audit; no game execution",
-      "source_commit": "46e182f300a84ca38fcdb095d85e424e851eb5c7"
+      "source_commit": "46e182f300a84ca38fcdb095d85e424e851eb5c7",
+      "device_sha256": {
+        "RG351MP": "e4b6880ed2e23035150aff8478195d8683bb0e1a0f683e0044b0a2209acd7ff1",
+        "RG351V": "e4b6880ed2e23035150aff8478195d8683bb0e1a0f683e0044b0a2209acd7ff1",
+        "RG351P": "e4b6880ed2e23035150aff8478195d8683bb0e1a0f683e0044b0a2209acd7ff1"
+      }
     },
     "mame2003_plus_libretro.so": {
       "core_sha256": "361ad6929c649d458dd83177a5d3a38514916cabffbbc0292daa3d3fab5bfe05",
-      "catalog_sha256": "d30895f7f41ea226c4909206750cc4742e51777eb83494a64e74785446142fb7",
+      "catalog_sha256": "5b123467d9d4bfee1e6cd8e65cd693f369ed8245115c1b8605391ab7074e8c22",
       "options": 38,
       "library": "MAME 2003-Plus",
       "version": " 363f640f",
       "capture": "Factory SDK rebuild metadata/init-only audit; no game execution",
-      "source_commit": "5bbb84086c548a0ee0738f0b38966d7d4a5ff946"
+      "source_commit": "5bbb84086c548a0ee0738f0b38966d7d4a5ff946",
+      "device_sha256": {
+        "RG351MP": "8a47db81b3d2fbc767360bf3666b8adcf0b95518d41832cd3694b6e2de2a1f4e",
+        "RG351V": "8a47db81b3d2fbc767360bf3666b8adcf0b95518d41832cd3694b6e2de2a1f4e",
+        "RG351P": "8a47db81b3d2fbc767360bf3666b8adcf0b95518d41832cd3694b6e2de2a1f4e"
+      }
     },
     "neocd_libretro.so": {
       "core_sha256": "a52f7753412ec578bbeeec6f117407596a8516f1ab247b1f4f185d993c5ed8bf",
@@ -189,7 +264,12 @@
       "library": "Beetle NeoPop",
       "version": "v1.29.0.0 363f640f",
       "capture": "init-only; general options, no game execution",
-      "source_commit": "a50d5ac288a81f2104ddf43195a4efdd15c72227"
+      "source_commit": "a50d5ac288a81f2104ddf43195a4efdd15c72227",
+      "device_sha256": {
+        "RG351MP": "0eafd2d9fb55918616d69be344b88e5e15c81d4a6c1d9cecf8f8aaa01526aaab",
+        "RG351V": "0eafd2d9fb55918616d69be344b88e5e15c81d4a6c1d9cecf8f8aaa01526aaab",
+        "RG351P": "0eafd2d9fb55918616d69be344b88e5e15c81d4a6c1d9cecf8f8aaa01526aaab"
+      }
     },
     "mupen64plus_rearmed_libretro.so": {
       "core_sha256": "1ce2b877dae17f656d019409d53bfb6df3d3646ce677b15e63286135a7e867f2",
@@ -199,7 +279,12 @@
       "version": "1.0c009d506",
       "source_repository": "https://github.com/Renetrox/Mupen64Plus-ReARMed",
       "source_commit": "c009d50651b296a493faefdd2a939a8dff04edc3",
-      "capture": "SDK source rebuild, metadata/init-only; no game execution"
+      "capture": "SDK source rebuild, metadata/init-only; no game execution",
+      "device_sha256": {
+        "RG351MP": "740e718592e5ca3ce08cb2dc687f6190ac6bf4b9a78838690d6d8d6bed906cf1",
+        "RG351V": "740e718592e5ca3ce08cb2dc687f6190ac6bf4b9a78838690d6d8d6bed906cf1",
+        "RG351P": "740e718592e5ca3ce08cb2dc687f6190ac6bf4b9a78838690d6d8d6bed906cf1"
+      }
     },
     "mupen64plus_next_libretro.so": {
       "core_sha256": "f8a57e9379be7b589850c8a8099c82846fbf0d3214bb8c86ffee7ed65fda6a39",

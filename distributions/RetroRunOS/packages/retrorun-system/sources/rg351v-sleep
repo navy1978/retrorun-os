@@ -1,0 +1,28 @@
+#!/bin/sh
+# The internal RG351V pad is on DWC2. Reload the host around suspend,
+# following AmberELEC's RG351V workaround, and restore the playback gain.
+[ "${2:-}" = suspend ] || exit 0
+state=/run/retrorun-rg351v-suspend-volume
+service=/usr/bin/retrorun-system-service
+case "${1:-}" in
+  pre)
+    volume=$("$service" --operation volume-status |
+      sed -n 's/.* volume="\([0-9][0-9]*\)".*/\1/p')
+    umask 077
+    printf '%s\n' "$volume" > "$state"
+    if [ -d /sys/module/dwc2 ]; then modprobe -r dwc2; fi
+    ;;
+  post)
+    if [ -d /sys/module/dwc2 ]; then modprobe -r dwc2; fi
+    modprobe dwc2
+    if [ -f "$state" ]; then
+      read -r volume < "$state"
+      rm -- "$state"
+      case "$volume" in
+        ''|*[!0-9]*) ;;
+        *) "$service" --operation volume-set --percent "$volume";;
+      esac
+    fi
+    ;;
+esac
+exit 0

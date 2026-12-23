@@ -4,12 +4,29 @@
 # Copyright (C) 2021-present AmberELEC (https://github.com/AmberELEC)
 
 PKG_NAME="linux"
-if [[ "${DEVICE}" =~ (RG351|RK3326) ]]; then
+if [[ "${DEVICE}" == RG351MP ]]; then
+  PKG_VERSION="df3ecc24e0466b973d79170bb228912b8f83cf92"
+  PKG_URL="https://github.com/AmberELEC/kernel_rg351/archive/${PKG_VERSION}.tar.gz"
+elif [[ "${DEVICE}" =~ (RG351|RK3326) ]]; then
   PKG_VERSION="96070d6449a733145d85fc9edc28254f50ac3657"
   PKG_URL="https://github.com/AmberELEC/kernel_rg351/archive/${PKG_VERSION}.tar.gz"
 elif [[ "${DEVICE}" =~ (RG552|RK3399) ]]; then
   PKG_VERSION="0c15ff851c1d24fac588bd4427bb45b9ab88f452"
   PKG_URL="https://github.com/AmberELEC/kernel_rg552/archive/${PKG_VERSION}.tar.gz"
+elif [[ "${DEVICE}" == RGARCD ]]; then
+  PKG_VERSION="136868a02f7f48da6a143e1fc3ed911d47c6853c"
+  PKG_GIT_CLONE_BRANCH="rg-arc-pr"
+  PKG_GIT_CLONE_SINGLE="yes"
+  PKG_SHA256=""
+  PKG_SITE="https://github.com/navy1978/kernel-rk356x"
+  PKG_URL="${PKG_SITE}.git"
+elif [[ "${DEVICE}" =~ ^(RG353|RG503|RK3566)$ ]]; then
+  PKG_VERSION="6564772b54d11ee1baba9e5c937d839829405c80"
+  PKG_GIT_CLONE_BRANCH="master"
+  PKG_GIT_CLONE_SINGLE="yes"
+  PKG_SHA256=""
+  PKG_SITE="https://github.com/AmberELEC/kernel-rk356x"
+  PKG_URL="${PKG_SITE}.git"
 fi
 
 PKG_LICENSE="GPL"
@@ -132,21 +149,23 @@ pre_make_target() {
     sed -i "s|CONFIG_EXTRA_FIRMWARE=.*|CONFIG_EXTRA_FIRMWARE=\"${FW_LIST}\"|" ${PKG_BUILD}/.config
   fi
 
-  # Add EXFat, kinda gross but I don't want it as a module.
-  PREEXF=`pwd`
-  cd ${PKG_BUILD}/fs
-  git clone https://github.com/arter97/exfat-linux.git
-  cd exfat-linux
-  git checkout old
-  cd ${PKG_BUILD}/fs
-  if [ -d "exfat" ]
-  then
-    rm -rf exfat
+  if [[ ! "${DEVICE}" =~ ^(RG353|RG503|RGARCD|RK3566)$ ]]; then
+    # Add EXFat, kinda gross but I don't want it as a module.
+    PREEXF=`pwd`
+    cd ${PKG_BUILD}/fs
+    git clone https://github.com/arter97/exfat-linux.git
+    cd exfat-linux
+    git checkout old
+    cd ${PKG_BUILD}/fs
+    if [ -d "exfat" ]
+    then
+      rm -rf exfat
+    fi
+    mv exfat-linux exfat
+    sed -i '/source "fs\/fat\/Kconfig"/a source "fs\/exfat\/Kconfig"' Kconfig
+    sed -i '/obj-$(CONFIG_FAT_FS).*+= fat\//a obj-$(CONFIG_EXFAT_FS)\t\t+= exfat\/' Makefile
+    cd ${PREEXF}
   fi
-  mv exfat-linux exfat
-  sed -i '/source "fs\/fat\/Kconfig"/a source "fs\/exfat\/Kconfig"' Kconfig
-  sed -i '/obj-$(CONFIG_FAT_FS).*+= fat\//a obj-$(CONFIG_EXFAT_FS)\t\t+= exfat\/' Makefile
-  cd ${PREEXF}
 
   export KCFLAGS="${KCFLAGS} -Wno-header-guard"
   export KCFLAGS="${KCFLAGS} -w"
@@ -161,9 +180,11 @@ pre_make_target() {
 
 make_target() {
   kernel_make modules
-  kernel_make INSTALL_MOD_PATH=${INSTALL}/$(get_kernel_overlay_dir) modules_install
-  rm -f ${INSTALL}/$(get_kernel_overlay_dir)/lib/modules/*/build
-  rm -f ${INSTALL}/$(get_kernel_overlay_dir)/lib/modules/*/source
+  if [[ ! "${DEVICE}" =~ ^(RG353|RG503|RGARCD|RK3566)$ ]]; then
+    kernel_make INSTALL_MOD_PATH=${INSTALL}/$(get_kernel_overlay_dir) modules_install
+    rm -f ${INSTALL}/$(get_kernel_overlay_dir)/lib/modules/*/build
+    rm -f ${INSTALL}/$(get_kernel_overlay_dir)/lib/modules/*/source
+  fi
 
   if [ "${PKG_BUILD_PERF}" = "yes" ] ; then
     ( cd tools/perf
@@ -222,6 +243,11 @@ make_target() {
   # file with symbols from built-in and external modules.
   # Without that it'll contain only the symbols from the kernel
   kernel_make ${KERNEL_TARGET} ${KERNEL_MAKE_EXTRACMD} modules
+  if [[ "${DEVICE}" =~ ^(RG353|RG503|RGARCD|RK3566)$ ]]; then
+    kernel_make INSTALL_MOD_PATH=${INSTALL}/$(get_kernel_overlay_dir) modules_install
+    rm -f ${INSTALL}/$(get_kernel_overlay_dir)/lib/modules/*/build
+    rm -f ${INSTALL}/$(get_kernel_overlay_dir)/lib/modules/*/source
+  fi
 
   if [ -n "${KERNEL_UIMAGE_TARGET}" ] ; then
     # determine compression used for kernel image

@@ -1,5 +1,10 @@
 <?xml version="1.0"?>
 <coreOptions core="genesis_plus_gx_libretro.so" bytes="12560376" modified="1792648577000000000" library="Genesis Plus GX" version="v1.7.4 363f640f">
+	<option key="genesis_plus_gx_port1_controller" label="ARC-D Player 1 Controller" default="513" description="Controller type for Mega Drive games on ARC-D.">
+		<value id="513" label="MD Joypad 6 Button" />
+		<value id="257" label="MD Joypad 3 Button" />
+		<value id="1" label="Joypad Auto" />
+	</option>
 	<option key="genesis_plus_gx_system_hw" label="System Hardware" default="auto">
 		<value id="auto" label="Auto" />
 		<value id="sg-1000" label="SG-1000" />

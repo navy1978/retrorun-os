@@ -3,7 +3,7 @@ PKG_VERSION="0.1.0"
 PKG_LICENSE="GPL-2.0-or-later"
 PKG_DEPENDS_TARGET="toolchain terminus-font:init"
 PKG_TOOLCHAIN="manual"
-PKG_NEED_UNPACK="${PKG_DIR}/sources"
+PKG_NEED_UNPACK="${PKG_DIR}/sources ${DISTRO_DIR}/RetroRunOS/splash/update-logo.gray"
 PKG_STAMP="firstboot-font-${DEVICE}"
 PKG_LONGDESC="Storage geometry validation and transient first-start framebuffer status"
 configure_target() { :; }
@@ -21,5 +21,6 @@ makeinstall_target() {
   local status_font=ter-v20n.psf
   [ "${DEVICE}" != RG351P ] || status_font=ter-v16n.psf
   cp "$(get_build_dir terminus-font)/${status_font}" "${INSTALL}/usr/share/retrorun-os/firstboot.psf" || die "Cannot install first-start status font"
+  cp "${DISTRO_DIR}/RetroRunOS/splash/update-logo.gray" "${INSTALL}/usr/share/retrorun-os/" || die "Cannot install boot progress logo"
   cp "$(get_build_dir terminus-font)/OFL.TXT" "${INSTALL}/usr/share/licenses/terminus-font/"
 }

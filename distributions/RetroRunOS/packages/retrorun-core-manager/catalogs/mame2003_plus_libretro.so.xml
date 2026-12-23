@@ -1,10 +1,10 @@
 <?xml version="1.0"?>
 <coreOptions core="mame2003_plus_libretro.so" bytes="41265064" modified="1794123727437097123" extensions="zip" needFullpath="true" blockExtract="true" library="MAME 2003-Plus" version=" 363f640f" capture="init-only">
-	<option key="mame2003-plus_skip_disclaimer" label="Skip Disclaimer" default="disabled" description="Bypasses a copyright warning from being displayed when loading content.">
+	<option key="mame2003-plus_skip_disclaimer" label="Skip Disclaimer" default="enabled" description="Bypasses a copyright warning from being displayed when loading content.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>
-	<option key="mame2003-plus_skip_warnings" label="Skip Warnings" default="disabled" description="Bypasses a warning message from being displayed when loading content containing known issues.">
+	<option key="mame2003-plus_skip_warnings" label="Skip Warnings" default="enabled" description="Bypasses a warning message from being displayed when loading content containing known issues.">
 		<value id="disabled" label="disabled" />
 		<value id="enabled" label="enabled" />
 	</option>

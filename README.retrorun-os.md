@@ -5,9 +5,11 @@ whose build system, package infrastructure and device integration form its found
 RetroRun OS is independently maintained; upstream authorship and license notices are retained.
 
 See the [project overview](README.md) for the current product and release status.
-The source version is `1.0.0-rc.1`; the complete RG351MP image has been built and its automated checks passed.
-Fresh-card physical acceptance is still required before publishing the candidate. Historical alpha image results
-are not RC validation. Backend and GUI source exports must be kept compatible.
+Firmware releases include a flashable `.img.gz` and an update `.tar` for each
+device. The [Firmware release workflow](.github/workflows/firmware-release.yml)
+runs the same image checks for RG351P, RG351V and RG351MP before collecting the
+artifacts into a draft release. Test first boot and a firmware update on the
+target device before publishing a candidate.
 
 ## Build on Linux
 

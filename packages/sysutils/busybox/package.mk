@@ -15,7 +15,10 @@ PKG_DEPENDS_INIT="toolchain libtirpc"
 PKG_LONGDESC="BusyBox combines tiny versions of many common UNIX utilities into a single small executable."
 
 if [ "${DISTRO}" = RetroRunOS ]; then
-  PKG_DEPENDS_TARGET="toolchain dosfstools e2fsprogs parted procps-ng usbutils"
+  PKG_DEPENDS_INIT+=" terminus-font:init"
+  PKG_NEED_UNPACK+=" ${DISTRO_DIR}/RetroRunOS/splash/update-logo.gray ${DISTRO_DIR}/RetroRunOS/packages/retrorun-storage/sources/retrorun-firstboot.c"
+  # The target BusyBox configuration links libtirpc on a clean SDK.
+  PKG_DEPENDS_TARGET="toolchain dosfstools e2fsprogs parted procps-ng usbutils libtirpc"
 fi
 
 # nano text editor
@@ -155,6 +158,18 @@ post_install() {
 }
 
 makeinstall_init() {
+  if [ "${DISTRO}" = RetroRunOS ]; then
+    local assets="${DISTRO_DIR}/RetroRunOS"
+    local status_font=ter-v20n.psf
+    [ "${DEVICE}" != RG351P ] || status_font=ter-v16n.psf
+    mkdir -p "${INSTALL}/usr/lib/retrorun-os" "${INSTALL}/usr/share/retrorun-os"
+    ${CC} ${CFLAGS} -std=c11 -Os -Wall -Wextra -Werror ${LDFLAGS} -static \
+      -o "${INSTALL}/usr/lib/retrorun-os/retrorun-update-status" \
+      "${assets}/packages/retrorun-storage/sources/retrorun-firstboot.c" || die "Cannot build update screen"
+    cp "$(get_build_dir terminus-font)/${status_font}" "${INSTALL}/usr/share/retrorun-os/firstboot.psf" || die "Cannot install update font"
+    cp "${assets}/splash/update-logo.gray" "${INSTALL}/usr/share/retrorun-os/" || die "Cannot install update logo"
+  fi
+
   mkdir -p ${INSTALL}/bin
     ln -sf busybox ${INSTALL}/usr/bin/sh
     chmod 4755 ${INSTALL}/usr/bin/busybox

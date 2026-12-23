@@ -6,7 +6,7 @@ BUILD_DIRS=build.RetroRunOS-*
 DEVICE_BUILD_DIRS=build.RetroRunOS-RG*
 TOOLCHAIN_BUILD_DIRS=build.RetroRunOS-RK*
 
-.PHONY: all image system release RG351MP world clean clean-toolchain distclean package package-clean toolchain-RK3326
+.PHONY: all image system release RG351MP world clean clean-toolchain distclean package package-clean toolchain-RK3326 toolchain-RK3566 rk3566-boot toolchain-RK3399 rg552-boot
 all: image
 image RG351MP world:
 	./tools/build-retrorun-os.sh
@@ -16,6 +16,16 @@ release:
 	./scripts/image release
 toolchain-RK3326:
 	DEVICE=RK3326 ./scripts/build toolchain
+toolchain-RK3566:
+	DEVICE=RK3566 ./scripts/build toolchain
+rk3566-boot:
+	@case "$(DEVICE)" in RG353|RG503|RGARCD) ;; *) echo 'Use DEVICE=RG353, RG503 or RGARCD' >&2; exit 2;; esac
+	./scripts/build u-boot
+toolchain-RK3399:
+	DEVICE=RK3399 ./scripts/build toolchain
+rg552-boot:
+	DEVICE=RG552 ./scripts/build linux
+	DEVICE=RG552 ./scripts/build u-boot
 clean:
 	rm -rf $(DEVICE_BUILD_DIRS)
 clean-toolchain:

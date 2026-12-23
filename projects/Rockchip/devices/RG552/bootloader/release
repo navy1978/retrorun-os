@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+mkdir -p "${RELEASE_DIR}/3rdparty/bootloader"
+cp -a "${INSTALL}/usr/share/bootloader/". "${RELEASE_DIR}/3rdparty/bootloader/"

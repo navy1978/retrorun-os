@@ -1,0 +1,136 @@
+--- a/src/platform/platform.h
++++ b/src/platform/platform.h
+@@ -141,6 +141,9 @@
+     RR_ROTATION_DEGREES_180, RR_ROTATION_DEGREES_270,
+     RR_ROTATION_HORIZONTAL, RR_ROTATION_VERTICAL
+ } rr_rotation_t;
++
++// Rotation after applying the backend's fixed display-panel transform.
++rr_rotation_t rr_display_native_rotation(rr_rotation_t rotation);
+ 
+ typedef struct {
+     int major, minor;
+--- a/src/platform/platform_go2.cpp
++++ b/src/platform/platform_go2.cpp
+@@ -91,6 +91,10 @@
+     return static_cast<go2_rotation_t>(value);
+ }
+ 
++rr_rotation_t rr_display_native_rotation(rr_rotation_t rotation) {
++    return static_cast<rr_rotation_t>(native_rotation(rotation));
++}
++
+ void rr_platform_preinit() {
+     // The native backend links its DRM/GBM/EGL dependencies directly and
+     // preserves the historical initialization order.
+--- a/src/platform/platform_sdl.cpp
++++ b/src/platform/platform_sdl.cpp
+@@ -264,6 +264,10 @@
+     if (!value) return fallback;
+     const int parsed = std::atoi(value);
+     return parsed > 0 ? parsed : fallback;
++}
++
++rr_rotation_t rr_display_native_rotation(rr_rotation_t rotation) {
++    return rotation;
+ }
+ 
+ void rr_platform_preinit() {
+--- a/src/video/decoration.cpp
++++ b/src/video/decoration.cpp
+@@ -65,51 +65,29 @@
+     logger.log(Logger::DEB, "Screen decoration enabled pixel perfect mode.");
+ }
+ 
++rr_rotation_t decoration_rotation() {
++    // The presenter copies the cached artwork directly to the framebuffer.
++    // Apply the same display transform here as for the frontend overlays.
++    return rr_display_native_rotation(getBlitRotation());
++}
++
+ DecorationLayout rotate_layout_from_display(const DecorationLayout& physical) {
+     if (!physical.valid) return {};
+ 
+-    const double game_x = physical.left;
+-    const double game_y = physical.top;
+-    const double game_width = physical.width - physical.left - physical.right;
+-    const double game_height = physical.height - physical.top - physical.bottom;
+-    if (game_width <= 0.0 || game_height <= 0.0) return {};
+-
+-    DecorationLayout transformed;
+-    transformed.valid = true;
+-    switch (getRotation()) {
++    // Rotate the viewport's margins in the same direction as the PNG.
++    switch (decoration_rotation()) {
+     case RR_ROTATION_DEGREES_90:
+-        // The RGA rotates the canvas counter-clockwise. Store the viewport in
+-        // its pre-rotation coordinates so it lands at AmberELEC's physical
+-        // custom viewport after presentation.
+-        transformed.width = physical.height;
+-        transformed.height = physical.width;
+-        transformed.left = game_y;
+-        transformed.top = physical.width - game_x - game_width;
+-        transformed.right = transformed.width - transformed.left - game_height;
+-        transformed.bottom = transformed.height - transformed.top - game_width;
+-        break;
++        return {true, physical.height, physical.width,
++                physical.left, physical.bottom, physical.right, physical.top};
++    case RR_ROTATION_DEGREES_180:
++        return {true, physical.width, physical.height,
++                physical.bottom, physical.right, physical.top, physical.left};
+     case RR_ROTATION_DEGREES_270:
+-        // Inverse of the clockwise presenter rotation.
+-        transformed.width = physical.height;
+-        transformed.height = physical.width;
+-        transformed.left = physical.height - game_y - game_height;
+-        transformed.top = game_x;
+-        transformed.right = transformed.width - transformed.left - game_height;
+-        transformed.bottom = transformed.height - transformed.top - game_width;
+-        break;
+-    case RR_ROTATION_DEGREES_180:
+-        transformed.width = physical.width;
+-        transformed.height = physical.height;
+-        transformed.left = physical.width - game_x - game_width;
+-        transformed.top = physical.height - game_y - game_height;
+-        transformed.right = game_x;
+-        transformed.bottom = game_y;
+-        break;
++        return {true, physical.height, physical.width,
++                physical.right, physical.top, physical.left, physical.bottom};
+     default:
+-        transformed = physical;
+-        break;
+-    }
+-    return transformed;
++        return physical;
++    }
+ }
+ 
+ void decoration_canvas_size(int* width, int* height) {
+@@ -373,7 +351,7 @@
+ #ifndef RR_PLATFORM_SDL
+     // RetroArch's viewport uses the visible canvas, before mapping it onto
+     // a portrait-mounted panel such as the RG351P's 320x480 framebuffer.
+-    if (rotation_swaps_axes(getRotation()))
++    if (rotation_swaps_axes(decoration_rotation()))
+         std::swap(display_width, display_height);
+ #endif
+     const auto base_settings = read_settings("/storage/.config/retroarch/retroarch.cfg");
+@@ -424,7 +402,7 @@
+     // Decorations are authored for the physical panel. Keep that geometry:
+     // RK3399/RG552 rejects a fullscreen RGA blit with a 90/270 degree
+     // rotation, while the core frame itself can still be rotated normally.
+-    const rr_rotation_t rotation = getRotation();
++    const rr_rotation_t rotation = decoration_rotation();
+     const int output_width = rr_display_width_get(display);
+     const int output_height = rr_display_height_get(display);
+     if (output_width <= 0 || output_height <= 0) return false;
+@@ -464,7 +442,7 @@
+             unsigned source_y = 0;
+             switch (rotation) {
+             case RR_ROTATION_DEGREES_90:
+-                // Pre-rotate clockwise: inverse of the panel's CCW mounting.
++                // Rotate the source clockwise into the native framebuffer.
+                 source_x = static_cast<unsigned>(
+                     static_cast<uint64_t>(y) * image.width / output_height);
+                 source_y = static_cast<unsigned>(

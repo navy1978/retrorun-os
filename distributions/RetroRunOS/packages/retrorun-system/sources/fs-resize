@@ -1,5 +1,5 @@
 #!/bin/sh
-# Initialize only the owned GAMES transaction of a freshly flashed RG351MP image.
+# Initialize only the owned GAMES transaction of a freshly flashed RetroRunOS image.
 set -eu
 marker=/storage/.please_resize_me
 layout=/storage/.retrorun-storage-layout
@@ -28,7 +28,13 @@ report 5 "Checking image and device" "Validating the factory layout"
 [ ! -L "$marker" ] && [ -f "$layout" ] && [ ! -L "$layout" ] || refuse 'missing factory layout'
 [ "$(cat "$marker")" = "$(cat "$layout")" ] || refuse 'factory descriptors differ'
 expected_model=$(awk -F= '$1=="model" {print substr($0,index($0,"=")+1); exit}' /usr/share/retrorun-os/image-info)
-[ -n "$expected_model" ] && [ "$(tr -d '\000' < /proc/device-tree/model)" = "$expected_model" ] || refuse 'unsupported device'
+detected_model=$(tr -d '\000' < /proc/device-tree/model)
+extra_models=$(sed -n 's/^extra_models=//p' /usr/share/retrorun-os/image-info)
+[ -n "$expected_model" ] && [ -n "$detected_model" ] || refuse 'unsupported device'
+case "|$expected_model|$extra_models|" in
+  *"|$detected_model|"*) ;;
+  *) refuse 'unsupported device';;
+esac
 storage=$(awk '$2=="/storage" && $3=="ext4" {print $1; exit}' /proc/mounts)
 flash=$(awk '$2=="/flash" && $3=="vfat" {print $1; exit}' /proc/mounts)
 case "$storage" in /dev/mmcblk[0-9]p2) disk=${storage%p2};; *) refuse 'unexpected storage device';; esac
@@ -87,6 +93,10 @@ report 75 "Checking GAMES filesystem" "Verifying that user storage can be mounte
 save_phase formatted
 mkdir -p /storage/roms
 mount -t exfat -o rw,noatime,nodev,nosuid,exec,fmask=0022,dmask=0022 "$games" /storage/roms
+if ! mkdir -p /storage/roms/media; then
+  umount /storage/roms
+  refuse 'could not create GAMES/media'
+fi
 umount /storage/roms
 # Remove the trigger first: a leftover phase file is harmless after a power cut.
 rm "$marker"

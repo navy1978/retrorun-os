@@ -333,7 +333,9 @@ setup_toolchain() {
 
       mkdir -p "$TOOLCHAIN/etc"
 
-      if [ ! -f "$CMAKE_CONF" ]; then
+      # A device SDK can be copied from a SoC template. Its CMake file
+      # contains absolute paths and must describe the active target sysroot.
+      if ! grep -Fxq "SET(CMAKE_SYSROOT $SYSROOT_PREFIX)" "$CMAKE_CONF" 2>/dev/null; then
         cat > "${CMAKE_CONF}.tmp.$$" <<EOF
 SET(CMAKE_SYSTEM_NAME Linux)
 SET(CMAKE_SYSTEM_VERSION 1)

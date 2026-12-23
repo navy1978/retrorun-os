@@ -8,6 +8,14 @@
 unset _CACHE_PACKAGE_LOCAL _CACHE_PACKAGE_GLOBAL _DEBUG_DEPENDS_LIST _DEBUG_PACKAGE_LIST
 
 . config/options ""
+
+if [ "${DISTRO}" = RetroRunOS ]; then
+  case "${DEVICE}" in
+    RK3566|RK3399)
+      die "Select a board profile when building a RetroRunOS image."
+      ;;
+  esac
+fi
 . config/multithread
 . config/show_config
 

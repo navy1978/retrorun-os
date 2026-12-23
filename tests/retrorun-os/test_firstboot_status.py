@@ -88,6 +88,55 @@ class FirstbootStatusTests(unittest.TestCase):
         self.assertEqual(pixels[1440 * 176:], background * (480 * 144))
         self.assertIn(bytes.fromhex('eeeeee'), pixels[1440 * 144:1440 * 176])
 
+    def test_tar_update_reuses_logo_and_fills_each_canvas(self):
+        (self.assets/'update-logo.gray').write_bytes(b'\xff'*30000)
+        for model,width,height,left,logo_y,bar_y in (
+                ('Anbernic RG351MP',640,480,28,20,302),
+                ('Anbernic RG351P',480,320,16,10,212)):
+            with self.subTest(model=model):
+                self.model.write_bytes(model.encode()+b'\0')
+                command=[str(self.binary),'--preview',str(self.fixture),str(self.output),'--update']
+                subprocess.run(command+['50','Writing system...'],check=True)
+                header,pixels=self.output.read_bytes().split(b'255\n',1)
+                self.assertEqual(header,f'P6\n{width} {height}\n'.encode())
+                def pixel(x,y):
+                    start=(y*width+x)*3
+                    return pixels[start:start+3]
+                self.assertEqual(pixel(left,logo_y),b'\xee'*3)
+                self.assertEqual(pixel(left,bar_y),b'\xee'*3)
+                self.assertEqual(pixel(width//2,bar_y),b'\x30'*3)
+                subprocess.run(command[:-1]+['--update-pulse','50','Writing system...'],check=True)
+                dimmed=self.output.read_bytes().split(b'255\n',1)[1]
+                self.assertNotEqual(pixels,dimmed)
+                self.assertEqual(pixels[bar_y*width*3:],dimmed[bar_y*width*3:])
+                self.assertEqual(subprocess.run(command+['101','Invalid']).returncode,1)
+
+    def test_normal_boot_finishes_with_filled_bar(self):
+        subprocess.run([str(self.binary),'--preview',str(self.fixture),str(self.output),
+                        '--boot','100','Opening launcher...'],check=True)
+        pixels=self.output.read_bytes().split(b'255\n',1)[1]
+        self.assertEqual(pixels[(310*640+610)*3:(310*640+610)*3+3],bytes.fromhex('eeeeee'))
+
+    def test_elapsed_counts_only_during_updates(self):
+        (self.fixture/'dev').mkdir()
+        uptime=self.fixture/'proc/uptime'
+        started=self.fixture/'dev/.retrorun-update-start'
+        command=[str(self.binary),'--preview',str(self.fixture),str(self.output)]
+        def timer(mode):
+            subprocess.run(command+[mode,'50','Working...'],check=True)
+            pixels=self.output.read_bytes().split(b'255\n',1)[1]
+            return pixels[368*640*3:400*640*3]
+        uptime.write_text('18.00 0.00\n')
+        started.write_text('15.00\n')
+        update=timer('--update')
+        boot=timer('--boot')
+        self.assertNotEqual(update,boot)
+        uptime.write_text('28.00 0.00\n')
+        self.assertEqual(boot,timer('--boot'))
+        self.assertNotEqual(update,timer('--update'))
+        started.write_text('25.00\n')
+        self.assertEqual(update,timer('--update'))
+
     def test_invalid_progress_or_font_fails_without_output(self):
         for value in ('-1','101','oops'):
             self.render(value,success=False)

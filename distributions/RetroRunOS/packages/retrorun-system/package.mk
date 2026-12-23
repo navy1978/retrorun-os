@@ -4,14 +4,28 @@ PKG_LICENSE="GPL-2.0-or-later"
 PKG_TOOLCHAIN="manual"
 # Kernel exFAT support is built in. Prepare the small native format/check tools
 # without enabling the inherited EXFAT option's second, overlapping tool suite.
-PKG_DEPENDS_TARGET="toolchain avahi samba mpv rclone retrorun-portmaster retrorun retrorun-launcher retrorun-arcade-check retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ntfs-3g_ntfsprogs ${RETRORUN_CORES}"
+PKG_DEPENDS_TARGET="toolchain Python3 avahi samba mpv rclone retrorun-portmaster retrorun retrorun-launcher retrorun-arcade-check retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ntfs-3g_ntfsprogs ${RETRORUN_CORES}"
 PKG_LONGDESC="Minimal RetroRun OS configuration and boot integration"
 PKG_NEED_UNPACK="${PKG_DIR}/sources ${DISTRO_DIR}/${DISTRO}/cores-base.conf ${DISTRO_DIR}/${DISTRO}/options ${DISTRO_DIR}/${DISTRO}/device-options ${ROOT}/tools/generate-retrorun-systems.py ${ROOT}/tools/prepare-retrorun-core-options.py ${ROOT}/tools/prepare-retrorun-core-defaults.py ${ROOT}/packages/games/tools/retrorun/retrorun.cfg ${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs"
 configure_target() { :; }
 make_target() { :; }
 makeinstall_target() {
   mkdir -p "${INSTALL}/usr/config/retrorun-launcher" "${INSTALL}/usr/config/retrorun" "${INSTALL}/usr/config/retrorun-os" "${INSTALL}/usr/config/SDL-GameControllerDB" "${INSTALL}/usr/lib/retrorun-os" "${INSTALL}/usr/share/retrorun-os"
-  cp es_systems.cfg "${INSTALL}/usr/config/retrorun-launcher/"
+  "${TOOLCHAIN}/bin/python3" "${ROOT}/tools/generate-retrorun-systems.py" \
+    es_systems.cfg --factory-device "${DEVICE}" > "${INSTALL}/usr/config/retrorun-launcher/es_systems.cfg" \
+    || die "RetroRun OS factory system configuration generation failed"
+  if [ "${DEVICE}" = RGARCD ]; then
+    for directory in dev flash proc run storage sys tmp var; do
+      mkdir -p "${INSTALL}/$directory"
+    done
+    sha256sum es_systems.cfg | cut -d ' ' -f 1 \
+      > "${INSTALL}/usr/share/retrorun-os/previous-dreamcast-default.sha256"
+  fi
+  case "${DEVICE}" in
+    RG353|RG503|RG552|RGARCD)
+      printf 'sd-v1\n' > "${INSTALL}/usr/share/retrorun-os/ota-sd-layout"
+      ;;
+  esac
   cp retrorun-profiles.xml "${INSTALL}/usr/config/retrorun-launcher/"
   cp retrorun.cfg "${INSTALL}/usr/config/retrorun/"
   sed -i "s/^retrorun_device_name = .*/retrorun_device_name = ${DEVICE}/" "${INSTALL}/usr/config/retrorun/retrorun.cfg"
@@ -33,6 +47,9 @@ install_power_policy() {
   mkdir -p "${INSTALL}/usr/lib/systemd/logind.conf.d" "${INSTALL}/usr/lib/systemd/sleep.conf.d"
   cp "${PKG_DIR}/sources/power-key.conf" "${INSTALL}/usr/lib/systemd/logind.conf.d/60-retrorun-power.conf"
   cp "${PKG_DIR}/sources/suspend.conf" "${INSTALL}/usr/lib/systemd/sleep.conf.d/60-retrorun-suspend.conf"
+  if [ "${DEVICE}" = RG351V ]; then
+    install -Dm755 "${PKG_DIR}/sources/rg351v-sleep" "${INSTALL}/usr/lib/systemd/system-sleep/60-retrorun-rg351v"
+  fi
 }
 post_install() {
   mkdir -p "${INSTALL}/system/cores" "${INSTALL}/etc/openal" "${INSTALL}/usr/share/licenses/retrorun-os"
@@ -66,12 +83,12 @@ post_install() {
     fi
   done
   "${TOOLCHAIN}/bin/python3" "${ROOT}/tools/prepare-retrorun-core-options.py" \
-    "${INSTALL}" "${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs" \
+    "${INSTALL}" "${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs" --device "$DEVICE" --omit-unaudited \
     || die "RetroRun core option catalogs do not match installed cores"
   sed "s/^retrorun_device_name = .*/retrorun_device_name = ${DEVICE}/" "${PKG_DIR}/sources/retrorun-platform.cfg" > "${PKG_BUILD}/retrorun-platform-device.cfg"
   "${TOOLCHAIN}/bin/python3" "${ROOT}/tools/prepare-retrorun-core-defaults.py" \
     --reference "${ROOT}/packages/games/tools/retrorun/retrorun.cfg" \
-    --catalogs "${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs" \
+    --catalogs "${INSTALL}/usr/share/retrorun-core-manager/core-options" \
     --platform "${PKG_BUILD}/retrorun-platform-device.cfg" \
     --output "${INSTALL}/usr/config/retrorun/retrorun.cfg" \
     || die "RetroRun core defaults import failed"
@@ -85,6 +102,7 @@ defaults.ctl.card 0
   cp "${PKG_DIR}/sources/setup.sh" "${INSTALL}/usr/bin/userconfig-setup"
   cp "${PKG_DIR}/sources/fs-resize" "${INSTALL}/usr/lib/libreelec/fs-resize"
   chmod 755 "${INSTALL}/usr/bin/userconfig-setup" "${INSTALL}/usr/lib/libreelec/fs-resize"
+  install -m 0755 "${PKG_DIR}/sources/retrorun-ota" "${INSTALL}/usr/bin/retrorun-ota"
   install -m 0755 "${PKG_DIR}/sources/retrorun-network-access" "${INSTALL}/usr/bin/retrorun-network-access"
   cp "${PKG_DIR}/sources/network-base-setup" "${INSTALL}/usr/sbin/network-base-setup"
   chmod 755 "${INSTALL}/usr/sbin/network-base-setup"

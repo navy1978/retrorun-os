@@ -49,6 +49,27 @@ class CoreManagerPackageTests(unittest.TestCase):
             module.prepare(self.image,self.templates)
         self.assertEqual(output.read_bytes(),before)
 
+    def test_rebuilt_core_does_not_receive_its_stale_catalog(self):
+        module.prepare(self.image,self.templates)
+        self.core.write_bytes(b'new unaudited core')
+        self.assertEqual(module.prepare(self.image,self.templates,omit_unaudited=True),0)
+        installed=self.image/'usr/share/retrorun-core-manager'
+        self.assertFalse((installed/'core-options/fixture_libretro.so.xml').exists())
+        entry=json.loads((installed/'manifest.json').read_text())['cores'][self.core.name]
+        self.assertEqual(entry,{'core_sha256':hashlib.sha256(self.core.read_bytes()).hexdigest(),
+                                'catalog_available':False})
+
+    def test_device_specific_audit_requires_matching_target(self):
+        self.core.write_bytes(b'device build')
+        digest=hashlib.sha256(self.core.read_bytes()).hexdigest()
+        self.manifest['cores']['fixture_libretro.so']['device_sha256']={'RG351V':digest}
+        (self.templates/'manifest.json').write_text(json.dumps(self.manifest))
+        with self.assertRaisesRegex(ValueError,'Core changed'):
+            module.prepare(self.image,self.templates,'RG351MP')
+        self.assertEqual(module.prepare(self.image,self.templates,'RG351V'),1)
+        manifest=self.image/'usr/share/retrorun-core-manager/manifest.json'
+        self.assertEqual(json.loads(manifest.read_text())['cores']['fixture_libretro.so']['core_sha256'],digest)
+
     def test_changed_catalog_and_unmapped_core_fail_closed(self):
         catalog=self.templates/'fixture_libretro.so.xml';before=catalog.read_bytes()
         catalog.write_bytes(b'not audited')

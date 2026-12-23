@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""On-demand OTA worker owned by the RetroRun launcher."""
+import fcntl
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import urllib.request
+from xml.etree import ElementTree as ET
+
+REPO = "navy1978/retrorun-os"
+TEST_PORT = Path("/run/retrorun-ota-test-port")
+STORAGE = Path("/storage")
+GAMES = STORAGE / "roms"
+CACHE = GAMES / ".retrorun-ota"
+INBOX = CACHE / "install"
+STATE = STORAGE / ".cache/retrorun-ota"
+PENDING_HASH = STATE / "pending.sha256"
+VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)(?:-rc\.(\d+))?")
+
+
+def version_key(value):
+    match = VERSION.fullmatch(value)
+    if not match:
+        raise ValueError("Invalid version")
+    major, minor, patch, rc = match.groups()
+    return int(major), int(minor), int(patch), rc is None, int(rc or 0)
+
+
+def get_json(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "RetroRunOS OTA"})
+    with urllib.request.urlopen(request, timeout=15) as response:
+        payload = response.read(1024 * 1024 + 1)
+    if len(payload) > 1024 * 1024:
+        raise ValueError("Release metadata is too large")
+    return json.loads(payload)
+
+
+def manifest_offer(base, version, target, manifest):
+    entry = manifest["targets"].get(target)
+    if manifest["schema"] != 1 or manifest["version"] != version or not entry:
+        return None
+    asset = f"RetroRunOS-{target}.aarch64-{version}.tar"
+    if (entry["asset"] != asset or type(entry["size"]) is not int or entry["size"] <= 0 or
+            type(entry["staging"]) is not int or entry["staging"] <= 0 or
+            not re.fullmatch(r"[a-f0-9]{64}", entry["sha256"])):
+        raise ValueError("Invalid firmware release metadata")
+    return dict(entry, version=version, url=f"{base}/{asset}")
+
+
+def test_feed(preview):
+    if not preview or not TEST_PORT.exists():
+        return None
+    port = TEST_PORT.read_text().strip()
+    if not re.fullmatch(r"[1-9][0-9]{0,4}", port) or int(port) > 65535:
+        raise ValueError("Invalid OTA test port")
+    return f"http://127.0.0.1:{port}"
+
+
+def discover(target, installed, preview):
+    base = test_feed(preview)
+    if base:
+        manifest = get_json(f"{base}/ota-manifest.json")
+        version = manifest["version"]
+        if "-rc." in version and version_key(version) > version_key(installed):
+            entry = manifest_offer(base, version, target, manifest)
+            if entry:
+                yield entry
+        return
+    releases = get_json(f"https://api.github.com/repos/{REPO}/releases?per_page=30")
+    for release in releases:
+        tag = release["tag_name"]
+        if not tag.startswith("v"):
+            continue
+        version = tag[1:]
+        if release["draft"] or (release["prerelease"] and not preview) or not VERSION.fullmatch(version):
+            continue
+        if version_key(version) <= version_key(installed):
+            continue
+        assets = {asset["name"]: asset for asset in release["assets"]}
+        if "ota-manifest.json" not in assets:
+            continue
+        base = f"https://github.com/{REPO}/releases/download/v{version}"
+        entry = manifest_offer(base, version, target, get_json(f"{base}/ota-manifest.json"))
+        if not entry:
+            continue
+        asset = assets.get(entry["asset"])
+        if not asset or entry["size"] != asset["size"]:
+            raise ValueError("Release asset size disagrees with the manifest")
+        digest = asset.get("digest")
+        if digest and digest != "sha256:" + entry["sha256"]:
+            raise ValueError("Release checksum disagrees with the manifest")
+        yield entry
+
+
+def digest_ok(path, entry):
+    if not path.is_file() or path.stat().st_size != entry["size"]:
+        return False
+    sha = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            sha.update(chunk)
+    return sha.hexdigest() == entry["sha256"]
+
+
+def download(entry, part, ready):
+    if ready.is_file():
+        if digest_ok(ready, entry):
+            return
+        ready.unlink()
+    offset = part.stat().st_size if part.is_file() else 0
+    if offset >= entry["size"]:
+        if digest_ok(part, entry):
+            part.replace(ready)
+            return
+        part.unlink()
+        offset = 0
+    if shutil.disk_usage(GAMES).free < entry["size"] - offset or shutil.disk_usage(STORAGE).free < entry["staging"]:
+        raise ValueError("Not enough free space for this update")
+    headers = {"Range": f"bytes={offset}-"} if offset else {}
+    request = urllib.request.Request(entry["url"], headers=headers)
+    with urllib.request.urlopen(request, timeout=20) as response:
+        append = offset > 0 and response.status == 206
+        if append and not response.headers.get("Content-Range", "").startswith(f"bytes {offset}-"):
+            raise ValueError("Unexpected resume offset")
+        received = offset if append else 0
+        if shutil.disk_usage(GAMES).free < entry["size"] - received:
+            raise ValueError("Not enough free space for this update")
+        progress = -1
+        with part.open("ab" if append else "wb") as stream:
+            for chunk in iter(lambda: response.read(256 * 1024), b""):
+                received += len(chunk)
+                if received > entry["size"]:
+                    raise ValueError("Download exceeded the expected size")
+                stream.write(chunk)
+                percent = received * 100 // entry["size"]
+                if percent != progress:
+                    print(f"RETRORUN_PROGRESS {received} {entry['size']}", flush=True)
+                    progress = percent
+            stream.flush()
+            os.fsync(stream.fileno())
+    if not digest_ok(part, entry):
+        if part.stat().st_size == entry["size"]:
+            part.unlink()
+        raise ValueError("Download incomplete or checksum invalid")
+    part.replace(ready)
+
+
+def main():
+    operation, channel = sys.argv[1:3]
+    target = os.environ.get("DEVICE_NAME")
+    sd_targets = {"RG353", "RG503", "RG552", "RGARCD"}
+    if target not in {"RG351P", "RG351V", "RG351MP"} | sd_targets:
+        raise ValueError("Unsupported firmware target")
+    if target in sd_targets:
+        layout = Path("/usr/share/retrorun-os/ota-sd-layout")
+        if not layout.is_file() or layout.read_text().strip() != "sd-v1":
+            raise ValueError("Install the OTA-compatible SD image first")
+    installed = next(line.split("=", 1)[1].strip().strip('"') for line in
+                     Path("/etc/os-release").read_text().splitlines() if line.startswith("VERSION="))
+    installed = re.split(r"-rg351(?:p|v|mp)-", installed, maxsplit=1, flags=re.I)[0]
+    if not os.path.ismount(GAMES) or GAMES.stat().st_dev == STORAGE.stat().st_dev:
+        raise ValueError("GAMES partition unavailable")
+    CACHE.mkdir(mode=0o700, exist_ok=True)
+    if CACHE.is_symlink():
+        raise ValueError("Invalid firmware cache")
+    STATE.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if STATE.is_symlink():
+        raise ValueError("Invalid firmware state folder")
+    with (STATE / "lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        run(operation, target, installed, channel == "preview")
+
+
+def reply(**fields):
+    print(ET.tostring(ET.Element("update", {key: str(value) for key, value in fields.items()}), encoding="unicode"))
+
+
+def update_inbox_busy():
+    # Finder may leave AppleDouble metadata after the real TAR is consumed.
+    entries = (INBOX.glob("*"), (GAMES / "update").glob("*.tar"), (STORAGE / ".update").glob("*"))
+    return any(not path.name.startswith("._") for inbox in entries for path in inbox)
+
+
+def run(operation, target, installed, preview):
+    record = STATE / "offer.json"
+    test_prefix = test_feed(preview)
+    git_prefix = f"https://github.com/{REPO}/releases/download/"
+    def matching_source(entry):
+        return entry["url"].startswith((test_prefix + "/") if test_prefix else git_prefix)
+    if operation == "check":
+        previous = json.loads(record.read_text()) if record.is_file() else None
+        entry = None
+        if previous:
+            cached = CACHE / (previous["sha256"] + ".ready")
+            if version_key(previous["version"]) <= version_key(installed):
+                cached.unlink(missing_ok=True)
+                (CACHE / (previous["sha256"] + ".part")).unlink(missing_ok=True)
+                record.unlink()
+            elif cached.is_file() and matching_source(previous) and (preview or "-rc." not in previous["version"]):
+                entry = previous
+        if entry is None:
+            entry = max(discover(target, installed, preview), key=lambda item: version_key(item["version"]), default=None)
+        if entry is None:
+            reply(state="current")
+            return
+        if previous and previous["sha256"] != entry["sha256"]:
+            for suffix in (".ready", ".part"):
+                (CACHE / (previous["sha256"] + suffix)).unlink(missing_ok=True)
+        temp = record.with_suffix(".tmp")
+        temp.write_text(json.dumps(entry))
+        temp.replace(record)
+    elif operation in {"download", "install"}:
+        entry = json.loads(record.read_text())
+        if len(sys.argv) != 4 or entry["version"] != sys.argv[3] or version_key(entry["version"]) <= version_key(installed):
+            raise ValueError("Update offer changed")
+        if not matching_source(entry):
+            raise ValueError("Update source changed")
+        if not preview and "-rc." in entry["version"]:
+            raise ValueError("The prerelease channel is disabled")
+    else:
+        raise ValueError("Invalid update operation")
+    if entry["asset"] != f"RetroRunOS-{target}.aarch64-{entry['version']}.tar":
+        raise ValueError("Update target changed")
+    part = CACHE / (entry["sha256"] + ".part")
+    ready = CACHE / (entry["sha256"] + ".ready")
+    if operation == "download":
+        download(entry, part, ready)
+    if operation == "install":
+        if shutil.disk_usage(STORAGE).free < entry["staging"]:
+            raise ValueError("Not enough free space to install")
+        if not digest_ok(ready, entry):
+            raise ValueError("Downloaded firmware checksum invalid")
+        INBOX.mkdir(mode=0o700, exist_ok=True)
+        if not stat.S_ISDIR(INBOX.lstat().st_mode) or update_inbox_busy():
+            raise ValueError("The firmware update inbox is already in use")
+        pending = INBOX / entry["asset"]
+        temp = PENDING_HASH.with_suffix(".tmp")
+        temp.write_text(f"{entry['sha256']}  {entry['asset']}\n")
+        temp.replace(PENDING_HASH)
+        ready.replace(pending)
+        os.sync()
+        try:
+            subprocess.run(["/usr/bin/systemctl", "--no-block", "reboot"], check=True)
+        except (OSError, subprocess.SubprocessError):
+            pending.replace(ready)
+            PENDING_HASH.unlink(missing_ok=True)
+            os.sync()
+            raise
+        reply(state="reboot")
+        return
+    remaining = max(0, entry["size"] - (part.stat().st_size if part.is_file() else 0))
+    reply(state="ready" if ready.is_file() else "available", version=entry["version"],
+          size=entry["size"], required=entry["staging"], free=shutil.disk_usage(STORAGE).free,
+          remaining=remaining, gamesFree=shutil.disk_usage(GAMES).free)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError, KeyError, TypeError, StopIteration, http.client.HTTPException, subprocess.SubprocessError) as error:
+        reply(state="error", message=str(error))

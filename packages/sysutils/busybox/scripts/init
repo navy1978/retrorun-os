@@ -96,7 +96,7 @@ else #RG351V and RG351MP
   echo out > /sys/class/gpio/gpio5/direction
   echo 1 >  /sys/class/gpio/gpio5/value
 
-  if [ ! "$DEVICE" == "Anbernic RG351MP" ]; then
+  if [ ! "$DEVICE" == "Anbernic RG351MP" ] && [ "$DEVICE" != "Anbernic RG35" ]; then
     # Enable PWM for rumble and turn rumble off during startup.
     echo 0 > /sys/class/pwm/pwmchip0/export
     echo 1000000 > /sys/class/pwm/pwmchip0/pwm0/period
@@ -400,18 +400,69 @@ display_versions() {
   return 0
 }
 
+draw_tar_update() {
+  /usr/lib/retrorun-os/retrorun-update-status "${3:---update}" "$1" "$2" >/dev/null 2>&1
+}
+
+track_tar_activity() {
+  local label="$1" percent="$2" file="$3" size="$4" end="$5"
+  local start=$percent bytes next mode=--update-pulse
+  while [ ! -e /dev/.progress/tar-stop ]; do
+    usleep 500000
+    [ ! -e /dev/.progress/tar-stop ] || break
+    if [ -n "$file" ] && [ "${size:-0}" -gt 0 ]; then
+      bytes=$(progress_file_bytes "$file")
+      if [ -n "$bytes" ]; then
+        next=$(( start + bytes * (end - start) / size ))
+        [ "$next" -lt "$end" ] || next=$((end - 1))
+        [ "$next" -le "$percent" ] || percent=$next
+      fi
+    fi
+    draw_tar_update "$percent" "$label" "$mode" || return
+    if [ "$mode" = --update ]; then mode=--update-pulse; else mode=--update; fi
+  done
+}
+
+start_tar_activity() {
+  rm -f /dev/.progress/tar-stop
+  track_tar_activity "$@" &
+  tar_watcher=$!
+}
+
+stop_tar_activity() {
+  : > /dev/.progress/tar-stop
+  wait "$tar_watcher"
+  rm -f /dev/.progress/tar-stop
+}
+
 update_file() {
+  local size visual=no result=0 start end label="Updating $1..."
   if [ -f "$UPDATE_DIR/$2" -a -f "$3" ]; then
     mount -o remount,rw /flash
+    size=$(progress_file_bytes "$UPDATE_DIR/$2")
+    if [ "${tar_update_ui:-no}" = yes ] && [ "${size:-0}" -gt 0 ]; then
+      case "$1" in
+        Kernel) start=50; end=60 ;;
+        System) start=60; end=99 ;;
+      esac
+      if [ -n "$start" ] && draw_tar_update "$start" "$label"; then
+        visual=yes
+        start_tar_activity "$label" "$start" "$3" "$size" "$end"
+      fi
+    fi
+    [ "$visual" = yes ] || StartProgress percent "$label " "$3" "$size"
 
-    StartProgress percent "Updating $1... " "$3" $(stat -t "$UPDATE_DIR/$2" | awk '{print $2}')
-      # use dd here with conv=fsync so that all writes are non-buffered
-      # ensuring accurate progress - take the sync hit during the
-      # transfer, rather than when flushing file buffers after the progress
-      # meter declares the transfer already complete
-      dd if=$UPDATE_DIR/$2 of=$3 bs=1M conv=fsync 2>/dev/null
+    # Include the fsync before advancing to the next stage.
+    dd if="$UPDATE_DIR/$2" of="$3" bs=1M conv=fsync 2>/dev/null || result=$?
 
+    if [ "$visual" = yes ]; then
+      stop_tar_activity
+      [ "$result" -ne 0 ] || draw_tar_update "$end" "$label"
+    elif [ "$result" -eq 0 ]; then
       StopProgress
+    else
+      StopProgress "FAILED"
+    fi
 
     # loopback file needs writable /flash all the time
     if [ "${disk%%=*}" != "FILE" ]; then
@@ -419,6 +470,7 @@ update_file() {
     fi
     sync
   fi
+  return "$result"
 }
 
 update_partition() {
@@ -466,7 +518,7 @@ set_consolefont() {
   if [ -e /dev/fb0 ]; then
     hres="$(fbset 2>/dev/null | awk '/geometry/ { print $2 }')"
     vres="$(fbset 2>/dev/null | awk '/geometry/ { print $3 }')"
-    if [ "$DEVICE" == "Anbernic RG351V" ] || [ "$DEVICE" == "Anbernic RG351MP" ] || [ "$DEVICE" == "PowKiddy Magicx XU10" ] || [ "$DEVICE" == "SZDiiER D007 Plus" ]; then
+    if [ "$DEVICE" == "Anbernic RG351V" ] || [ "$DEVICE" == "Anbernic RG351MP" ] || [ "$DEVICE" == "Magicx XU10" ] || [ "$DEVICE" == "Anbernic RG35" ] || [ "$DEVICE" == "SZDiiER D007 Plus" ]; then
       setfont -C /dev/tty0 ter-v20n.psf
     elif [ "$DEVICE" == "Anbernic RG552" ]; then
       setfont -C /dev/tty0 ter-v32n.psf
@@ -486,6 +538,11 @@ retrorun_boot_info() {
   printf '\033[0;37m\033[%s;1H\033[2K  Device:  %.*s\n\033[2K  Image:   %.*s\n\033[2K  Version: %.*s\n\033[2K  Built:   %.*s' \
     "$first_row" "$value_width" "$S_DEVICE" "$value_width" "${COREELEC_DEVICE:-${LIBREELEC_ARCH:-$DEVICE}}" \
     "$value_width" "${VERSION} (${BUILD_ID:0:7})" "$value_width" "$BUILD_DATE"
+}
+
+draw_normal_boot() {
+  [ -e /dev/.retrorun-normal-boot ] || return 0
+  /usr/lib/retrorun-os/retrorun-update-status --boot "$1" "$2" >/dev/null 2>&1 || :
 }
 
 load_splash() {
@@ -575,7 +632,13 @@ load_splash() {
         return
       fi
 
-      if [ "$ID" = "retrorunos" ]; then SPLASHIMAGE=/splash/splash-640.png; fi
+      if [ "$ID" = "retrorunos" ]; then
+        if /usr/lib/retrorun-os/retrorun-update-status --boot 35 "Preparing game storage..." >/dev/null 2>&1; then
+          : > /dev/.retrorun-normal-boot
+          return
+        fi
+        SPLASHIMAGE=/splash/splash-640.png
+      fi
       [ "$ID" = "retrorunos" ] || ply-image /sysroot/usr/config/splash/blank.png > /dev/null 2>&1
       if [ -n "$SPLASHIMAGE" -a -f "$SPLASHIMAGE" ]; then
         ply-image $SPLASHIMAGE > /dev/null 2>&1
@@ -597,15 +660,17 @@ load_splash() {
 }
 
 do_reboot() {
-  echo "System reboots now..."
+  [ "$1" = quiet ] || echo "System reboots now..."
 
   # stop output redirection
   [ -n "$TEE_PID" ] && kill $TEE_PID &>/dev/null
   if [ -s /dev/init.log ]; then
     mv /dev/init.log /storage/init-previous.log
   fi
-  redirect_output_to_screen
-  delete_descriptors
+  if [ "$1" != quiet ]; then
+    redirect_output_to_screen
+    delete_descriptors
+  fi
 
   # syncing filesystem
   sync
@@ -620,7 +685,11 @@ do_reboot() {
   fi
 
   usleep 2000000
-  /usr/bin/busybox reboot
+  if [ "$1" = quiet ]; then
+    /usr/bin/busybox reboot >/dev/null 2>&1
+  else
+    /usr/bin/busybox reboot
+  fi
 }
 
 force_fsck() {
@@ -788,6 +857,7 @@ mount_storage() {
 
 mount_games() {
   if [ -f /storage/.retrorun-storage-layout ] ||
+     [ -f /sysroot/usr/share/retrorun-os/ota-sd-layout ] ||
      { [ -e /storage/.please_resize_me ] && [ -f /sysroot/usr/lib/retrorun-os/mount-games ]; }; then
     if [ -f /sysroot/usr/lib/retrorun-os/mount-games ]; then
       RETRORUN_SYSTEM_ROOT=/sysroot
@@ -912,11 +982,19 @@ check_out_of_space() {
 # Use the desktop-visible inbox, while keeping extracted files and bypass
 # markers on the private system partition.
 find_games_update() {
-  local inbox=/storage/roms/update file candidate= name
-  [ -f /storage/.retrorun-storage-layout ] && [ ! -e /storage/.please_resize_me ] || return 1
+  local inbox=${1:-/storage/roms/update} file candidate= name
+  [ ! -e /storage/.please_resize_me ] || return 1
   /usr/bin/busybox mountpoint -q /storage/roms || return 1
   [ -d "$inbox" ] && [ ! -L "$inbox" ] || return 1
-  case "$GAMES_UPDATE_TARGET" in RG351P|RG351MP) ;; *) return 1;; esac
+  case "$GAMES_UPDATE_TARGET" in
+    RG351P|RG351V|RG351MP)
+      [ -f /storage/.retrorun-storage-layout ] || return 1
+      ;;
+    RG353|RG503|RG552|RGARCD)
+      sd_update_card_matches || return 1
+      ;;
+    *) return 1 ;;
+  esac
   for file in "$inbox"/RetroRunOS-"$GAMES_UPDATE_TARGET".aarch64-*.tar; do
     [ -f "$file" ] && [ ! -L "$file" ] || continue
     name=${file##*/}
@@ -926,6 +1004,50 @@ find_games_update() {
   done
   [ -n "$candidate" ] || return 1
   printf '%s\n' "$candidate"
+}
+
+# New SD profiles require the boot, private storage and games partitions
+# to belong to the same removable SD. Never accept eMMC or a second card.
+sd_update_card_matches() {
+  local model boot_part storage_part games_part
+  grep -Fxq sd-v1 /sysroot/usr/share/retrorun-os/ota-sd-layout || return 1
+  model=$(tr -d '\000' < /proc/device-tree/model) || return 1
+  case "$GAMES_UPDATE_TARGET:$model" in
+    "RG353:Anbernic RG353M"|"RG353:Anbernic RG353P"|"RG353:Anbernic RG353V"|    "RG503:Anbernic RG503"|"RGARCD:Anbernic RG ARC-D")
+      boot_part=3 storage_part=4 games_part=5 ;;
+    "RG552:Anbernic RG552")
+      boot_part=1 storage_part=2 games_part=3 ;;
+    *) return 1 ;;
+  esac
+  RETRORUN_SYSTEM_ROOT=/sysroot
+  . /sysroot/usr/lib/retrorun-os/mount-games
+  retrorun_select_games || return 1
+  case "${rr_disk:-}" in /dev/mmcblk[0-9]) ;; *) return 1 ;; esac
+  [ "$(cat "/sys/class/block/${rr_disk##*/}/device/type" 2>/dev/null)" = SD ] &&
+    [ "$rr_flash" = "${rr_disk}p$boot_part" ] &&
+    [ "$rr_storage" = "${rr_disk}p$storage_part" ] &&
+    [ "$rr_games" = "${rr_disk}p$games_part" ] &&
+    retrorun_games_mounted
+}
+
+# These TARs update KERNEL and SYSTEM only. A different boot DTB requires a
+# fresh SD image, since replacing a selected board file is not part of OTA.
+sd_update_dtbs_match() {
+  local dtb dtbs current_hash update_hash
+  grep -Fxq sd-v1 /update/usr/share/retrorun-os/ota-sd-layout || return 1
+  case "$GAMES_UPDATE_TARGET" in
+    RG353) dtbs="rk3566-353m.dtb rk3566-353p.dtb rk3566-353v.dtb" ;;
+    RG503) dtbs=rk3566-503.dtb ;;
+    RG552) dtbs=rk3399-rg552-linux.dtb ;;
+    RGARCD) dtbs=rk3566-arc-d-sd-probe.dtb ;;
+    *) return 1 ;;
+  esac
+  for dtb in $dtbs; do
+    [ -s "/flash/$dtb" ] && [ -s "/update/usr/share/bootloader/$dtb" ] || return 1
+    current_hash=$(/usr/bin/busybox sha256sum < "/flash/$dtb") || return 1
+    update_hash=$(/usr/bin/busybox sha256sum < "/update/usr/share/bootloader/$dtb") || return 1
+    [ "$current_hash" = "$update_hash" ] || return 1
+  done
 }
 
 extract_games_update() {
@@ -946,16 +1068,19 @@ extract_games_update() {
 }
 
 do_cleanup() {
-  StartProgress spinner "Cleaning up... "
+  [ "$1" = quiet ] || StartProgress spinner "Cleaning up... "
 
   if [ -n "${GAMES_UPDATE_TAR:-}" ]; then
     if mountpoint -q /update; then umount /update; fi
+    case "$GAMES_UPDATE_TAR" in
+      /storage/roms/.retrorun-ota/install/*) rm -f /storage/.cache/retrorun-ota/pending.sha256 ;;
+    esac
     rm -f "$GAMES_UPDATE_TAR" "$UPDATE_ROOT/KERNEL" "$UPDATE_ROOT/SYSTEM" \
       "$UPDATE_ROOT/KERNEL.md5" "$UPDATE_ROOT/SYSTEM.md5" \
       "$UPDATE_ROOT/KERNEL.check.md5" "$UPDATE_ROOT/SYSTEM.check.md5"
     rm -rf "$UPDATE_ROOT/.tmp"
     sync
-    StopProgress "done"
+    [ "$1" = quiet ] || StopProgress "done"
     return 0
   fi
 
@@ -991,19 +1116,54 @@ do_cleanup() {
 
   sync
 
-  StopProgress "done"
+  [ "$1" = quiet ] || StopProgress "done"
+}
+
+show_update_header() {
+  clear >/dev/console
+  printf '%s\n\n%s\n\n' "UPDATE IN PROGRESS" \
+    "Wait for the update to finish before restarting or turning off the console."
 }
 
 check_update() {
+  local tar_update_ui=no tar_watcher= sd_update=no
   progress "Checking for updates"
+  GAMES_UPDATE_TARGET=$(sed -n 's/^target=//p' /sysroot/usr/share/retrorun-os/image-info 2>/dev/null)
+  case "$GAMES_UPDATE_TARGET" in
+    RG353|RG503|RG552|RGARCD)
+      [ "$UPDATE_DISABLED" != yes ] && sd_update_card_matches || return 0
+      sd_update=yes
+      ;;
+  esac
   UPDATE_TAR=$(ls -1 "$UPDATE_DIR"/*.tar 2>/dev/null | head -n 1)
   UPDATE_IMG_GZ=$(ls -1 "$UPDATE_DIR"/*.img.gz 2>/dev/null | head -n 1)
   UPDATE_IMG=$(ls -1 "$UPDATE_DIR"/*.img 2>/dev/null | head -n 1)
+  if [ "$sd_update" = yes ] &&
+     { [ -n "$UPDATE_TAR$UPDATE_IMG_GZ$UPDATE_IMG" ] ||
+       [ -f "$UPDATE_DIR/$UPDATE_KERNEL" ] || [ -f "$UPDATE_DIR/$UPDATE_SYSTEM" ]; }; then
+    echo "RetroRunOS SD firmware updates must use a target-specific TAR in GAMES."
+    return 0
+  fi
   GAMES_UPDATE_TAR=
   if [ "$UPDATE_DISABLED" != yes ] && [ -z "$UPDATE_TAR$UPDATE_IMG_GZ$UPDATE_IMG" ] &&
      ! [ -f "$UPDATE_DIR/$UPDATE_KERNEL" -a -f "$UPDATE_DIR/$UPDATE_SYSTEM" ]; then
-    GAMES_UPDATE_TARGET=$(sed -n 's/^target=//p' /sysroot/usr/share/retrorun-os/image-info 2>/dev/null)
-    GAMES_UPDATE_TAR=$(find_games_update) || GAMES_UPDATE_TAR=
+    OTA_DIR=/storage/roms/.retrorun-ota/install
+    OTA_SHA=/storage/.cache/retrorun-ota/pending.sha256
+    GAMES_UPDATE_TAR=$(find_games_update "$OTA_DIR") || GAMES_UPDATE_TAR=
+    if [ -n "$GAMES_UPDATE_TAR" ]; then
+      ota_name=${GAMES_UPDATE_TAR##*/}
+      if [ "$(sed -n '$=' "$OTA_SHA" 2>/dev/null)" = 1 ] &&
+         grep -Eq '^[0-9a-f]{64}  [a-zA-Z0-9._-]+$' "$OTA_SHA" &&
+         [ "$(sed 's/^.*  //' "$OTA_SHA")" = "$ota_name" ] &&
+         (cd "$OTA_DIR" && /usr/bin/busybox sha256sum -sc "$OTA_SHA"); then
+        :
+      else
+        echo "RetroRunOS OTA checksum verification failed"
+        rm -f "$GAMES_UPDATE_TAR" "$OTA_SHA"
+        GAMES_UPDATE_TAR=
+      fi
+    fi
+    [ -n "$GAMES_UPDATE_TAR" ] || GAMES_UPDATE_TAR=$(find_games_update) || GAMES_UPDATE_TAR=
     [ -z "$GAMES_UPDATE_TAR" ] || UPDATE_TAR=$GAMES_UPDATE_TAR
   fi
 
@@ -1034,18 +1194,22 @@ check_update() {
   mkdir -p $UPDATE_DIR/.tmp &>/dev/null
   sync
 
-  clear >/dev/console
-  echo "UPDATE IN PROGRESS"
-  echo ""
-  echo "Please do not reboot or turn off your @DISTRONAME@ device!"
-  echo ""
-
   if [ -f "$UPDATE_TAR" ]; then
     TARRESULT="0"
-
-    echo "Found new .tar archive"
     UPDATE_FILENAME="$UPDATE_TAR"
-    StartProgress spinner "Extracting contents of archive... "
+    local update_start archive_size
+    if read -r update_start _ < /proc/uptime; then
+      printf '%s\n' "$update_start" > /dev/.retrorun-update-start
+    fi
+    if draw_tar_update 5 "Extracting update archive..."; then
+      tar_update_ui=yes
+      archive_size=$(progress_file_bytes "$UPDATE_TAR")
+      start_tar_activity "Extracting update archive..." 5 "$UPDATE_DIR/.tmp/SYSTEM" "$archive_size" 30
+    else
+      show_update_header
+      echo "Found new .tar archive"
+      StartProgress spinner "Extracting contents of archive... "
+    fi
       if [ -n "$GAMES_UPDATE_TAR" ]; then
         extract_games_update 2>/tmp/tarresult.txt || TARRESULT="1"
       else
@@ -1055,10 +1219,14 @@ check_update() {
     if [ "${TARRESULT}" -eq "0" ]; then
       [ -n "$GAMES_UPDATE_TAR" ] || mv $UPDATE_DIR/.tmp/*/target/* $UPDATE_DIR &>/dev/null
       sync
-      StopProgress "done"
+      if [ "$tar_update_ui" = yes ]; then
+        stop_tar_activity
+        draw_tar_update 30 "Checking update files..."
+      else
+        StopProgress "done"
+      fi
     else
-      StopProgress "FAILED"
-
+      if [ "$tar_update_ui" = yes ]; then stop_tar_activity; clear >/dev/console; else StopProgress "FAILED"; fi
       echo "Failed to extract contents of archive file!"
       echo "tar result: '$(cat /tmp/tarresult.txt)'"
 
@@ -1069,6 +1237,7 @@ check_update() {
       return 0
     fi
   elif [ -f "$UPDATE_IMG_GZ" -o -f "$UPDATE_IMG" ]; then
+    show_update_header
     mkdir -p $UPDATE_DIR/.tmp/mnt &>/dev/null
     IMG_FILE="$UPDATE_DIR/.tmp/update.img"
     GZRESULT="0"
@@ -1131,10 +1300,11 @@ check_update() {
     UPDATE_DIR=$UPDATE_ROOT/.tmp/mnt
     UPDATE_KERNEL="@KERNEL_NAME@"
   else
+    show_update_header
     UPDATE_FILENAME="$UPDATE_DIR/$UPDATE_SYSTEM"
   fi
 
-  sync
+  [ "$tar_update_ui" = yes ] || sync
 
   if [ ! -b "/$IMAGE_KERNEL" -a ! -f "/flash/$IMAGE_KERNEL" ] || [ ! -f "/flash/$IMAGE_SYSTEM" ]; then
     echo "Missing (target) ${IMAGE_KERNEL} or ${IMAGE_SYSTEM}!"
@@ -1161,21 +1331,33 @@ check_update() {
         sed "s#target/KERNEL#$UPDATE_DIR/$UPDATE_KERNEL#g" "$UPDATE_DIR/${UPDATE_KERNEL}.md5" >"$UPDATE_ROOT/${UPDATE_KERNEL}.check.md5"
         sed "s#target#$UPDATE_DIR#g" "$UPDATE_DIR/${UPDATE_SYSTEM}.md5" >"$UPDATE_ROOT/${UPDATE_SYSTEM}.check.md5"
 
-        StartProgress spinner "Checking ${UPDATE_KERNEL}.md5... "
+        if [ "$tar_update_ui" = yes ]; then
+          draw_tar_update 30 "Checking update kernel..."
+          start_tar_activity "Checking update kernel..." 30
+        else
+          StartProgress spinner "Checking ${UPDATE_KERNEL}.md5... "
+        fi
           if md5sum -sc "$UPDATE_ROOT/${UPDATE_KERNEL}.check.md5"; then
-            StopProgress "OK"
+            [ "$tar_update_ui" = yes ] || StopProgress "OK"
           else
-            StopProgress "FAILED"
+            [ "$tar_update_ui" = yes ] || StopProgress "FAILED"
             MD5_FAILED="1"
           fi
+        [ "$tar_update_ui" != yes ] || stop_tar_activity
 
-        StartProgress spinner "Checking ${UPDATE_SYSTEM}.md5... "
+        if [ "$tar_update_ui" = yes ]; then
+          draw_tar_update 40 "Checking update system..."
+          start_tar_activity "Checking update system..." 40
+        else
+          StartProgress spinner "Checking ${UPDATE_SYSTEM}.md5... "
+        fi
           if md5sum -sc "$UPDATE_ROOT/${UPDATE_SYSTEM}.check.md5"; then
-            StopProgress "OK"
+            [ "$tar_update_ui" = yes ] || StopProgress "OK"
           else
-            StopProgress "FAILED"
+            [ "$tar_update_ui" = yes ] || StopProgress "FAILED"
             MD5_FAILED="1"
           fi
+        [ "$tar_update_ui" != yes ] || stop_tar_activity
       fi
     else
       echo "Missing ${UPDATE_KERNEL}.md5 or ${UPDATE_SYSTEM}.md5!"
@@ -1197,6 +1379,12 @@ check_update() {
     echo "Update does not match the current RetroRunOS target."
     do_cleanup
     StartProgress countdown "Normal startup in 5s... " 5 "NOW"
+    return 0
+  fi
+
+  if [ "$sd_update" = yes ] && ! sd_update_dtbs_match; then
+    echo "SD boot configuration differs. Install the matching full SD image."
+    do_cleanup
     return 0
   fi
 
@@ -1248,20 +1436,36 @@ check_update() {
   fi
 
   # all ok, update
-  display_versions
+  [ "$tar_update_ui" = yes ] || display_versions
   if [ -b "/$IMAGE_KERNEL" ]; then
     update_partition "Kernel" "$UPDATE_KERNEL" "/$IMAGE_KERNEL"
   else
-    update_file "Kernel" "$UPDATE_KERNEL" "/flash/$IMAGE_KERNEL"
+    update_file "Kernel" "$UPDATE_KERNEL" "/flash/$IMAGE_KERNEL" || { echo "Kernel write failed."; return 1; }
   fi
   umount /sysroot &>/dev/null
-  update_file "System" "$UPDATE_SYSTEM" "/flash/$IMAGE_SYSTEM"
-  update_bootloader
+  update_file "System" "$UPDATE_SYSTEM" "/flash/$IMAGE_SYSTEM" || { echo "System write failed."; return 1; }
+  [ "$sd_update" = yes ] || update_bootloader
   sync
-  StartProgress countdown "Update complete. Reboot in 5s... " 5 "NOW"
-  do_cleanup
-  sync
-  do_reboot
+  if [ "$tar_update_ui" = yes ] && draw_tar_update 100 "Update complete. Restarting..."; then
+    # Keep both the init console and kernel shutdown messages off the final frame.
+    local console_loglevel=
+    if [ -w /proc/sys/kernel/printk ]; then
+      read -r console_loglevel _ < /proc/sys/kernel/printk
+      { printf '0\n' > /proc/sys/kernel/printk; } 2>/dev/null
+    fi
+    start_tar_activity "Update complete. Restarting..." 100
+    sleep 5
+    do_cleanup quiet >/dev/null 2>&1
+    sync
+    stop_tar_activity
+    do_reboot quiet >/dev/null 2>&1
+    [ -z "$console_loglevel" ] || { printf '%s\n' "$console_loglevel" > /proc/sys/kernel/printk; } 2>/dev/null
+  else
+    StartProgress countdown "Update complete. Reboot in 5s... " 5 "NOW"
+    do_cleanup
+    sync
+    do_reboot
+  fi
 }
 
 prepare_sysroot() {
@@ -1506,6 +1710,10 @@ for BOOT_STEP in \
     prepare_sysroot
 do
   $BOOT_STEP
+  case "$BOOT_STEP" in
+    mount_games) draw_normal_boot 65 "Checking for updates..." ;;
+    check_update) draw_normal_boot 85 "Preparing system services..." ;;
+  esac
   [ -n "$DEBUG" ] && break_after $BOOT_STEP
 done
 

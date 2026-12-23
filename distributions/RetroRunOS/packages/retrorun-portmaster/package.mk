@@ -15,6 +15,11 @@ makeinstall_target() {
   # The install tree is a hidden child of PKG_BUILD; never recursively copy it.
   cp -a "${PKG_BUILD}/"* "${INSTALL}/usr/share/retrorun-portmaster/PortMaster/"
   cp -a "${PKG_DIR}/sources/"*.py "${PKG_DIR}/sources/ports-env.sh" "${PKG_DIR}/sources/compat-env.sh" "${PKG_DIR}/sources/retroarch" "${INSTALL}/usr/lib/retrorun-portmaster/"
+  # PortMaster uses physical face-button labels on ARC-D, while the
+  # launcher keeps its positional navigation mappings.
+  sed '/,rg_arc_joypad,/s/a:b1,b:b3,x:b0,y:b2,/a:b3,b:b1,x:b2,y:b0,/' \
+    "${PKG_DIR}/../retrorun-system/sources/SDL_GameControllerDB/gamecontrollerdb.txt" \
+    > "${INSTALL}/usr/lib/retrorun-portmaster/arc-gamecontrollerdb.txt"
   cp "${PKG_DIR}/sources/retrorun-portmaster" "${PKG_DIR}/sources/retrorun-port" "${INSTALL}/usr/bin/"
   cp "${PKG_DIR}/sources/retroarch" "${INSTALL}/usr/bin/retroarch"
   chmod +x "${INSTALL}/usr/bin/retroarch" "${INSTALL}/usr/lib/retrorun-portmaster/retroarch"

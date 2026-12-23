@@ -98,3 +98,25 @@ if [ "${PKG_NAME}" = plymouth-lite ]; then
     python3 "${ROOT}/tools/prepare-retrorun-splash.py" "${PKG_BUILD}" "${DISTRO_DIR}/${DISTRO}/splash"
   }
 fi
+
+# Archive-based cores lack .git. Their build scripts must not discover the
+# enclosing firmware checkout and incorporate its revision into core binaries.
+if listcontains "${RETRORUN_CORES}" "${PKG_NAME}"; then
+  export GIT_CEILING_DIRECTORIES="${REAL_BUILD}:${BUILD}${GIT_CEILING_DIRECTORIES:+:${GIT_CEILING_DIRECTORIES}}"
+  PKG_STAMP+=" retrorunos-core-source-git-boundary-v1"
+fi
+
+# Preserve the audited compiler timestamps for cores that embed __DATE__ or
+# __TIME__. Keep time macros in ccache's key for these packages.
+case "${PKG_NAME}" in
+  mupen64plus-rearmed|parallel-n64) core_epoch=1796169600 ;;
+  pcsx_rearmed) core_epoch=1796238589 ;;
+  ppsspp) core_epoch=1796238687 ;;
+  *) core_epoch= ;;
+esac
+if [ -n "${core_epoch}" ]; then
+  export SOURCE_DATE_EPOCH="${core_epoch}"
+  export CCACHE_SLOPPINESS="pch_defines,file_macro,include_file_mtime,include_file_ctime"
+  PKG_STAMP+=" retrorunos-core-source-date-epoch-${core_epoch}-v2"
+fi
+unset core_epoch

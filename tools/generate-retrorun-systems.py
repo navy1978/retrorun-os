@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Export reviewed system IDs for shell provisioning; runs on the build host only."""
+"""Export reviewed system IDs or a device-specific factory configuration."""
+import argparse
 import re
 import sys
+from pathlib import Path
 import xml.etree.ElementTree as ET
 
 
@@ -24,7 +26,31 @@ def system_names(path):
     return names
 
 
+def write_factory_config(path, device):
+    if device != 'RGARCD':
+        sys.stdout.buffer.write(path.read_bytes())
+        return
+
+    parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
+    config = ET.parse(path, parser=parser)
+    dreamcast, = (system for system in config.getroot().findall('system')
+                  if system.findtext('name') == 'dreamcast')
+    runtime = dreamcast.find('retrorun')
+    default = runtime.find('core')
+    flycast, = (core for core in runtime.findall('cores/core')
+                if core.text == 'flycast_libretro.so')
+    default.text, flycast.text = flycast.text, default.text
+    default.attrib, flycast.attrib = flycast.attrib, default.attrib
+    config.write(sys.stdout.buffer, encoding='utf-8', xml_declaration=True)
+
+
 if __name__ == '__main__':
-    if len(sys.argv) != 2:
-        sys.exit('Usage: generate-retrorun-systems.py es_systems.cfg')
-    print('\n'.join(system_names(sys.argv[1])))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('config', type=Path)
+    parser.add_argument('--factory-device')
+    args = parser.parse_args()
+    names = system_names(args.config)
+    if args.factory_device:
+        write_factory_config(args.config, args.factory_device)
+    else:
+        print('\n'.join(names))

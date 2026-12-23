@@ -1,0 +1,103 @@
+--- a/src/go2/audio.cpp
++++ b/src/go2/audio.cpp
+@@ -107,6 +107,8 @@
+     bool prebuffering;
+     std::vector<short> stretch_buffer;
+     bool isAudioInitialized;
++    bool device_disconnected = false;
++    std::chrono::steady_clock::time_point next_device_check;
+     std::atomic<bool> cancelled{false};
+     std::atomic<bool> paused{false};
+     std::atomic<uint64_t> underruns{0};
+@@ -502,6 +504,54 @@
+ 
+ std::mutex myMutex;
+ 
++static bool resetPlaybackQueue(go2_audio_t *audio)
++{
++    alSourceStop(audio->source);
++    // A prebuffering source may still be AL_INITIAL: stopping it does not
++    // make its queued buffers processed. Detach the queue before returning
++    // any buffer to our free list, including during state loads/menu flushes.
++    alSourcei(audio->source, AL_BUFFER, 0);
++    const ALenum error = alGetError();
++    if (error != AL_NO_ERROR) {
++        logger.log(Logger::ERR, "Cannot detach audio queue during flush: 0x%x", error);
++        return false;
++    }
++    audio->queue_order.clear();
++    audio->free_buffers.clear();
++    for (int i = 0; i < audio->buffer_count; ++i) {
++        alBufferData(audio->buffers[i], AL_FORMAT_STEREO16, NULL, 0, audio->frequency);
++        audio->buffer_frames[i] = 0;
++        audio->free_buffers.push_back(audio->buffers[i]);
++    }
++    audio->submitted_once = false;
++    audio->prebuffering = true;
++    return true;
++}
++
++static bool recoverArcAudioDevice(go2_audio_t *audio)
++{
++    if (!isRGARCD() || !alcIsExtensionPresent(audio->device, "ALC_EXT_disconnect"))
++        return true;
++    const auto now = std::chrono::steady_clock::now();
++    if (now < audio->next_device_check)
++        return !audio->device_disconnected;
++    audio->next_device_check = now + std::chrono::seconds(1);
++    ALCint connected = ALC_TRUE;
++    alcGetIntegerv(audio->device, ALC_CONNECTED, 1, &connected);
++    audio->device_disconnected = connected == ALC_FALSE;
++    if (!audio->device_disconnected)
++        return true;
++
++    using ReopenDevice = ALCboolean (ALC_APIENTRY *)(ALCdevice *, const ALCchar *, const ALCint *);
++    const auto reopen = reinterpret_cast<ReopenDevice>(
++        alcGetProcAddress(audio->device, "alcReopenDeviceSOFT"));
++    if (!reopen || !reopen(audio->device, nullptr, nullptr))
++        return false;
++    audio->device_disconnected = false;
++    alGetError(); // Clear the error left by the disconnected device.
++    return resetPlaybackQueue(audio);
++}
++
+ inline bool playAudio(go2_audio_t *audio, const short *data, int frames)
+ {
+ 
+@@ -516,6 +566,9 @@
+     }
+ 
+     
++
++    if (!recoverArcAudioDevice(audio))
++        return false;
+ 
+     ALint state = AL_INITIAL;
+     alGetSourcei(audio->source, AL_SOURCE_STATE, &state);
+@@ -697,25 +750,7 @@
+     std::lock_guard<std::mutex> lock(myMutex);
+     if (alcGetCurrentContext() != audio->context && !alcMakeContextCurrent(audio->context))
+         return;
+-    alSourceStop(audio->source);
+-    // A prebuffering source may still be AL_INITIAL: stopping it does not
+-    // make its queued buffers processed. Detach the queue before returning
+-    // any buffer to our free list, including during state loads/menu flushes.
+-    alSourcei(audio->source, AL_BUFFER, 0);
+-    const ALenum error = alGetError();
+-    if (error != AL_NO_ERROR) {
+-        logger.log(Logger::ERR, "Cannot detach audio queue during flush: 0x%x", error);
+-        return;
+-    }
+-    audio->queue_order.clear();
+-    audio->free_buffers.clear();
+-    for (int i = 0; i < audio->buffer_count; ++i) {
+-        alBufferData(audio->buffers[i], AL_FORMAT_STEREO16, NULL, 0, audio->frequency);
+-        audio->buffer_frames[i] = 0;
+-        audio->free_buffers.push_back(audio->buffers[i]);
+-    }
+-    audio->submitted_once = false;
+-    audio->prebuffering = true;
++    resetPlaybackQueue(audio);
+ }
+ 
+ void go2_audio_pause(go2_audio_t *audio, bool paused)

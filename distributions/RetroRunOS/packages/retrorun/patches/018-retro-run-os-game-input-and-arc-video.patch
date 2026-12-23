@@ -1,0 +1,618 @@
+--- a/src/input/input.cpp
++++ b/src/input/input.cpp
+@@ -1,3 +1,5 @@
++#include <filesystem>
++#include <optional>
+ #include "diagnostics/input_trace.h"
+ #include <atomic>
+ /*
+@@ -463,12 +465,13 @@
+ #endif
+  
+      if (isRGARCD()) {
+-         // Match AmberELEC's native ARC profile. C/Z occupy the existing
+-         // R3/L3 logical slots; F is BTN_MODE, and there are no sticks.
+-         aButton = RRInputButton_B;
++#ifndef RR_PLATFORM_SDL
++         // The ARC's physical A/B/X/Y are BTN_WEST/EAST/NORTH/SOUTH.
++         aButton = RRInputButton_Y;
+          bButton = RRInputButton_A;
+-         xButton = RRInputButton_Y;
+-         yButton = RRInputButton_X;
++         xButton = RRInputButton_X;
++         yButton = RRInputButton_B;
++#endif
+          f2Button = RRInputButton_MENU;
+          ignoreF2 = false;
+          logger.log(Logger::DEB, "ARC-D native joypad configuration detected.");
+@@ -865,26 +868,35 @@
+ 
+ // Reuse the timestamp already read for the exit-button state machine.
+ double currentTime = exitTimeStop.tv_sec + (exitTimeStop.tv_usec / 1000000.0);
+-// Handle input_info_requested_alternative condition
+-if (input_info_requested_alternative) { // this are the alternative combinations used by ArkOs
+-    // Handle emntering in Menu request
+-    const bool sticksMenuPressed = isL3Pressed && isR3Pressed &&
+-                                   (wasL3Released || wasR3Released);
+-    if (!showLoading && ((isHotkeyPressed && isXPressed) ||
+-                         (isF2Pressed && isXPressed) || sticksMenuPressed)) {
+-        double elapsed = currentTime - lastInforequestTime;
+-        logger.log(Logger::DEB, "Input: Info requested");
+-        if (elapsed >= 0.5) {
+-            input_info_requested = !input_info_requested;
+-            pause_requested = input_info_requested;
+-            input_credits_requested = false;
+-            if (input_info_requested)
+-                menuManager.beginSession();
+-            lastInforequestTime = currentTime;
+-            logger.log(Logger::DEB, "Input: Info requested OK");
+-        }
+-    }
+-    
++// RetroRunOS uses SELECT + X on all devices. Other distributions keep
++// their selected input layout, including the legacy AmberELEC stick chord.
++static const bool retroRunOs = std::filesystem::is_regular_file(
++    "/usr/share/retrorun-os/retrorun-version");
++auto chordEdge = [](rr_input_button_t button, bool held, rr_input_button_t face) {
++    return held && rr_input_state_button_get(gamepadState, face) == RRButtonState_Pressed &&
++        (rr_input_state_button_get(prevGamepadState, face) == RRButtonState_Released ||
++         rr_input_state_button_get(prevGamepadState, button) == RRButtonState_Released);
++};
++auto menuX = xButton;
++#ifdef RR_PLATFORM_SDL
++if (retroRunOs && isRGARCD())
++    menuX = RRInputButton_Y; // The factory ARC SDL database maps physical X to SDL Y.
++#endif
++const bool selectPressed = rr_input_state_button_get(gamepadState, selectButton) == RRButtonState_Pressed;
++const bool menuChord = retroRunOs ? chordEdge(selectButton, selectPressed, menuX)
++    : input_info_requested_alternative
++        ? chordEdge(hotkeyButton, isHotkeyPressed, xButton) || chordEdge(f2Button, isF2Pressed, xButton)
++        : isL3Pressed && isR3Pressed && (wasL3Released || wasR3Released);
++if (!showLoading && menuChord && currentTime - lastInforequestTime >= 0.5) {
++    input_info_requested = !input_info_requested;
++    pause_requested = input_info_requested;
++    input_credits_requested = false;
++    if (input_info_requested)
++        menuManager.beginSession();
++    lastInforequestTime = currentTime;
++}
++
++if (input_info_requested_alternative) {
+     if (!input_info_requested){ // we are not in the menu...
+         // Handle exit request
+         if ((isF2Pressed && isStartPressed) || (isHotkeyPressed && isStartPressed)) {
+@@ -934,21 +946,6 @@
+ 
+ } else { // this is the oermal behaviour used in AmberElec
+ 
+-    // Handle emntering in Menu request
+-    if (!showLoading && isL3Pressed && isR3Pressed &&
+-        (wasL3Released || wasR3Released)) {
+-        double elapsed = currentTime - lastInforequestTime;
+-        logger.log(Logger::DEB, "Input: Info requested");
+-        if (elapsed >= 0.5) {
+-            input_info_requested = !input_info_requested;
+-            pause_requested = input_info_requested;
+-            input_credits_requested = false;
+-            if (input_info_requested)
+-                menuManager.beginSession();
+-            lastInforequestTime = currentTime;
+-            logger.log(Logger::DEB, "Input: Info requested OK");
+-        }
+-    }
+     if (!input_info_requested){ // we aqre not in the menu
+         // Handle exit request
+         if ( isHotkeyPressed && isStartPressed) {
+@@ -1416,10 +1413,89 @@
+ }
+ 
+ 
++namespace {
++constexpr int ArcButtonCount = RETRO_DEVICE_ID_JOYPAD_R3 + 1;
++std::array<std::optional<rr_input_button_t>, ArcButtonCount> arcGameButtons;
++bool arcGameProfile = false;
++
++struct ArcFaceButtons {
++    rr_input_button_t a, b, c, x, y, z;
++};
++
++constexpr ArcFaceButtons arcFaceButtons()
++{
++#ifdef RR_PLATFORM_SDL
++    // Restore the launcher database's positional bindings.
++    return {RRInputButton_B, RRInputButton_A, RRInputButton_THUMBR,
++            RRInputButton_Y, RRInputButton_X, RRInputButton_THUMBL};
++#else
++    return {RRInputButton_Y, RRInputButton_A, RRInputButton_THUMBR,
++            RRInputButton_X, RRInputButton_B, RRInputButton_THUMBL};
++#endif
++}
++}
++
++unsigned core_input_configure_content(const char *content)
++{
++    if (!isRGARCD() || !content)
++        return RETRO_DEVICE_JOYPAD;
++    const auto face = arcFaceButtons();
++    arcGameButtons.fill(std::nullopt);
++    auto bind = [](unsigned id, rr_input_button_t button) { arcGameButtons[id] = button; };
++    const std::filesystem::path path(content);
++    const auto inFolder = [&path](const char *name) {
++        return std::find(path.begin(), path.end(), name) != path.end();
++    };
++    unsigned controller = RETRO_DEVICE_JOYPAD;
++    if (coreName == "MAME 2003-Plus") {
++        // Classic RetroPad IDs for MAME buttons 1–6. Punches on X/Y/Z.
++        bind(RETRO_DEVICE_ID_JOYPAD_B, face.x);
++        bind(RETRO_DEVICE_ID_JOYPAD_A, face.y);
++        bind(RETRO_DEVICE_ID_JOYPAD_Y, face.z);
++        bind(RETRO_DEVICE_ID_JOYPAD_X, face.a);
++        bind(RETRO_DEVICE_ID_JOYPAD_L, face.b);
++        bind(RETRO_DEVICE_ID_JOYPAD_R, face.c);
++    } else if (coreName == "Genesis Plus GX" &&
++               (inFolder("megadrive") || path.extension() == ".md" ||
++                path.extension() == ".gen" || path.extension() == ".smd")) {
++        controller = RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_JOYPAD, 1);
++        bind(RETRO_DEVICE_ID_JOYPAD_Y, face.a);
++        bind(RETRO_DEVICE_ID_JOYPAD_B, face.b);
++        bind(RETRO_DEVICE_ID_JOYPAD_A, face.c);
++        bind(RETRO_DEVICE_ID_JOYPAD_L, face.x);
++        bind(RETRO_DEVICE_ID_JOYPAD_X, face.y);
++        bind(RETRO_DEVICE_ID_JOYPAD_R, face.z);
++    } else if ((isFlycast() || isFlycast2021()) &&
++               (inFolder("dreamcast") || path.extension() == ".gdi" ||
++                path.extension() == ".cdi")) {
++        bind(RETRO_DEVICE_ID_JOYPAD_B, face.a);
++        bind(RETRO_DEVICE_ID_JOYPAD_A, face.b);
++        bind(RETRO_DEVICE_ID_JOYPAD_Y, face.x);
++        bind(RETRO_DEVICE_ID_JOYPAD_X, face.y);
++        bind(RETRO_DEVICE_ID_JOYPAD_L2, face.z);
++        bind(RETRO_DEVICE_ID_JOYPAD_R2, face.c);
++    } else {
++        return controller;
++    }
++
++    if (!arcGameButtons[RETRO_DEVICE_ID_JOYPAD_L2]) {
++        bind(RETRO_DEVICE_ID_JOYPAD_L2, RRInputButton_TopLeft);
++        bind(RETRO_DEVICE_ID_JOYPAD_R2, RRInputButton_TopRight);
++    }
++    bind(RETRO_DEVICE_ID_JOYPAD_L3, RRInputButton_TriggerLeft);
++    bind(RETRO_DEVICE_ID_JOYPAD_R3, RRInputButton_TriggerRight);
++    arcGameProfile = true;
++    return controller;
++}
++
+ static int16_t core_input_state_live(unsigned port, unsigned device, unsigned index, unsigned id)
+ {
+     if (drmDirectScanoutDiagnosticActive || frontendCapturesCoreInput())
+         return 0;
++
++    if (arcGameProfile && port == 0 && device == RETRO_DEVICE_JOYPAD &&
++        id < arcGameButtons.size() && arcGameButtons[id])
++        return rr_input_state_button_get(gamepadState, *arcGameButtons[id]);
+ 
+     if (device == RETRO_DEVICE_ANALOG &&
+         (index == RETRO_DEVICE_INDEX_ANALOG_LEFT ||
+--- a/src/input/input.h
++++ b/src/input/input.h
+@@ -59,6 +59,7 @@
+ rr_input_state_t* input_gampad_current_get();
+ void core_input_poll(void);
+ void core_input_begin_frame(void);
++unsigned core_input_configure_content(const char *content);
+ void core_input_configure_early(bool enabled);
+ void core_input_poll_fallback(void);
+ int16_t core_input_state(unsigned port, unsigned device, unsigned index, unsigned id);
+--- a/src/input/rumble.cpp
++++ b/src/input/rumble.cpp
+@@ -21,6 +21,16 @@
+ #include "globals.h"
+ #include "platform.h"
+ 
++#if defined(__linux__)
++#include <algorithm>
++#include <cstddef>
++#include <cstdio>
++#include <cstring>
++#include <sys/socket.h>
++#include <sys/un.h>
++#include <unistd.h>
++#endif
++
+ 
+ 
+ 
+@@ -34,6 +44,7 @@
+ static int rumble_fd = -1;
+ static struct ff_effect rumble_effect;
+ static int rumble_id = -1;
++
+ #endif
+ 
+ // for pwm rumble
+@@ -41,17 +52,49 @@
+ 
+ 
+ 
+-bool retrorun_input_set_rumble(unsigned, enum retro_rumble_effect effect, uint16_t strength)
++#if defined(__linux__)
++static bool sendPwmRumble(uint16_t strength)
+ {
+-
+-    if (disableRumble) return true;
++    static constexpr char endpoint[] = "retrorun-pwm-rumble";
++    sockaddr_un address{};
++    address.sun_family = AF_UNIX;
++    std::memcpy(address.sun_path + 1, endpoint, sizeof(endpoint) - 1);
++    const int fd = socket(AF_UNIX, SOCK_DGRAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
++    if (fd < 0)
++        return false;
++
++    char command[32];
++    const int length = std::snprintf(command, sizeof(command), "RRPWM1 %u %u",
++                                     strength ? 400U : 0U, unsigned(strength));
++    const auto sent = sendto(fd, command, length, MSG_DONTWAIT | MSG_NOSIGNAL,
++        reinterpret_cast<const sockaddr*>(&address),
++        offsetof(sockaddr_un, sun_path) + sizeof(endpoint));
++    close(fd);
++    return sent == length;
++}
++#endif
++
++bool retrorun_input_set_rumble(unsigned port, enum retro_rumble_effect effect, uint16_t strength)
++{
++    if (port != 0)
++        return false;
++    if (disableRumble)
++        return true;
++
++    static uint16_t rumble_strong = 0;
++    static uint16_t rumble_weak = 0;
++    if (effect == RETRO_RUMBLE_STRONG)
++        rumble_strong = strength;
++    else if (effect == RETRO_RUMBLE_WEAK)
++        rumble_weak = strength;
++
++#if defined(__linux__)
++    if ((isRG351P() || isRG351M()) && sendPwmRumble(std::max(rumble_strong, rumble_weak)))
++        return true;
++#endif
+ 
+ #ifdef RR_PLATFORM_SDL
+-    static uint16_t low = 0;
+-    static uint16_t high = 0;
+-    if (effect == RETRO_RUMBLE_WEAK) low = strength;
+-    if (effect == RETRO_RUMBLE_STRONG) high = strength;
+-    return rr_input_set_rumble(low, high, (low || high) ? 250 : 0);
++    return rr_input_set_rumble(rumble_weak, rumble_strong, (rumble_weak || rumble_strong) ? 250 : 0);
+ #else
+ 
+     bool pwmDevices = pwm!= TRIBOOL_NULL ? pwm : joy.pwm;
+@@ -61,7 +104,7 @@
+         
+          FILE *fp;
+     
+-    if (strength > 0)
++    if (rumble_strong || rumble_weak)
+     {
+         // Attiva la vibrazione scrivendo PWM_RUMBLE_ON
+         if (!PWM_RUMBLE_PATH.empty()) {
+@@ -115,8 +158,8 @@
+         }
+     }
+ 
+-    // If strength is 0, stop and remove effect
+-    if (strength == 0)
++    // A core can stop one motor while the other is still active.
++    if (rumble_strong == 0 && rumble_weak == 0)
+     {
+         if (rumble_id >= 0)
+         {
+@@ -143,8 +186,8 @@
+     memset(&rumble_effect, 0, sizeof(rumble_effect));
+     rumble_effect.type = FF_RUMBLE;
+     rumble_effect.id =  rumble_id;
+-    rumble_effect.u.rumble.strong_magnitude = strength * 256; // Scale to full 16-bit range
+-    rumble_effect.u.rumble.weak_magnitude = 0;
++    rumble_effect.u.rumble.strong_magnitude = rumble_strong;
++    rumble_effect.u.rumble.weak_magnitude = rumble_weak;
+ 
+     if (ioctl(rumble_fd, EVIOCSFF, &rumble_effect) == -1)
+     {
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -893,6 +893,7 @@
+     const bool earlyThreadedN64=coreName=="Mupen64Plus-Next" &&
+         threadedN64!=conf_map.end() && threadedN64->second=="True" &&
+         (n64Rdp==conf_map.end() || n64Rdp->second=="gliden64");
++    const unsigned controller = core_input_configure_content(opt_no_content ? nullptr : arg_rom);
+     core_input_configure_early(earlyThreadedN64);
+     core_load_game(opt_no_content?nullptr:arg_rom);
+     const std::string flycastFrameSkipping = flycastFrameSkippingMode();
+@@ -1038,7 +1039,12 @@
+     }
+ 
+     bool redrawInfo = true;
+-    g_retro.retro_set_controller_port_device(0, RETRO_DEVICE_JOYPAD);
++    unsigned portOneController = controller;
++    const auto psxController = conf_map.find("pcsx_rearmed_port1_controller");
++    if (coreName == "PCSX-ReARMed" && psxController != conf_map.end() &&
++        psxController->second == "dualshock")
++        portOneController = RETRO_DEVICE_SUBCLASS(RETRO_DEVICE_ANALOG, 1);
++    g_retro.retro_set_controller_port_device(0, portOneController);
+ 
+     if (isFlycast())
+     {
+--- a/src/platform/platform_sdl.cpp
++++ b/src/platform/platform_sdl.cpp
+@@ -471,8 +471,9 @@
+     // ABXY labels (a:b1, b:b0), already matching GO2/RetroPad. Desktop/Xbox
+     // controllers still need the positional translation. Do not swap both.
+     const char* mapped_name=SDL_GameControllerName(pad);
+-    const bool handheld_labels=(mapped_name && std::strcmp(mapped_name,"GO-Super Gamepad")==0) ||
+-        (raw_name && std::strcmp(raw_name,"GO-Super Gamepad")==0);
++    const bool handheld_labels=
++        (mapped_name && (!std::strcmp(mapped_name,"GO-Super Gamepad") || !std::strcmp(mapped_name,"rg_arc_joypad"))) ||
++        (raw_name && (!std::strcmp(raw_name,"GO-Super Gamepad") || !std::strcmp(raw_name,"rg_arc_joypad")));
+     if(handheld_labels){
+         PAD_BUTTON(SDL_CONTROLLER_BUTTON_A, RRInputButton_A);
+         PAD_BUTTON(SDL_CONTROLLER_BUTTON_B, RRInputButton_B);
+--- a/src/video/screenshot_capture.h
++++ b/src/video/screenshot_capture.h
+@@ -4,6 +4,7 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <cstring>
++#include <cstdint>
+ 
+ // The presentation rotation includes the physical panel transform on GO2.
+ // Artwork is independent of that panel: retain only the logical game/Tate turn.
+@@ -14,12 +15,39 @@
+     return static_cast<rr_rotation_t>((int(presentation)-int(panel)+4)%4);
+ }
+ 
++// The GO2 PNG writer reads RGB bytes. Convert packed RGB565 explicitly
++// when the capture backend cannot guarantee that byte order through RGA.
++inline bool captureRgb565(rr_surface_t* source, int sx, int sy, int width, int height,
++                          rr_surface_t* image, int sw, int sh) {
++    auto* src = static_cast<const unsigned char*>(rr_surface_map(source));
++    auto* dst = static_cast<unsigned char*>(rr_surface_map(image));
++    if (src && dst) {
++        const int sourceStride = rr_surface_stride_get(source);
++        const int targetStride = rr_surface_stride_get(image);
++        for (int y = 0; y < sh; ++y) {
++            const auto* row = src + (sy + int(int64_t(y) * height / sh)) * sourceStride;
++            auto* target = dst + y * targetStride;
++            for (int x = 0; x < sw; ++x) {
++                uint16_t pixel;
++                std::memcpy(&pixel, row + (sx + int(int64_t(x) * width / sw)) * 2, 2);
++                const unsigned red = pixel >> 11, green = (pixel >> 5) & 63, blue = pixel & 31;
++                target[x * 3] = (red << 3) | (red >> 2);
++                target[x * 3 + 1] = (green << 2) | (green >> 4);
++                target[x * 3 + 2] = (blue << 3) | (blue >> 2);
++            }
++        }
++    }
++    if (dst) rr_surface_unmap(image);
++    if (src) rr_surface_unmap(source);
++    return src && dst;
++}
++
+ // Existing platform conversion/PNG writer, with bounded buffers only during a
+ // capture. CPU rotation is applied to the small RGB snapshot, never the game
+ // surface; physical panel rotation does not belong in an artwork file.
+ inline bool captureSurfacePng(rr_display_t* display,rr_surface_t* source,
+     int sx,int sy,int width,int height,const char* path,int maxWidth,int maxHeight,
+-    rr_rotation_t rotation,float displayAspect=0.f){
++    rr_rotation_t rotation,float displayAspect=0.f,bool explicitRgb565=false){
+     if(!display || !source || !path || !*path || width<=0 || height<=0)return false;
+     const bool sideways=rotation==RR_ROTATION_DEGREES_90 || rotation==RR_ROTATION_DEGREES_270;
+     // Libretro raster dimensions can use non-square pixels (e.g. PSX
+@@ -35,7 +63,14 @@
+         scale=std::min({scale,double(maxWidth)/(sideways?squareHeight:squareWidth),double(maxHeight)/(sideways?squareWidth:squareHeight)});
+     const int sw=std::max(1,int(std::lround(squareWidth*scale))),sh=std::max(1,int(std::lround(squareHeight*scale)));
+     auto* image=rr_surface_create(display,sw,sh,RR_PIXEL_FORMAT_RGB888);if(!image)return false;
+-    rr_surface_blit_pixels(source,sx,sy,width,height,image,0,0,sw,sh);
++    if (explicitRgb565 && rr_surface_format_get(source) == RR_PIXEL_FORMAT_RGB565) {
++        if (!captureRgb565(source,sx,sy,width,height,image,sw,sh)) {
++            rr_surface_destroy(image);
++            return false;
++        }
++    } else {
++        rr_surface_blit_pixels(source,sx,sy,width,height,image,0,0,sw,sh);
++    }
+     rr_surface_t* rotated=nullptr;
+     if(rotation!=RR_ROTATION_DEGREES_0){
+         const int dw=sideways?sh:sw,dh=sideways?sw:sh;
+--- a/src/video/video-helper.cpp
++++ b/src/video/video-helper.cpp
+@@ -1382,7 +1382,12 @@
+ #endif
+         const auto artworkRotation=logicalCaptureRotation(getBlitRotation(),panelRotation);
+         const auto captureAspect=rr::resolvedAspect(aspect_ratio,game_aspect_ratio,width,height);
+-        if(source)ok=captureSurfacePng(display,source,0,sy,width,height,path,thumbnail?320:0,thumbnail?240:0,artworkRotation,captureAspect);
++        bool explicitRgb565 = false;
++#ifndef RR_PLATFORM_SDL
++        explicitRgb565 = isRGARCD();
++#endif
++        if(source)ok=captureSurfacePng(display,source,0,sy,width,height,path,
++            thumbnail?320:0,thumbnail?240:0,artworkRotation,captureAspect,explicitRgb565);
+     }
+     if(captured)rr_surface_destroy(captured);
+     return ok;
+--- a/src/video/video.cpp
++++ b/src/video/video.cpp
+@@ -220,6 +220,17 @@
+     }
+ }
+ 
++static uint32_t softwareSurfaceFormat()
++{
++#ifndef RR_PLATFORM_SDL
++    // Route ARC-D software XRGB frames through the RGB565 path used by
++    // native RGB565 cores, bypassing RGA's 32-bit input conversion.
++    if (isRGARCD() && color_format == RR_PIXEL_FORMAT_XRGB8888)
++        return RR_PIXEL_FORMAT_RGB565;
++#endif
++    return color_format == RR_PIXEL_FORMAT_RGBA5551 ? format_565 : color_format;
++}
++
+ void video_configure(struct retro_game_geometry *geom)
+ {
+     video_stop_startup_loading();
+@@ -396,14 +407,7 @@
+         logger.log(Logger::DEB, "video_configure: aw=%d, ah=%d", aw, ah);
+         logger.log(Logger::DEB, "video_configure: base_width=%d, base_height=%d", geom->base_width, geom->base_height);
+ 
+-        if (color_format == RR_PIXEL_FORMAT_RGBA5551)
+-        {
+-            surface = rr_surface_create(display, aw, ah, format_565);
+-        }
+-        else
+-        {
+-            surface = rr_surface_create(display, aw, ah, color_format);
+-        }
++        surface = rr_surface_create(display, aw, ah, softwareSurfaceFormat());
+ 
+         if (!surface)
+         {
+@@ -468,7 +472,7 @@
+         const int aw = ALIGN(requested_max_width, 32);
+         const int ah = ALIGN(requested_max_height, 32);
+         surface = rr_surface_create(display, aw, ah,
+-            color_format == RR_PIXEL_FORMAT_RGBA5551 ? format_565 : color_format);
++            softwareSurfaceFormat());
+         if (!surface)
+             return false;
+     }
+@@ -661,8 +665,13 @@
+     // Native panels must fit both landscape and portrait games. The legacy
+     // portrait branch left a zero viewport when core/display ratios were equal.
+     rr::AspectViewport viewport;
+-    if(rr::fitNativePanel(hasDeviceRotatedScreen() && (!isTate() || coreName=="MAME 2003-Plus" || coreName=="FinalBurn Neo"),isTate(),
+-            rr_display_width_get(display),rr_display_height_get(display),
++    const int panelWidth = rr_display_width_get(display);
++    const int panelHeight = rr_display_height_get(display);
++    // GO2 presents to the ARC-D panel in physical portrait coordinates.
++    // The fixed quarter turn swaps the axes independently of Tate.
++    const bool arcPortrait = isRGARCD() && panelWidth < panelHeight;
++    if(rr::fitNativePanel(hasDeviceRotatedScreen() && (!isTate() || coreName=="MAME 2003-Plus" || coreName=="FinalBurn Neo"),
++            isTate() != arcPortrait, panelWidth, panelHeight,
+             aspect_ratio,game_aspect_ratio,width,height,viewport)){
+         aspect_ratio=rr::resolvedAspect(aspect_ratio,game_aspect_ratio,width,height);
+         x=viewport.x;y=viewport.y;w=viewport.width;h=viewport.height;isGameVertical=game_aspect_ratio<1.f;
+@@ -853,6 +862,19 @@
+                        getRotation());
+ }
+ 
++static void convertXrgbRow(uint8_t *dst, const uint8_t *src, unsigned width)
++{
++    for (unsigned column = 0; column < width; ++column)
++    {
++        uint32_t pixel;
++        memcpy(&pixel, src + column * sizeof(pixel), sizeof(pixel));
++        const uint16_t rgb565 = ((pixel >> 8) & 0xf800) |
++                                ((pixel >> 5) & 0x07e0) |
++                                ((pixel >> 3) & 0x001f);
++        memcpy(dst + column * sizeof(rgb565), &rgb565, sizeof(rgb565));
++    }
++}
++
+ bool drawNonOpenGL(const void *data, unsigned width, unsigned height, size_t pitch, rr_surface_t* target, bool effects)
+ {
+     rr_surface_t* output=target?target:surface;
+@@ -861,9 +883,12 @@
+     go2_profile::Timer mapping(go2_profile::Stage::Map);
+ #endif
+ 
+-    uint8_t *src = (uint8_t *)data;
++    const uint8_t *src = static_cast<const uint8_t *>(data);
+     uint8_t *mapped = (uint8_t *)rr_surface_map(output);
+     uint8_t *dst = mapped;
++    const auto outputFormat = rr_surface_format_get(output);
++    const bool convertXrgb = color_format == RR_PIXEL_FORMAT_XRGB8888 &&
++                             outputFormat == RR_PIXEL_FORMAT_RGB565;
+ #ifndef RR_PLATFORM_SDL
+     mapping.stop();
+ #endif
+@@ -871,13 +896,36 @@
+     {
+         return false;
+     }
++#ifndef RR_PLATFORM_SDL
++    const void *effectSource = data;
++    size_t effectPitch = pitch;
++    if (convertXrgb && shader != RR_VIDEO_SHADER_OFF &&
++        width <= static_cast<unsigned>(rr_surface_width_get(output)) &&
++        height <= static_cast<unsigned>(rr_surface_height_get(output)))
++    {
++        // Keep conversion in cacheable memory. The fused effect then writes
++        // the mapped DRM surface once and never reads its pixels back.
++        static thread_local std::vector<uint16_t> converted;
++        try {
++            converted.resize(static_cast<size_t>(width) * height);
++            auto *packed = reinterpret_cast<uint8_t *>(converted.data());
++            effectPitch = static_cast<size_t>(width) * sizeof(uint16_t);
++            for (unsigned row = 0; row < height; ++row)
++                convertXrgbRow(packed + row * effectPitch, src + row * pitch, width);
++            effectSource = packed;
++        } catch (const std::bad_alloc &) {
++            effectPitch = pitch;
++        }
++    }
++    const bool effectInputReady = !convertXrgb || effectSource != data;
++#endif
+ #if !defined(RR_PLATFORM_SDL) && !defined(RR_GO2_LEGACY_CRT)
+-    if (shader == RR_VIDEO_SHADER_CRT &&
++    if (effectInputReady && shader == RR_VIDEO_SHADER_CRT &&
+         width <= static_cast<unsigned>(rr_surface_width_get(output)) &&
+         height <= static_cast<unsigned>(rr_surface_height_get(output))) {
+         static go2_crt::Plan crt;
+         go2_profile::Timer upload(go2_profile::Stage::FusedUpload);
+-        const bool copied=crt.copy(mapped,rr_surface_stride_get(output),data,width,height,pitch,
++        const bool copied=crt.copy(mapped,rr_surface_stride_get(output),effectSource,width,height,effectPitch,
+             rr_surface_format_get(output),color_format==RR_PIXEL_FORMAT_RGBA5551,
+             videoFilter!=RR_VIDEO_FILTER_NEAREST);
+         upload.stop();
+@@ -885,11 +933,11 @@
+     }
+ #endif
+ #if !defined(RR_PLATFORM_SDL) && !defined(RR_GO2_LEGACY_SCANLINES)
+-    if (shader == RR_VIDEO_SHADER_SCANLINES &&
++    if (effectInputReady && shader == RR_VIDEO_SHADER_SCANLINES &&
+         width <= static_cast<unsigned>(rr_surface_width_get(output)) &&
+         height <= static_cast<unsigned>(rr_surface_height_get(output))) {
+         go2_profile::Timer upload(go2_profile::Stage::FusedUpload);
+-        const bool copied=go2_scanlines::copy(mapped,rr_surface_stride_get(output),data,pitch,width,height,
++        const bool copied=go2_scanlines::copy(mapped,rr_surface_stride_get(output),effectSource,effectPitch,width,height,
+             rr_surface_format_get(output),color_format==RR_PIXEL_FORMAT_RGBA5551);
+         upload.stop();
+         if(copied){go2_profile::Timer unmapping(go2_profile::Stage::Unmap);rr_surface_unmap(output);return true;}
+@@ -898,14 +946,14 @@
+ #ifndef RR_PLATFORM_SDL
+     go2_profile::Timer copying(go2_profile::Stage::Copy);
+ #endif
+-    int bpp = rr_pixel_format_bpp(rr_surface_format_get(output)) / 8;
++    const int bpp = rr_pixel_format_bpp(outputFormat) / 8;
+ 
+     int yy = height;
+     while (yy > 0)
+     {
+         if (color_format == RR_PIXEL_FORMAT_RGBA5551)
+         {
+-            uint32_t *src2 = (uint32_t *)src;
++            const uint32_t *src2 = reinterpret_cast<const uint32_t *>(src);
+             uint32_t *dst2 = (uint32_t *)dst;
+ 
+             for (int x = 0; x < (short)width / 2; ++x)
+@@ -914,6 +962,10 @@
+                 pixel = ((pixel << 1) & (~0x3f003f)) | (pixel & 0x1f001f);
+                 dst2[x] = pixel;
+             }
++        }
++        else if (convertXrgb)
++        {
++            convertXrgbRow(dst, src, width);
+         }
+         else
+         {

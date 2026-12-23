@@ -56,7 +56,11 @@ SSH key. Never provide a private key or commit local credentials.
 Outputs are in `target/`: `.img.gz` for flashing a card, `.tar` for an installed
 system update. Inspect the exit status before using output from an earlier run.
 Run `./tools/build-retrorun-os.sh --list-devices` to see the build targets.
-Use `--device RG351P` for RG351P or RG351M, and `--device RG351MP` for RG351MP.
+Use `--device RG351P` for RG351P/M, `--device RG351V` for RG351V, or
+`--device RG351MP` for the shared RG351MP image. The shared image follows
+AmberELEC's RK3326 device grouping for RG35, G350, RGB20S, XU10, R35S,
+R36S and D007 Plus. The build tool also accepts those model names as
+aliases. A first boot on each device is required to validate hardware.
 The existing `DEVICE=RG351P` form also works. Commands below use RG351MP as an
 example. Substitute the build target in the directory and image filenames.
 Record the source revision or reviewed source manifest, SDK/compiler identity,

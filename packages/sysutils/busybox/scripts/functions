@@ -115,6 +115,11 @@ ProgressTask_Spinner() {
   exit 0
 }
 
+# BusyBox in the early boot image supports terse stat, without custom formats.
+progress_file_bytes() {
+  stat -Lt /proc/self/fd/0 2>/dev/null < "$1" | awk 'NR == 1 && $2 ~ /^[0-9]+$/ { print $2 }'
+}
+
 # Use this task when transferring a file of known size
 ProgressTask_Percent() {
   local msg="$1" filename="$2" fsize=$3 csize donemsg
@@ -122,8 +127,9 @@ ProgressTask_Percent() {
   echo -n "${msg}    "
 
   while [ ! -f /dev/.progress/stop ]; do
-    [ -f ${filename} ] && csize=$(stat -t "${filename}" | awk '{print $2}') || csize=0
-    echo $csize $fsize | awk '{ printf "\b\b\b\b%3d%%", ($1 * 100 / $2) }'
+    csize=$(progress_file_bytes "$filename")
+    printf '%s %s\n' "${csize:-0}" "$fsize" |
+      awk '{ if ($2 > 0) printf "\b\b\b\b%3d%%", ($1 * 100 / $2) }'
     usleep 250000
   done
 

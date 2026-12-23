@@ -17,10 +17,43 @@ for name in retrorun-launcher retrorun retrorun-os SDL-GameControllerDB; do
     [ -e "/storage/.config/$name/${file##*/}" ] || cp "$file" "/storage/.config/$name/"
   done
 done
+# ARC-D previews can have the previous factory file in persistent storage.
+# Replace an exact factory copy and preserve edited system configurations.
+systems_config=/storage/.config/retrorun-launcher/es_systems.cfg
+previous_default=/usr/share/retrorun-os/previous-dreamcast-default.sha256
+if [ -f "$previous_default" ] && [ -f "$systems_config" ] && [ ! -L "$systems_config" ] &&
+   [ "$(sha256sum "$systems_config" | cut -d ' ' -f 1)" = "$(cat "$previous_default")" ]; then
+  staged=$(mktemp "$systems_config.factory.XXXXXX")
+  if ! cat /usr/config/retrorun-launcher/es_systems.cfg > "$staged" ||
+     ! mv -f "$staged" "$systems_config"; then
+    rm -f "$staged"
+    exit 1
+  fi
+fi
 # Extend core defaults only; user runtime/device/account values stay untouched.
 if [ -f /usr/config/retrorun/retrorun.cfg ] && [ -f /storage/.config/retrorun/retrorun.cfg ] &&
    [ ! -L /storage/.config/retrorun/retrorun.cfg ]; then
   /usr/lib/retrorun-os/merge-core-defaults /usr/config/retrorun/retrorun.cfg /storage/.config/retrorun/retrorun.cfg
+fi
+# RG353 is the image family. RetroRun FE needs the exact board model.
+runtime_config=/storage/.config/retrorun/retrorun.cfg
+if [ -r /proc/device-tree/model ] && [ -f "$runtime_config" ] && [ ! -L "$runtime_config" ]; then
+  case "$(tr -d '\000' < /proc/device-tree/model)" in
+    "Anbernic RG353M") runtime_model=RG353M ;;
+    "Anbernic RG353P") runtime_model=RG353P ;;
+    "Anbernic RG353V") runtime_model=RG353V ;;
+    *) runtime_model= ;;
+  esac
+  if [ -n "$runtime_model" ] &&
+     grep -Eq '^retrorun_device_name = RG353([MPV])?$' "$runtime_config" &&
+     ! grep -Fxq "retrorun_device_name = $runtime_model" "$runtime_config"; then
+    staged=$(mktemp "$runtime_config.model.XXXXXX")
+    if ! sed -E "s/^retrorun_device_name = RG353([MPV])?$/retrorun_device_name = $runtime_model/" "$runtime_config" > "$staged" ||
+       ! mv -f "$staged" "$runtime_config"; then
+      rm -f "$staged"
+      exit 1
+    fi
+  fi
 fi
 # Extend only known factory defaults, preserving custom profiles and core paths.
 if [ ! -e /storage/.config/retrorun-launcher/.system-profiles-v5 ] &&
@@ -77,6 +110,12 @@ if [ -e /storage/.retrorun-storage-layout ] || [ -e /storage/.please_resize_me ]
   done
 else
   mkdir -p /storage/bios /storage/saves /storage/screenshots
+  # The RK3566 SD previews mount GAMES directly without the storage-layout marker.
+  if grep -Eq '^target=(RG353|RG503)$' /usr/share/retrorun-os/image-info &&
+     awk '$2 == "/storage/roms" && $4 ~ /(^|,)rw(,|$)/ { found=1 } END { exit !found }' /proc/mounts &&
+     [ ! -e /storage/roms/update ] && [ ! -L /storage/roms/update ]; then
+    mkdir -p /storage/roms/update
+  fi
 fi
 set --
 while IFS= read -r system; do

@@ -1,0 +1,209 @@
+name: Firmware release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Firmware version (for example 1.0.0-rc.2)
+        type: string
+        required: true
+      device:
+        description: Firmware target
+        type: choice
+        options: [all, RG351P, RG351V, RG351MP, RG353, RG503, RG552, RGARCD]
+        default: all
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: firmware-${{ github.ref }}
+jobs:
+  build:
+    runs-on: ${{ fromJSON(github.event.repository.private && '["self-hosted","linux","ARM64","retrorun-build"]' || '["ubuntu-24.04-arm"]') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        device: ${{ fromJSON((inputs.device && inputs.device != 'all') && format('["{0}"]', inputs.device) || '["RG351P","RG351V","RG351MP","RG353","RG503","RG552","RGARCD"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools on GitHub runner
+        if: ${{ !github.event.repository.private }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential bc bison flex gawk gettext gperf \
+            libncurses-dev libssl-dev rsync cpio xz-utils zip unzip zstd \
+            autoconf automake libtool pkg-config nasm texinfo help2man patchutils patchelf \
+            device-tree-compiler dos2unix dosfstools e2fsprogs exfatprogs fdisk mtools parted squashfs-tools uuid-runtime \
+            default-jre golang-go libjson-perl libparse-yapp-perl libxml-parser-perl lzop python-is-python3 \
+            qemu-user-binfmt wget xfonts-utils xsltproc
+      - name: Prepare x86-64 runtime for legacy Rockchip tools
+        if: ${{ !github.event.repository.private && startsWith(matrix.device, 'RG351') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          runtime="$RUNNER_TEMP/rockchip-amd64"
+          mkdir -p "$runtime"/{lists,packages,sysroot}
+          cat > "$runtime/sources.list" <<'EOF'
+          deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu noble main
+          deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu noble-updates main
+          deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://security.ubuntu.com/ubuntu noble-security main
+          EOF
+          apt_options=(
+            -o "Dir::Etc::sourcelist=$runtime/sources.list"
+            -o Dir::Etc::sourceparts=-
+            -o "Dir::State::lists=$runtime/lists"
+            -o APT::Architecture=amd64
+          )
+          apt-get "${apt_options[@]}" update
+          cd "$runtime/packages"
+          apt-get "${apt_options[@]}" download libc6:amd64 libgcc-s1:amd64 libstdc++6:amd64 zlib1g:amd64
+          for package in ./*.deb; do
+            dpkg-deb -x "$package" "$runtime/sysroot"
+          done
+          # Ubuntu Noble packages use merged /usr paths.
+          [[ -e "$runtime/sysroot/lib" ]] || ln -s usr/lib "$runtime/sysroot/lib"
+          mkdir -p "$runtime/sysroot/lib64"
+          ln -sfn ../usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2 \
+            "$runtime/sysroot/lib64/ld-linux-x86-64.so.2"
+          qemu-x86_64 -L "$runtime/sysroot" "$runtime/sysroot/usr/lib/x86_64-linux-gnu/libc.so.6"
+          printf 'QEMU_LD_PREFIX=%s\n' "$runtime/sysroot" >> "$GITHUB_ENV"
+      - name: Check Samba host parser
+        run: perl -e 'use Parse::Yapp::Driver 1.05;'
+      - name: Select toolchain family
+        id: sdk
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          set -euo pipefail
+          case "$DEVICE" in
+            RG351P|RG351V|RG351MP) family=RK3326 ;;
+            RG353|RG503|RGARCD) family=RK3566 ;;
+            RG552) family=RK3399 ;;
+            *) echo "Unexpected firmware device: $DEVICE" >&2; exit 1 ;;
+          esac
+          printf 'family=%s\npath=build.RetroRunOS-%s.aarch64\n' "$family" "$family" >> "$GITHUB_OUTPUT"
+      - name: Restore base toolchain
+        id: sdk-cache
+        if: ${{ !github.event.repository.private }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ steps.sdk.outputs.path }}
+          key: sdk-v1-ubuntu-24.04-arm-${{ steps.sdk.outputs.family }}-${{ hashFiles('Makefile', 'config/**', 'scripts/**', 'packages/devel/**', 'packages/lang/**', 'packages/virtual/toolchain/**', 'projects/Rockchip/options', 'projects/Rockchip/devices/RK*/options', 'distributions/RetroRunOS/options', 'distributions/RetroRunOS/device-options') }}
+      - name: Restore downloaded sources
+        id: source-cache
+        if: ${{ !github.event.repository.private }}
+        uses: actions/cache/restore@v4
+        with:
+          path: sources
+          key: sources-v1-${{ matrix.device }}-${{ hashFiles('packages/**/package.mk', 'projects/**/package.mk', 'distributions/**/package.mk') }}
+          restore-keys: |
+            sources-v1-${{ matrix.device }}-
+      - name: Build base toolchain
+        env:
+          FAMILY: ${{ steps.sdk.outputs.family }}
+          SDK_PATH: ${{ steps.sdk.outputs.path }}
+          RETRORUN_OS_SDK: ${{ github.event.repository.private && vars.RETRORUN_OS_SDK || '' }}
+          RETRORUN_OS_SOURCE_CACHE: ${{ github.event.repository.private && vars.RETRORUN_OS_SOURCE_CACHE || '' }}
+        run: |
+          set -euo pipefail
+          compiler="$SDK_PATH/toolchain/bin/aarch64-libreelec-linux-gnueabi-g++"
+          if [[ ! -x "$compiler" ]]; then
+            make "toolchain-$FAMILY"
+          fi
+          "$compiler" --version
+      - name: Save finished base toolchain
+        if: ${{ !github.event.repository.private && steps.sdk-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ steps.sdk.outputs.path }}
+          key: ${{ steps.sdk-cache.outputs.cache-primary-key }}
+      - name: Restore target compiler cache
+        id: compiler-cache
+        if: ${{ !github.event.repository.private }}
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/retrorun-ccache
+          key: ccache-v1-ubuntu-24.04-arm-${{ matrix.device }}-${{ github.sha }}
+          restore-keys: |
+            ccache-v1-ubuntu-24.04-arm-${{ matrix.device }}-
+      - name: Build and verify firmware
+        env:
+          REQUESTED_VERSION: ${{ inputs.version || github.ref_name }}
+          DEVICE: ${{ matrix.device }}
+          RETRORUN_OS_SDK: ${{ github.event.repository.private && vars.RETRORUN_OS_SDK || '' }}
+          RETRORUN_OS_SOURCE_CACHE: ${{ github.event.repository.private && vars.RETRORUN_OS_SOURCE_CACHE || '' }}
+        run: |
+          set -euo pipefail
+          export CUSTOM_VERSION="${REQUESTED_VERSION#v}"
+          [[ "$CUSTOM_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]
+          export LIBREELEC_VERSION="$CUSTOM_VERSION" OS_VERSION=1.0 ADDON_VERSION=1.0
+          if [[ "${{ github.event.repository.private }}" != true ]]; then
+            export MTOOLS_BIN_DIR=/usr/bin
+            "$MTOOLS_BIN_DIR/mcopy" -V
+            export CCACHE_DIR="$RUNNER_TEMP/retrorun-ccache"
+            export CCACHE_CACHE_SIZE=1G CCACHE_MAXSIZE=1G
+          fi
+          export CUSTOM_GIT_HASH="$(git rev-parse HEAD)"
+          report="$RUNNER_TEMP/verify-$DEVICE"
+          mkdir -p "$report"
+          python3 tools/retrorun-release-source-manifest.py "$report/source-manifest.json"
+          ./tools/build-retrorun-os.sh --device "$DEVICE"
+          artifact="RetroRunOS-$DEVICE.aarch64-$CUSTOM_VERSION"
+          mkdir -p release
+          gzip -t "target/$artifact.img.gz"
+          case "$DEVICE" in
+            RG351P|RG351V|RG351MP)
+              python3 tools/verify-retrorun-rg351p-image.py --device "$DEVICE" --repo "$PWD" --report "$report" --image "target/$artifact.img.gz"
+              ;;
+            *)
+              python3 tools/verify-retrorun-sd-image.py --device "$DEVICE" --report "$report" --image "target/$artifact.img.gz" --tar "target/$artifact.tar"
+              ;;
+          esac
+          mv "target/$artifact.img.gz" "target/$artifact.tar" release/
+      - name: Save reusable compiler results
+        if: ${{ !cancelled() && !github.event.repository.private && steps.compiler-cache.outputs.cache-primary-key != '' && steps.compiler-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/retrorun-ccache
+          key: ${{ steps.compiler-cache.outputs.cache-primary-key }}
+      - name: Report disk space on failure
+        if: ${{ failure() }}
+        run: df -h "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
+      - name: Save sources even if firmware verification fails
+        if: ${{ !cancelled() && !github.event.repository.private && steps.source-cache.outputs.cache-primary-key != '' && steps.source-cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: sources
+          key: ${{ steps.source-cache.outputs.cache-primary-key }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.device }}
+          path: release/*
+          if-no-files-found: error
+  release:
+    if: github.event_name == 'push' || inputs.device == 'all'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: firmware-*
+          merge-multiple: true
+          path: release
+      - name: Create draft with verified assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_VERSION: ${{ inputs.version || github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${REQUESTED_VERSION#v}"
+          python3 tools/create-retrorun-ota-manifest.py "$version" release
+          (cd release && sha256sum -- *.img.gz *.tar ota-manifest.json > SHA256SUMS)
+          args=()
+          [[ "$version" != *-rc.* ]] || args+=(--prerelease)
+          gh release create "v$version" release/* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+            --title "RetroRunOS $version" --notes "Firmware build $GITHUB_SHA." "${args[@]}"

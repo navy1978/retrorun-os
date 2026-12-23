@@ -2,6 +2,11 @@
 # Copyright (C) 2017-present Team LibreELEC (https://libreelec.tv)
 
 PKG_RKBIN="$(get_build_dir rkbin)"
+rkbin_runner=()
+if [ "$(uname -m)" = aarch64 ]; then
+  command -v qemu-x86_64 >/dev/null || die "qemu-x86_64 is required to run the Rockchip bootloader tools"
+  rkbin_runner=(qemu-x86_64)
+fi
 
 if [ $DEVICE = "RG552" ]; then
   PKG_SOC="rk3399"
@@ -18,14 +23,15 @@ fi
 PKG_LOAD_ADDR="0x00200000"
 
 if [ -n "$PKG_DATAFILE" -a -n "$PKG_LOADER" ]; then
-  tools/mkimage -n $PKG_SOC -T rksd -d "$PKG_DATAFILE" idbloader.img
-  cat "$PKG_LOADER" >> idbloader.img
-  cp -av idbloader.img $INSTALL/usr/share/bootloader
+  tools/mkimage -n "$PKG_SOC" -T rksd -d "$PKG_DATAFILE" idbloader.img || die "Failed to create idbloader.img for ${DEVICE}"
+  cat "$PKG_LOADER" >> idbloader.img || die "Failed to append the Rockchip miniloader for ${DEVICE}"
+  cp -av idbloader.img "$INSTALL/usr/share/bootloader" || die "Failed to install idbloader.img for ${DEVICE}"
 fi
 
 if [ -n "$PKG_LOAD_ADDR" ]; then
-  $PKG_RKBIN/tools/loaderimage --pack --uboot u-boot-dtb.bin uboot.img $PKG_LOAD_ADDR
-  cp -av uboot.img $INSTALL/usr/share/bootloader
+  "${rkbin_runner[@]}" "$PKG_RKBIN/tools/loaderimage" --pack --uboot u-boot-dtb.bin uboot.img "$PKG_LOAD_ADDR" || die "loaderimage failed for ${DEVICE}"
+  [ -s uboot.img ] || die "loaderimage produced no uboot.img for ${DEVICE}"
+  cp -av uboot.img "$INSTALL/usr/share/bootloader" || die "Failed to install uboot.img for ${DEVICE}"
 fi
 
 cat >$INSTALL/usr/share/bootloader/boot.ini <<EOF
@@ -62,6 +68,8 @@ if test \${hwrev} = 'xu10'; then
   sysboot mmc 1:1 any \${scriptaddr} /extlinux/rk3326-xu10-linux.dtb.conf
 elif test \${hwrev} = 'd007'; then
   sysboot mmc 1:1 any \${scriptaddr} /extlinux/rk3326-d007-linux.dtb.conf
+elif test \${hwrev} = 'rg35'; then
+  sysboot mmc 1:1 any \${scriptaddr} /extlinux/rk3326-rg35-linux.dtb.conf
 else
   sysboot mmc 1:1 any \${scriptaddr} /extlinux/rk3326-rg351mp-linux.dtb.conf
 fi
@@ -84,8 +92,9 @@ SEC=0
 [OUTPUT]
 PATH=trust.img
 EOF
-  $PKG_RKBIN/tools/trust_merger --verbose trust.ini
-  cp -av trust.img $INSTALL/usr/share/bootloader
+  "${rkbin_runner[@]}" "$PKG_RKBIN/tools/trust_merger" --verbose trust.ini || die "trust_merger failed for ${DEVICE}"
+  [ -s trust.img ] || die "trust_merger produced no trust.img for ${DEVICE}"
+  cp -av trust.img "$INSTALL/usr/share/bootloader" || die "Failed to install trust.img for ${DEVICE}"
 fi
 
 LE_TMP=$(mktemp -d)
