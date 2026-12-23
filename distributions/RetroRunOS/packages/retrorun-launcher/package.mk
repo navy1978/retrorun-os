@@ -25,6 +25,17 @@ makeinstall_target() {
   mkdir -p "${INSTALL}/usr/bin"
   cp retrorun-launcher retrorun-launcher-session retrorun-module-probe "${INSTALL}/usr/bin/"
   mkdir -p "${INSTALL}/usr/share/retrorun-launcher/themes"
+  python3 - "${PKG_BUILD}/SOURCE-MANIFEST.json" "${INSTALL}/usr/share/retrorun-launcher" <<'PYTHON' || return 1
+import json
+from pathlib import Path
+import sys
+
+manifest = json.loads(Path(sys.argv[1]).read_text())
+destination = Path(sys.argv[2])
+(destination / "source-commit").write_text(manifest["base_commit"] + "\n")
+if manifest.get("branch"):
+    (destination / "source-branch").write_text(manifest["branch"] + "\n")
+PYTHON
   {
     printf '# RetroRun OS %s\n' "${LIBREELEC_VERSION}"
     printf '%s\n' 'Developer: navy1978' 'Based on AmberELEC.' ''

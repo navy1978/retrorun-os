@@ -25,7 +25,7 @@ jobs:
       matrix:
         device: ${{ fromJSON((inputs.device && inputs.device != 'all') && format('["{0}"]', inputs.device) || '["RG351P","RG351V","RG351MP","RG353","RG503","RG552","RGARCD"]') }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install build tools on GitHub runner
         if: ${{ !github.event.repository.private }}
         run: |
@@ -85,14 +85,14 @@ jobs:
       - name: Restore base toolchain
         id: sdk-cache
         if: ${{ !github.event.repository.private }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: ${{ steps.sdk.outputs.path }}
           key: sdk-v1-ubuntu-24.04-arm-${{ steps.sdk.outputs.family }}-${{ hashFiles('Makefile', 'config/**', 'scripts/**', 'packages/devel/**', 'packages/lang/**', 'packages/virtual/toolchain/**', 'projects/Rockchip/options', 'projects/Rockchip/devices/RK*/options', 'distributions/RetroRunOS/options', 'distributions/RetroRunOS/device-options') }}
       - name: Restore downloaded sources
         id: source-cache
         if: ${{ !github.event.repository.private }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: sources
           key: sources-v1-${{ matrix.device }}-${{ hashFiles('packages/**/package.mk', 'projects/**/package.mk', 'distributions/**/package.mk') }}
@@ -112,15 +112,19 @@ jobs:
           fi
           "$compiler" --version
       - name: Save finished base toolchain
-        if: ${{ !github.event.repository.private && steps.sdk-cache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@v4
+        # Matrix jobs in the same family restore the same SDK key. Elect one writer.
+        if: >-
+          ${{ !github.event.repository.private && steps.sdk-cache.outputs.cache-hit != 'true'
+              && ((inputs.device && inputs.device != 'all')
+                  || matrix.device == 'RG351MP' || matrix.device == 'RG353' || matrix.device == 'RG552') }}
+        uses: actions/cache/save@v5
         with:
           path: ${{ steps.sdk.outputs.path }}
           key: ${{ steps.sdk-cache.outputs.cache-primary-key }}
       - name: Restore target compiler cache
         id: compiler-cache
         if: ${{ !github.event.repository.private }}
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: ${{ runner.temp }}/retrorun-ccache
           key: ccache-v1-ubuntu-24.04-arm-${{ matrix.device }}-${{ github.sha }}
@@ -129,6 +133,7 @@ jobs:
       - name: Build and verify firmware
         env:
           REQUESTED_VERSION: ${{ inputs.version || github.ref_name }}
+          CUSTOM_GIT_BRANCH: ${{ github.ref_type == 'branch' && github.ref_name || '' }}
           DEVICE: ${{ matrix.device }}
           RETRORUN_OS_SDK: ${{ github.event.repository.private && vars.RETRORUN_OS_SDK || '' }}
           RETRORUN_OS_SOURCE_CACHE: ${{ github.event.repository.private && vars.RETRORUN_OS_SOURCE_CACHE || '' }}
@@ -162,7 +167,7 @@ jobs:
           mv "target/$artifact.img.gz" "target/$artifact.tar" release/
       - name: Save reusable compiler results
         if: ${{ !cancelled() && !github.event.repository.private && steps.compiler-cache.outputs.cache-primary-key != '' && steps.compiler-cache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: ${{ runner.temp }}/retrorun-ccache
           key: ${{ steps.compiler-cache.outputs.cache-primary-key }}
@@ -171,24 +176,24 @@ jobs:
         run: df -h "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
       - name: Save sources even if firmware verification fails
         if: ${{ !cancelled() && !github.event.repository.private && steps.source-cache.outputs.cache-primary-key != '' && steps.source-cache.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: sources
           key: ${{ steps.source-cache.outputs.cache-primary-key }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: firmware-${{ matrix.device }}
           path: release/*
           if-no-files-found: error
   release:
-    if: github.event_name == 'push' || inputs.device == 'all'
+    if: github.event_name == 'push' || inputs.device == 'all' || contains(inputs.version, '-rc.')
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v7
         with:
           pattern: firmware-*
           merge-multiple: true
@@ -197,13 +202,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REQUESTED_VERSION: ${{ inputs.version || github.ref_name }}
+          REQUESTED_DEVICE: ${{ inputs.device || 'all' }}
         run: |
           set -euo pipefail
           version="${REQUESTED_VERSION#v}"
-          python3 tools/create-retrorun-ota-manifest.py "$version" release
+          manifest_args=()
+          release_args=()
+          if [[ "$version" == *-rc.* ]]; then
+            release_args+=(--prerelease --latest=false)
+            if [[ "$REQUESTED_DEVICE" != all ]]; then
+              manifest_args+=(--device "$REQUESTED_DEVICE")
+            fi
+          fi
+          python3 tools/create-retrorun-ota-manifest.py "$version" release "${manifest_args[@]}"
           (cd release && sha256sum -- *.img.gz *.tar ota-manifest.json > SHA256SUMS)
-          args=()
-          [[ "$version" != *-rc.* ]] || args+=(--prerelease)
           gh release create "v$version" release/* \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
-            --title "RetroRunOS $version" --notes "Firmware build $GITHUB_SHA." "${args[@]}"
+            --title "RetroRunOS $version" --notes "Firmware build $GITHUB_SHA." "${release_args[@]}"
