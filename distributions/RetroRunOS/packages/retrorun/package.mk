@@ -1,9 +1,9 @@
 PKG_NAME="retrorun"
-PKG_VERSION="8aea716d4c6f3299e2f5362a271b833fd6f75fd2"
+PKG_VERSION="d393909867878193bfd1a93318d3abb77fdd2f62"
 PKG_LICENSE="GPLv2"
 PKG_SITE="https://github.com/navy1978/retrorun"
 PKG_URL="${PKG_SITE}.git"
-PKG_GIT_CLONE_BRANCH="fix/n64-threaded-input"
+PKG_GIT_CLONE_BRANCH="cleanup/firmware-assets"
 PKG_DEPENDS_TARGET="toolchain SDL2 libpng curl zlib libdrm libevdev librga openal-soft ${OPENGLES}"
 PKG_TOOLCHAIN="manual"
 # The pinned branch includes managed settings, loading UI, effects and shutdown.
@@ -36,9 +36,5 @@ makeinstall_target() {
   mkdir -p "${INSTALL}/usr/share/retrorun-os"
   runtime_version="$(sed -n 's/^std::string release = "\([^"]*\)";.*/\1/p' "${PKG_BUILD}/src/globals.cpp")"
   [ -n "${runtime_version}" ] || runtime_version="unknown"
-  runtime_version+=" · ${PKG_VERSION:0:7}"
-  if [ -n "${PKG_GIT_CLONE_BRANCH}" ]; then
-    runtime_version+=" (${PKG_GIT_CLONE_BRANCH})"
-  fi
-  printf '%s\n' "${runtime_version}" > "${INSTALL}/usr/share/retrorun-os/retrorun-version"
+  printf '%s (%s, GO2 default + SDL2, OSD themes)\n' "${runtime_version}" "${PKG_VERSION:0:7}" > "${INSTALL}/usr/share/retrorun-os/retrorun-version"
 }
