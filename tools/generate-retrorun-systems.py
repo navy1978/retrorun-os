@@ -27,20 +27,25 @@ def system_names(path):
 
 
 def write_factory_config(path, device):
-    if device != 'RGARCD':
+    if device not in {'RGARCD', 'RG351MP'}:
         sys.stdout.buffer.write(path.read_bytes())
         return
 
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
     config = ET.parse(path, parser=parser)
-    dreamcast, = (system for system in config.getroot().findall('system')
-                  if system.findtext('name') == 'dreamcast')
-    runtime = dreamcast.find('retrorun')
-    default = runtime.find('core')
-    flycast, = (core for core in runtime.findall('cores/core')
-                if core.text == 'flycast_libretro.so')
-    default.text, flycast.text = flycast.text, default.text
-    default.attrib, flycast.attrib = flycast.attrib, default.attrib
+    if device == 'RG351MP':
+        psp, = (system for system in config.getroot().findall('system')
+                if system.findtext('name') == 'psp')
+        psp.find('retrorun/executable').text = '/usr/bin/retrorun-psp'
+    else:
+        dreamcast, = (system for system in config.getroot().findall('system')
+                      if system.findtext('name') == 'dreamcast')
+        runtime = dreamcast.find('retrorun')
+        default = runtime.find('core')
+        flycast, = (core for core in runtime.findall('cores/core')
+                    if core.text == 'flycast_libretro.so')
+        default.text, flycast.text = flycast.text, default.text
+        default.attrib, flycast.attrib = flycast.attrib, default.attrib
     config.write(sys.stdout.buffer, encoding='utf-8', xml_declaration=True)
 
 

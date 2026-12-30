@@ -5,6 +5,9 @@ PKG_TOOLCHAIN="manual"
 # Kernel exFAT support is built in. Prepare the small native format/check tools
 # without enabling the inherited EXFAT option's second, overlapping tool suite.
 PKG_DEPENDS_TARGET="toolchain Python3 avahi samba mpv rclone retrorun-portmaster retrorun retrorun-launcher retrorun-arcade-check retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ntfs-3g_ntfsprogs ${RETRORUN_CORES}"
+if [ "${DEVICE}" = RG351MP ]; then
+  PKG_DEPENDS_TARGET+=" ppsspp-standalone"
+fi
 PKG_LONGDESC="Minimal RetroRun OS configuration and boot integration"
 PKG_NEED_UNPACK="${PKG_DIR}/sources ${DISTRO_DIR}/${DISTRO}/cores-base.conf ${DISTRO_DIR}/${DISTRO}/options ${DISTRO_DIR}/${DISTRO}/device-options ${ROOT}/tools/generate-retrorun-systems.py ${ROOT}/tools/prepare-retrorun-core-options.py ${ROOT}/tools/prepare-retrorun-core-defaults.py ${ROOT}/packages/games/tools/retrorun/retrorun.cfg ${DISTRO_DIR}/${DISTRO}/packages/retrorun-core-manager/catalogs"
 configure_target() { :; }
@@ -20,6 +23,10 @@ makeinstall_target() {
     done
     sha256sum es_systems.cfg | cut -d ' ' -f 1 \
       > "${INSTALL}/usr/share/retrorun-os/previous-dreamcast-default.sha256"
+  fi
+  if [ "${DEVICE}" = RG351MP ]; then
+    sha256sum es_systems.cfg | cut -d ' ' -f 1 \
+      > "${INSTALL}/usr/share/retrorun-os/previous-psp-default.sha256"
   fi
   case "${DEVICE}" in
     RG353|RG503|RG552|RGARCD)

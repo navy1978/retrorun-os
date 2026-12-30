@@ -17,7 +17,7 @@ class ArcFactoryCoreTests(unittest.TestCase):
         ])
 
     def test_only_arc_d_prefers_standard_flycast(self):
-        for device in ('RG351P', 'RG351MP', 'RG351V', 'RG353', 'RG503', 'RG552'):
+        for device in ('RG351P', 'RG351V', 'RG353', 'RG503', 'RG552'):
             with self.subTest(device=device):
                 self.assertEqual(self.factory_bytes(device), FACTORY.read_bytes())
 
@@ -34,3 +34,12 @@ class ArcFactoryCoreTests(unittest.TestCase):
                              ['flycast2022_libretro.so', 'flycast2021_libretro.so'])
             self.assertEqual(runtime.findtext('legacySaveCore'),
                              before.findtext('retrorun/legacySaveCore'))
+
+    def test_mp_uses_ppsspp_dispatcher_and_keeps_libretro_core(self):
+        original = ET.parse(FACTORY).getroot()
+        mp = ET.fromstring(self.factory_bytes('RG351MP'))
+        for before, after in zip(original, mp, strict=True):
+            if before.findtext('name') == 'psp':
+                self.assertEqual(after.findtext('retrorun/executable'), '/usr/bin/retrorun-psp')
+                after.find('retrorun/executable').text = before.findtext('retrorun/executable')
+            self.assertEqual(ET.tostring(before), ET.tostring(after))

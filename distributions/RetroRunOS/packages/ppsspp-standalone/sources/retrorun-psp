@@ -1,0 +1,78 @@
+#!/bin/sh
+set -eu
+
+emulator=${RETRORUN_PSP_EMULATOR:-}
+if [ -z "$emulator" ] && [ -f /storage/.config/ppsspp-emulator ]; then
+    emulator=$(cat /storage/.config/ppsspp-emulator)
+fi
+emulator=${emulator:-standalone}
+
+# A state selected by the library belongs to the libretro core.
+previous=
+rom=
+for argument do
+    case "$argument" in --resume-slot|--resume-slot=*) emulator=libretro ;; esac
+    previous=$rom
+    rom=$argument
+done
+
+case "$emulator" in
+    libretro) exec /usr/bin/retrorun "$@" ;;
+    standalone|gles) ;;
+    *) echo "Invalid PSP emulator: $emulator" >&2; exit 64 ;;
+esac
+if [ "$#" -lt 2 ] || [ ! -f "$previous" ] || [ ! -f "$rom" ]; then
+    echo "Expected a PSP core and a readable game path." >&2
+    exit 67
+fi
+
+root=/usr/lib/ppsspp-standalone
+cd "$root"
+export XDG_CONFIG_HOME=/storage/saves/psp/standalone
+settings="$XDG_CONFIG_HOME/ppsspp/PSP/SYSTEM"
+mkdir -p "$settings"
+if [ ! -f "$settings/controls.ini" ]; then
+    {
+        cat controls.default.ini
+        printf 'Exit App = 10-196:10-197\n'
+    } > "$settings/controls.ini"
+fi
+if [ ! -f "$settings/ppsspp.ini" ]; then
+    cat > "$settings/ppsspp.ini" <<'INI'
+[Graphics]
+InternalResolution = 1
+FrameSkip = 0
+AutoFrameSkip = False
+GeThread = True
+[Sound]
+ExtraAudioBuffering = True
+AudioBufferSize = 1024
+INI
+fi
+
+export SDL_VIDEO_DRIVER=sdl2 SDL_VIDEODRIVER=kmsdrm SDL3SHIM_HIDE_CURSOR=1
+export SDL_GAMECONTROLLERCONFIG_FILE=/storage/.config/SDL-GameControllerDB/gamecontrollerdb.txt
+export LD_LIBRARY_PATH="$root/libs.aarch64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+
+launch_vulkan() (
+    export PPSSPP_VULKAN_LIBRARY="$root/libs.aarch64.vulkan-loader/libvulkan.so.1"
+    export LD_LIBRARY_PATH="$root/libs.aarch64.vulkan-loader:$LD_LIBRARY_PATH"
+    export VK_DRIVER_FILES="$root/malisx2/malisx2_icd.json"
+    export VK_ICD_FILENAMES="$VK_DRIVER_FILES"
+    export VK_LOADER_LAYERS_DISABLE='~implicit~'
+    ./vkprobe.aarch64 --display || exit 70
+    export PPSSPP_VULKAN_CHECKED=1 SDL3SHIM_VULKAN=display
+    exec ./ppsspp.aarch64 --graphics=vulkan "$rom"
+)
+
+if [ "$emulator" = standalone ] && [ -c /dev/mali0 ]; then
+    start=$(date +%s)
+    result=0
+    launch_vulkan || result=$?
+    case "$result" in 0|130|137|143) exit "$result" ;; esac
+    if [ "$(( $(date +%s) - start ))" -ge 20 ]; then
+        exit "$result"
+    fi
+    echo "Vulkan startup failed, retrying PSP in GLES." >&2
+fi
+exec ./ppsspp.aarch64 --graphics=gles "$rom"

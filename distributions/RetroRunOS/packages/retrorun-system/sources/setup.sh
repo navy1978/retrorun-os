@@ -17,10 +17,13 @@ for name in retrorun-launcher retrorun retrorun-os SDL-GameControllerDB; do
     [ -e "/storage/.config/$name/${file##*/}" ] || cp "$file" "/storage/.config/$name/"
   done
 done
-# ARC-D previews can have the previous factory file in persistent storage.
+# A firmware update may change the factory emulator for a device.
 # Replace an exact factory copy and preserve edited system configurations.
 systems_config=/storage/.config/retrorun-launcher/es_systems.cfg
 previous_default=/usr/share/retrorun-os/previous-dreamcast-default.sha256
+if [ ! -f "$previous_default" ]; then
+  previous_default=/usr/share/retrorun-os/previous-psp-default.sha256
+fi
 if [ -f "$previous_default" ] && [ -f "$systems_config" ] && [ ! -L "$systems_config" ] &&
    [ "$(sha256sum "$systems_config" | cut -d ' ' -f 1)" = "$(cat "$previous_default")" ]; then
   staged=$(mktemp "$systems_config.factory.XXXXXX")

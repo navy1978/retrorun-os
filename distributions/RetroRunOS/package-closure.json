@@ -1331,6 +1331,17 @@
       "target": "toolchain SDL2 libzip zstd",
       "unpack": ""
     },
+    "ppsspp-standalone": {
+      "bootstrap": "",
+      "hierarchy": "local",
+      "host": "",
+      "init": "",
+      "name": "ppsspp-standalone",
+      "section": "",
+      "source": "distributions/RetroRunOS/packages/ppsspp-standalone",
+      "target": "toolchain SDL2 libmali",
+      "unpack": ""
+    },
     "procps-ng": {
       "bootstrap": "",
       "hierarchy": "global",
@@ -1493,7 +1504,7 @@
       "name": "retrorun-system",
       "section": "",
       "source": "distributions/RetroRunOS/packages/retrorun-system",
-      "target": "toolchain mpv rclone retrorun retrorun-launcher retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ntfs-3g_ntfsprogs gambatte snes9x2010 mgba pcsx_rearmed genesis-plus-gx picodrive stella fceumm flycast flycast2021 flycast2022 yabasanshiro parallel-n64 mupen64plus-rearmed mupen64plus-next ppsspp virtualjaguar dosbox-pure beetle-vb mame2003-plus fbneo neocd_libretro beetle-ngp",
+      "target": "toolchain mpv rclone retrorun retrorun-launcher retrorun-scraper retrorun-core-manager retrorun-library-service retrorun-system-service retrorun-device retrorun-storage exfat ntfs-3g_ntfsprogs gambatte snes9x2010 mgba pcsx_rearmed genesis-plus-gx picodrive stella fceumm flycast flycast2021 flycast2022 yabasanshiro parallel-n64 mupen64plus-rearmed mupen64plus-next ppsspp virtualjaguar dosbox-pure beetle-vb mame2003-plus fbneo neocd_libretro beetle-ngp ppsspp-standalone",
       "unpack": ""
     },
     "retrorun-system-service": {

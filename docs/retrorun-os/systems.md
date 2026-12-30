@@ -38,6 +38,18 @@ core's requirements for supported formats and BIOS files; a filename extension
 alone does not establish compatibility. ROMs, proprietary BIOS files and keys
 are not included. Keep each core's upstream licensing and attribution.
 
+### PSP on RG351MP
+
+The factory profile starts PPSSPP 2.0.2 standalone. It uses direct Vulkan
+through the bundled MaliSX2 driver and falls back to GLES if Vulkan fails
+during startup. Press Select+Start during play to exit. Standalone saves
+are under `/storage/saves/psp/standalone/ppsspp/PSP`.
+
+To switch the PSP profile to the libretro core, write `libretro` in
+`/storage/.config/ppsspp-emulator`. Write `standalone` to restore automatic
+Vulkan selection or `gles` to use standalone GLES. A selected libretro
+save state always opens in its original core.
+
 Use the [release checklist](release-validation.md) to record actual hardware
 results. Experimental branches and historical alpha results do not certify the
 current image.
