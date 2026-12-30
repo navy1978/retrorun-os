@@ -38,6 +38,12 @@ core's requirements for supported formats and BIOS files; a filename extension
 alone does not establish compatibility. ROMs, proprietary BIOS files and keys
 are not included. Keep each core's upstream licensing and attribution.
 
+### Dreamcast on RG351MP
+
+Flycast, Flycast 2021 and Flycast 2022 LE start in OpenGL. In the in-game
+Video menu, select Vulkan under **Renderer (restart)** and relaunch the
+game. Choose OpenGL in the same menu to switch back.
+
 ### PSP on RG351MP
 
 The factory profile starts PPSSPP 2.0.2 standalone. It uses direct Vulkan

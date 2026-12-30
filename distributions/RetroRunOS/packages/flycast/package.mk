@@ -7,6 +7,9 @@ PKG_CMAKE_OPTS_TARGET="-DCMAKE_BUILD_TYPE=Release \
   -DUSE_VULKAN=OFF -DUSE_OPENMP=OFF -DUSE_LUA=OFF -DUSE_BREAKPAD=OFF \
   -DUSE_HOST_LIBZIP=ON -DENABLE_CTEST=OFF -DBUILD_TESTING=OFF"
 pre_configure_target() {
+  if [ "${DEVICE}" = RG351MP ]; then
+    PKG_CMAKE_OPTS_TARGET+=" -DUSE_VULKAN=ON"
+  fi
   sed -i 's/"reicast"/"flycast"/g' "${PKG_BUILD}/shell/libretro/libretro_core_option_defines.h"
   sed -i 's/RETRO_PIXEL_FORMAT_XRGB8888/RETRO_PIXEL_FORMAT_RGB565/g' "${PKG_BUILD}/shell/libretro/libretro.cpp"
 }

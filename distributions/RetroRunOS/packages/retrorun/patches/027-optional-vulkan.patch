@@ -1,0 +1,1893 @@
+diff --git a/build/gmake/Makefile b/build/gmake/Makefile
+index a035a37..c62b1ac 100755
+--- a/build/gmake/Makefile
++++ b/build/gmake/Makefile
+@@ -35,6 +35,11 @@ else
+   HYBRID_LIBS =
+ endif
+ 
++ifeq ($(VULKAN),1)
++  BUILD_SUFFIX := $(BUILD_SUFFIX)-vulkan
++  DEFINES += -DRR_VULKAN $(VULKAN_CFLAGS)
++endif
++
+ ifeq ($(config),debug)
+   OBJDIR     = obj/Debug$(BUILD_SUFFIX)
+   TARGETDIR  = ../..
+@@ -157,6 +162,9 @@ RCHEEVOS_SOURCES := ../../deps/rcheevos/src/rc_client.c ../../deps/rcheevos/src/
+ 	$(wildcard ../../deps/rcheevos/src/rapi/*.c)
+ RCHEEVOS_OBJECTS := $(patsubst ../../deps/rcheevos/src/%.c,$(OBJDIR)/rcheevos/%.o,$(RCHEEVOS_SOURCES))
+ OBJECTS += $(RCHEEVOS_OBJECTS)
++ifeq ($(VULKAN),1)
++OBJECTS += $(OBJDIR)/video/vulkan-core.o
++endif
+ 
+ .DEFAULT_GOAL := all
+ include ../disc-reader.mk
+diff --git a/build/linux-sdl/Makefile b/build/linux-sdl/Makefile
+index 0b4911b..9767218 100644
+--- a/build/linux-sdl/Makefile
++++ b/build/linux-sdl/Makefile
+@@ -69,6 +69,12 @@ SOURCES := \
+   src/services/network_status.cpp \
+   src/main.cpp
+ 
++ifeq ($(VULKAN),1)
++OBJDIR := $(OBJDIR)-vulkan
++COMMON_FLAGS += -DRR_VULKAN $(VULKAN_CFLAGS)
++SOURCES += src/video/vulkan-core.cpp
++endif
++
+ RCHEEVOS_SOURCES := deps/rcheevos/src/rc_client.c deps/rcheevos/src/rc_compat.c \
+   deps/rcheevos/src/rc_libretro.c deps/rcheevos/src/rc_util.c deps/rcheevos/src/rc_version.c \
+   $(patsubst $(ROOT)/%,%,$(wildcard $(ROOT)/deps/rcheevos/src/rcheevos/*.c)) \
+diff --git a/src/config/config.h b/src/config/config.h
+index e02438b..9ef9ed4 100644
+--- a/src/config/config.h
++++ b/src/config/config.h
+@@ -53,9 +53,10 @@ int configValueInteger(const std::string &setting, int fallback,
+ // Active config file path (set during initConfig)
+ extern std::string activeConfigFile;
+ 
++enum class SDLVideoRenderer { Auto = 0, Software, OpenGL, Vulkan };
++
+ // SDL-specific settings (only relevant on SDL builds)
+ #ifdef RR_PLATFORM_SDL
+-enum class SDLVideoRenderer { Auto = 0, Software, OpenGL, Vulkan };
+ extern SDLVideoRenderer sdlVideoRenderer;
+ extern bool sdlVsync;
+ #endif
+diff --git a/src/core/core_loader.cpp b/src/core/core_loader.cpp
+index 6e7157b..72003f2 100644
+--- a/src/core/core_loader.cpp
++++ b/src/core/core_loader.cpp
+@@ -24,6 +24,8 @@ Copyright (C) 2021-present  navy1978
+ #include "rumble.h"
+ #include "platform.h"
+ 
++#include "video/vulkan-core.h"
++
+ #include <dlfcn.h>
+ #include <cstring>
+ #include <cstdlib>
+@@ -290,6 +292,7 @@ bool core_environment(unsigned cmd, void *data)
+     }
+ 
+     case RETRO_ENVIRONMENT_GET_VFS_INTERFACE:
++        if (vfsCoreLibraryName == "PPSSPP") return false;
+         return rr::vfs::provideForCore(vfsCoreLibraryName.c_str(),
+             static_cast<retro_vfs_interface_info*>(data));
+ 
+@@ -346,16 +349,31 @@ bool core_environment(unsigned cmd, void *data)
+         *(const char **)data = opt_savedir;
+         return true;
+ 
++#ifdef RR_VULKAN
++    case RETRO_ENVIRONMENT_GET_HW_RENDER_INTERFACE:
++    case RETRO_ENVIRONMENT_GET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_SUPPORT:
++    case RETRO_ENVIRONMENT_SET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE:
++        return rr::vulkan::environment(cmd, data);
++#endif
++
+     case RETRO_ENVIRONMENT_GET_PREFERRED_HW_RENDER:
+     {
++#ifdef RR_VULKAN
++        bool preferVulkan = rr::vulkan::requested();
++#ifdef RR_PLATFORM_SDL
++        preferVulkan = sdlVideoRenderer == SDLVideoRenderer::Vulkan ||
++            (sdlVideoRenderer == SDLVideoRenderer::Auto && preferVulkan);
++#endif
++        if (preferVulkan && rr::vulkan::available()) {
++            *static_cast<unsigned*>(data) = RETRO_HW_CONTEXT_VULKAN;
++            return true;
++        }
++#endif
+ #ifdef RR_PLATFORM_SDL
+         unsigned int *preferred = static_cast<unsigned int *>(data);
+         if (sdlVideoRenderer == SDLVideoRenderer::Software) {
+             *preferred = RETRO_HW_CONTEXT_NONE;
+             logger.log(Logger::DEB, "SDL renderer preference: software");
+-        } else if (sdlVideoRenderer == SDLVideoRenderer::Vulkan) {
+-            *preferred = RETRO_HW_CONTEXT_VULKAN;
+-            logger.log(Logger::WARN, "SDL renderer preference: Vulkan (not available in this build)");
+         } else {
+ #ifdef RR_SDL_GLES
+             *preferred = RETRO_HW_CONTEXT_OPENGLES3;
+@@ -376,17 +394,24 @@ bool core_environment(unsigned cmd, void *data)
+ 
+     case RETRO_ENVIRONMENT_SET_HW_RENDER:
+     {
++#ifdef RR_VULKAN
++        if (static_cast<retro_hw_render_callback*>(data)->context_type == RETRO_HW_CONTEXT_VULKAN) {
++#ifdef RR_PLATFORM_SDL
++            if (sdlVideoRenderer == SDLVideoRenderer::Software ||
++                sdlVideoRenderer == SDLVideoRenderer::OpenGL)
++                return false;
++#endif
++            const bool accepted = rr::vulkan::environment(cmd, data);
++            if (accepted) isOpenGL = false;
++            return accepted;
++        }
++#endif
+ #ifdef RR_PLATFORM_SDL
+         retro_hw_render_callback *hw = static_cast<retro_hw_render_callback *>(data);
+         if (sdlVideoRenderer == SDLVideoRenderer::Software) {
+             logger.log(Logger::WARN, "SDL software renderer selected; rejecting hardware context type %d", hw->context_type);
+             return false;
+         }
+-        if (hw->context_type == RETRO_HW_CONTEXT_VULKAN ||
+-            sdlVideoRenderer == SDLVideoRenderer::Vulkan) {
+-            logger.log(Logger::ERR, "Vulkan requires a libretro Vulkan interface and MoltenVK; unavailable in this build");
+-            return false;
+-        }
+ #ifdef RR_SDL_GLES
+         if (hw->context_type != RETRO_HW_CONTEXT_OPENGLES_VERSION &&
+             hw->context_type != RETRO_HW_CONTEXT_OPENGLES3 &&
+diff --git a/src/core/libretro.h b/src/core/libretro.h
+index da6213d..95a0745 100755
+--- a/src/core/libretro.h
++++ b/src/core/libretro.h
+@@ -993,6 +993,7 @@ enum retro_mod
+                                             * writeable (and readable).
+                                             */
+ #define RETRO_ENVIRONMENT_GET_HW_RENDER_INTERFACE (41 | RETRO_ENVIRONMENT_EXPERIMENTAL)
++#define RETRO_ENVIRONMENT_GET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_SUPPORT (73 | RETRO_ENVIRONMENT_EXPERIMENTAL)
+                                            /* const struct retro_hw_render_interface ** --
+                                             * Returns an API specific rendering interface for accessing API specific data.
+                                             * Not all HW rendering APIs support or need this.
+diff --git a/src/core/libretro_vulkan.h b/src/core/libretro_vulkan.h
+new file mode 100644
+index 0000000..2a47d0a
+--- /dev/null
++++ b/src/core/libretro_vulkan.h
+@@ -0,0 +1,505 @@
++/* Copyright (C) 2010-2020 The RetroArch team
++ *
++ * ---------------------------------------------------------------------------------------------
++ * The following license statement only applies to this libretro API header (libretro_vulkan.h)
++ * ---------------------------------------------------------------------------------------------
++ *
++ * Permission is hereby granted, free of charge,
++ * to any person obtaining a copy of this software and associated documentation files (the "Software"),
++ * to deal in the Software without restriction, including without limitation the rights to
++ * use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software,
++ * and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
++ *
++ * The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
++ *
++ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
++ * INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
++ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
++ * WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
++ */
++
++#ifndef LIBRETRO_VULKAN_H__
++#define LIBRETRO_VULKAN_H__
++
++#include <libretro.h>
++#include <vulkan/vulkan.h>
++
++#define RETRO_HW_RENDER_INTERFACE_VULKAN_VERSION 5
++#define RETRO_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_VULKAN_VERSION 2
++
++struct retro_vulkan_image
++{
++   VkImageView image_view;
++   VkImageLayout image_layout;
++   VkImageViewCreateInfo create_info;
++};
++
++typedef void (*retro_vulkan_set_image_t)(void *handle,
++      const struct retro_vulkan_image *image,
++      uint32_t num_semaphores,
++      const VkSemaphore *semaphores,
++      uint32_t src_queue_family);
++
++typedef uint32_t (*retro_vulkan_get_sync_index_t)(void *handle);
++typedef uint32_t (*retro_vulkan_get_sync_index_mask_t)(void *handle);
++typedef void (*retro_vulkan_set_command_buffers_t)(void *handle,
++      uint32_t num_cmd,
++      const VkCommandBuffer *cmd);
++typedef void (*retro_vulkan_wait_sync_index_t)(void *handle);
++typedef void (*retro_vulkan_lock_queue_t)(void *handle);
++typedef void (*retro_vulkan_unlock_queue_t)(void *handle);
++typedef void (*retro_vulkan_set_signal_semaphore_t)(void *handle, VkSemaphore semaphore);
++
++typedef const VkApplicationInfo *(*retro_vulkan_get_application_info_t)(void);
++
++struct retro_vulkan_context
++{
++   VkPhysicalDevice gpu;
++   VkDevice device;
++   VkQueue queue;
++   uint32_t queue_family_index;
++   VkQueue presentation_queue;
++   uint32_t presentation_queue_family_index;
++};
++
++/* This is only used in v1 of the negotiation interface.
++ * It is deprecated since it cannot express PDF2 features or optional extensions. */
++typedef bool (*retro_vulkan_create_device_t)(
++      struct retro_vulkan_context *context,
++      VkInstance instance,
++      VkPhysicalDevice gpu,
++      VkSurfaceKHR surface,
++      PFN_vkGetInstanceProcAddr get_instance_proc_addr,
++      const char **required_device_extensions,
++      unsigned num_required_device_extensions,
++      const char **required_device_layers,
++      unsigned num_required_device_layers,
++      const VkPhysicalDeviceFeatures *required_features);
++
++typedef void (*retro_vulkan_destroy_device_t)(void);
++
++/* v2 CONTEXT_NEGOTIATION_INTERFACE only. */
++typedef VkInstance (*retro_vulkan_create_instance_wrapper_t)(
++      void *opaque, const VkInstanceCreateInfo *create_info);
++
++/* v2 CONTEXT_NEGOTIATION_INTERFACE only. */
++typedef VkInstance (*retro_vulkan_create_instance_t)(
++      PFN_vkGetInstanceProcAddr get_instance_proc_addr,
++      const VkApplicationInfo *app,
++      retro_vulkan_create_instance_wrapper_t create_instance_wrapper,
++      void *opaque);
++
++/* v2 CONTEXT_NEGOTIATION_INTERFACE only. */
++typedef VkDevice (*retro_vulkan_create_device_wrapper_t)(
++      VkPhysicalDevice gpu, void *opaque,
++      const VkDeviceCreateInfo *create_info);
++
++/* v2 CONTEXT_NEGOTIATION_INTERFACE only. */
++typedef bool (*retro_vulkan_create_device2_t)(
++      struct retro_vulkan_context *context,
++      VkInstance instance,
++      VkPhysicalDevice gpu,
++      VkSurfaceKHR surface,
++      PFN_vkGetInstanceProcAddr get_instance_proc_addr,
++      retro_vulkan_create_device_wrapper_t create_device_wrapper,
++      void *opaque);
++
++/* Note on thread safety:
++ * The Vulkan API is heavily designed around multi-threading, and
++ * the libretro interface for it should also be threading friendly.
++ * A core should be able to build command buffers and submit
++ * command buffers to the GPU from any thread.
++ */
++
++struct retro_hw_render_context_negotiation_interface_vulkan
++{
++   /* Must be set to RETRO_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_VULKAN. */
++   enum retro_hw_render_context_negotiation_interface_type interface_type;
++   /* Usually set to RETRO_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_VULKAN_VERSION,
++    * but can be lower depending on GET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_SUPPORT. */
++   unsigned interface_version;
++
++   /* If non-NULL, returns a VkApplicationInfo struct that the frontend can use instead of
++    * its "default" application info.
++    * VkApplicationInfo::apiVersion also controls the target core Vulkan version for instance level functionality.
++    * Lifetime of the returned pointer must remain until the retro_vulkan_context is initialized.
++    *
++    * NOTE: For optimal compatibility with e.g. Android which is very slow to update its loader,
++    * a core version of 1.1 should be requested. Features beyond that can be requested with extensions.
++    * Vulkan 1.0 is only appropriate for legacy cores, but is still supported.
++    * A frontend is free to bump the instance creation apiVersion as necessary if the frontend requires more advanced core features.
++    *
++    * v2: This function must not be NULL, and must not return NULL.
++    * v1: It was not clearly defined if this function could return NULL.
++    *     Frontends should be defensive and provide a default VkApplicationInfo
++    *     if this function returns NULL or if this function is NULL.
++    */
++   retro_vulkan_get_application_info_t get_application_info;
++
++   /* If non-NULL, the libretro core will choose one or more physical devices,
++    * create one or more logical devices and create one or more queues.
++    * The core must prepare a designated PhysicalDevice, Device, Queue and queue family index
++    * which the frontend will use for its internal operation.
++    *
++    * If gpu is not VK_NULL_HANDLE, the physical device provided to the frontend must be this PhysicalDevice if the call succeeds.
++    * The core is still free to use other physical devices for other purposes that are private to the core.
++    *
++    * The frontend will request certain extensions and layers for a device which is created.
++    * The core must ensure that the queue and queue_family_index support GRAPHICS and COMPUTE.
++    *
++    * If surface is not VK_NULL_HANDLE, the core must consider presentation when creating the queues.
++    * If presentation to "surface" is supported on the queue, presentation_queue must be equal to queue.
++    * If not, a second queue must be provided in presentation_queue and presentation_queue_index.
++    * If surface is not VK_NULL_HANDLE, the instance from frontend will have been created with supported for
++    * VK_KHR_surface extension.
++    *
++    * The core is free to set its own queue priorities.
++    * Device provided to frontend is owned by the frontend, but any additional device resources must be freed by core
++    * in destroy_device callback.
++    *
++    * If this function returns true, a PhysicalDevice, Device and Queues are initialized.
++    * If false, none of the above have been initialized and the frontend will attempt
++    * to fallback to "default" device creation, as if this function was never called.
++    */
++   retro_vulkan_create_device_t create_device;
++
++   /* If non-NULL, this callback is called similar to context_destroy for HW_RENDER_INTERFACE.
++    * However, it will be called even if context_reset was not called.
++    * This can happen if the context never succeeds in being created.
++    * destroy_device will always be called before the VkInstance
++    * of the frontend is destroyed if create_device was called successfully so that the core has a chance of
++    * tearing down its own device resources.
++    *
++    * Only auxiliary resources should be freed here, i.e. resources which are not part of retro_vulkan_context.
++    * v2: Auxiliary instance resources created during create_instance can also be freed here.
++    */
++   retro_vulkan_destroy_device_t destroy_device;
++
++   /* v2 API: If interface_version is < 2, fields below must be ignored.
++    * If the frontend does not support interface version 2, the v1 entry points will be used instead. */
++
++   /* If non-NULL, this is called to create an instance, otherwise a VkInstance is created by the frontend.
++    * v1 interface bug: The only way to enable instance features is through core versions signalled in VkApplicationInfo.
++    * The frontend may request that certain extensions and layers
++    * are enabled on the VkInstance. Application may add additional features.
++    * If app is non-NULL, apiVersion controls the minimum core version required by the application.
++    * Return a VkInstance or VK_NULL_HANDLE. The VkInstance is owned by the frontend.
++    *
++    * Rather than call vkCreateInstance directly, a core must call the CreateInstance wrapper provided with:
++    * VkInstance instance = create_instance_wrapper(opaque, &create_info);
++    * If the core wishes to create a private instance for whatever reason (relying on shared memory for example),
++    * it may call vkCreateInstance directly. */
++   retro_vulkan_create_instance_t create_instance;
++
++   /* If non-NULL and frontend recognizes negotiation interface >= 2, create_device2 takes precedence over create_device.
++    * Similar to create_device, but is extended to better understand new core versions and PDF2 feature enablement.
++    * Requirements for create_device2 are the same as create_device unless a difference is mentioned.
++    *
++    * v2 consideration:
++    * If the chosen gpu by frontend cannot be supported, a core must return false.
++    *
++    * NOTE: "Cannot be supported" is intentionally vaguely defined.
++    * Refusing to run on an iGPU for a very intensive core with desktop GPU as a minimum spec may be in the gray area.
++    * Not supporting optional features is not a good reason to reject a physical device, however.
++    *
++    * On device creation feature with explicit gpu, a frontend should fall back create_device2 with gpu == VK_NULL_HANDLE and let core
++    * decide on a supported device if possible.
++    *
++    * A core must assume that the explicitly provided GPU is the only guaranteed attempt it has to create a device.
++    * A fallback may not be attempted if there are particular reasons why only a specific physical device can work,
++    * but these situations should be esoteric and rare in nature, e.g. a libretro frontend is implemented with external memory
++    * and only LUID matching would work.
++    * Cores and frontends should ensure "best effort" when negotiating like this and appropriate logging is encouraged.
++    *
++    * v1 note: In the v1 version of create_device, it was never expected that create_device would fail like this,
++    * and frontends are not expected to attempt fall backs.
++    *
++    * Rather than call vkCreateDevice directly, a core must call the CreateDevice wrapper provided with:
++    * VkDevice device = create_device_wrapper(gpu, opaque, &create_info);
++    * If the core wishes to create a private device for whatever reason (relying on shared memory for example),
++    * it may call vkCreateDevice directly.
++    *
++    * This allows the frontend to add additional extensions that it requires as well as adjust the PDF2 pNext as required.
++    * It is also possible adjust the queue create infos in case the frontend desires to allocate some private queues.
++    *
++    * The get_instance_proc_addr provided in create_device2 must be the same as create_instance.
++    *
++    * NOTE: The frontend must not disable features requested by application.
++    * NOTE: The frontend must not add any robustness features as some API behavior may change (VK_EXT_descriptor_buffer comes to mind).
++    * I.e. robustBufferAccess and the like. (nullDescriptor from robustness2 is allowed to be enabled).
++    */
++   retro_vulkan_create_device2_t create_device2;
++};
++
++struct retro_hw_render_interface_vulkan
++{
++   /* Must be set to RETRO_HW_RENDER_INTERFACE_VULKAN. */
++   enum retro_hw_render_interface_type interface_type;
++   /* Must be set to RETRO_HW_RENDER_INTERFACE_VULKAN_VERSION. */
++   unsigned interface_version;
++
++   /* Opaque handle to the Vulkan backend in the frontend
++    * which must be passed along to all function pointers
++    * in this interface.
++    *
++    * The rationale for including a handle here (which libretro v1
++    * doesn't currently do in general) is:
++    *
++    * - Vulkan cores should be able to be freely threaded without lots of fuzz.
++    *   This would break frontends which currently rely on TLS
++    *   to deal with multiple cores loaded at the same time.
++    * - Fixing this in general is TODO for an eventual libretro v2.
++    */
++   void *handle;
++
++   /* The Vulkan instance the context is using. */
++   VkInstance instance;
++   /* The physical device used. */
++   VkPhysicalDevice gpu;
++   /* The logical device used. */
++   VkDevice device;
++
++   /* Allows a core to fetch all its needed symbols without having to link
++    * against the loader itself. */
++   PFN_vkGetDeviceProcAddr get_device_proc_addr;
++   PFN_vkGetInstanceProcAddr get_instance_proc_addr;
++
++   /* The queue the core must use to submit data.
++    * This queue and index must remain constant throughout the lifetime
++    * of the context.
++    *
++    * This queue will be the queue that supports graphics and compute
++    * if the device supports compute.
++    */
++   VkQueue queue;
++   unsigned queue_index;
++
++   /* Before calling retro_video_refresh_t with RETRO_HW_FRAME_BUFFER_VALID,
++    * set which image to use for this frame.
++    *
++    * If num_semaphores is non-zero, the frontend will wait for the
++    * semaphores provided to be signaled before using the results further
++    * in the pipeline.
++    *
++    * Semaphores provided by a single call to set_image will only be
++    * waited for once (waiting for a semaphore resets it).
++    * E.g. set_image, video_refresh, and then another
++    * video_refresh without set_image,
++    * but same image will only wait for semaphores once.
++    *
++    * For this reason, ownership transfer will only occur if semaphores
++    * are waited on for a particular frame in the frontend.
++    *
++    * Using semaphores is optional for synchronization purposes,
++    * but if not using
++    * semaphores, an image memory barrier in vkCmdPipelineBarrier
++    * should be used in the graphics_queue.
++    * Example:
++    *
++    * vkCmdPipelineBarrier(cmd,
++    *    srcStageMask = VK_PIPELINE_STAGE_ALL_GRAPHICS_BIT,
++    *    dstStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
++    *    image_memory_barrier = {
++    *       srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
++    *       dstAccessMask = VK_ACCESS_SHADER_READ_BIT,
++    *    });
++    *
++    * The use of pipeline barriers instead of semaphores is encouraged
++    * as it is simpler and more fine-grained. A layout transition
++    * must generally happen anyways which requires a
++    * pipeline barrier.
++    *
++    * The image passed to set_image must have imageUsage flags set to at least
++    * VK_IMAGE_USAGE_TRANSFER_SRC_BIT and VK_IMAGE_USAGE_SAMPLED_BIT.
++    * The core will naturally want to use flags such as
++    * VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT and/or
++    * VK_IMAGE_USAGE_TRANSFER_DST_BIT depending
++    * on how the final image is created.
++    *
++    * The image must also have been created with MUTABLE_FORMAT bit set if
++    * 8-bit formats are used, so that the frontend can reinterpret sRGB
++    * formats as it sees fit.
++    *
++    * Images passed to set_image should be created with TILING_OPTIMAL.
++    * The image layout should be transitioned to either
++    * VK_IMAGE_LAYOUT_GENERAL or VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL.
++    * The actual image layout used must be set in image_layout.
++    *
++    * The image must be a 2D texture which may or not be layered
++    * and/or mipmapped.
++    *
++    * The image must be suitable for linear sampling.
++    * While the image_view is typically the only field used,
++    * the frontend may want to reinterpret the texture as sRGB vs.
++    * non-sRGB for example so the VkImageViewCreateInfo used to
++    * create the image view must also be passed in.
++    *
++    * The data in the pointer to the image struct will not be copied
++    * as the pNext field in create_info cannot be reliably deep-copied.
++    * The image pointer passed to set_image must be valid until
++    * retro_video_refresh_t has returned.
++    *
++    * If frame duping is used when passing NULL to retro_video_refresh_t,
++    * the frontend is free to either use the latest image passed to
++    * set_image or reuse the older pointer passed to set_image the
++    * frame RETRO_HW_FRAME_BUFFER_VALID was last used.
++    *
++    * Essentially, the lifetime of the pointer passed to
++    * retro_video_refresh_t should be extended if frame duping is used
++    * so that the frontend can reuse the older pointer.
++    *
++    * The image itself however, must not be touched by the core until
++    * wait_sync_index has been completed later - and that includes
++    * destroying it, or releasing the last reference that keeps it
++    * alive. The frontend reads the image on its own schedule: on a
++    * threaded video path that is a frame or more after set_image,
++    * under fast-forward many frames after, so an image whose lifetime
++    * is only "until the next set_image" is read after it is gone - a
++    * GPU page fault and a lost device. The core keeps every image it
++    * hands over until wait_sync_index for the sync index it was handed
++    * at has returned: one image per set bit of get_sync_index_mask
++    * suffices.
++    *
++    * The frontend may perform
++    * layout transitions on the image, so even read-only access is not defined.
++    * The exception to read-only rule is if GENERAL layout is used for the image.
++    * In this case, the frontend is not allowed to perform any layout transitions,
++    * so concurrent reads from core and frontend are allowed.
++    *
++    * If frame duping is used, or if set_command_buffers is used,
++    * the frontend will not wait for any semaphores.
++    *
++    * The src_queue_family is used to specify which queue family
++    * the image is currently owned by. If using multiple queue families
++    * (e.g. async compute), the frontend will need to acquire ownership of the
++    * image before rendering with it and release the image afterwards.
++    *
++    * If src_queue_family is equal to the queue family (queue_index),
++    * no ownership transfer will occur.
++    * Similarly, if src_queue_family is VK_QUEUE_FAMILY_IGNORED,
++    * no ownership transfer will occur.
++    *
++    * The frontend will always release ownership back to src_queue_family.
++    * Waiting for frontend to complete with wait_sync_index() ensures that
++    * the frontend has released ownership back to the application.
++    * Note that in Vulkan, transferring ownership is a two-part process.
++    *
++    * Example frame:
++    *  - core releases ownership from src_queue_index to queue_index with VkImageMemoryBarrier.
++    *  - core calls set_image with src_queue_index.
++    *  - Frontend will acquire the image with src_queue_index -> queue_index as well, completing the ownership transfer.
++    *  - Frontend renders the frame.
++    *  - Frontend releases ownership with queue_index -> src_queue_index.
++    *  - Next time image is used, core must acquire ownership from queue_index ...
++    *
++    * Since the frontend releases ownership, we cannot necessarily dupe the frame because
++    * the core needs to make the roundtrip of ownership transfer.
++    */
++   retro_vulkan_set_image_t set_image;
++
++   /* Get the current sync index for this frame which is obtained in
++    * frontend by calling e.g. vkAcquireNextImageKHR before calling
++    * retro_run().
++    *
++    * This index will correspond to which swapchain buffer is currently
++    * the active one.
++    *
++    * Knowing this index is very useful for maintaining safe asynchronous CPU
++    * and GPU operation without stalling.
++    *
++    * The common pattern for synchronization is to receive fences when
++    * submitting command buffers to Vulkan (vkQueueSubmit) and add this fence
++    * to a list of fences for frame number get_sync_index().
++    *
++    * Next time we receive the same get_sync_index(), we can wait for the
++    * fences from before, which will usually return immediately as the
++    * frontend will generally also avoid letting the GPU run ahead too much.
++    *
++    * After the fence has signaled, we know that the GPU has completed all
++    * GPU work related to work submitted in the frame we last saw get_sync_index().
++    *
++    * This means we can safely reuse or free resources allocated in this frame.
++    *
++    * In theory, even if we wait for the fences correctly, it is not technically
++    * safe to write to the image we earlier passed to the frontend since we're
++    * not waiting for the frontend GPU jobs to complete.
++    *
++    * The frontend will guarantee that the appropriate pipeline barrier
++    * in graphics_queue has been used such that
++    * VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT cannot
++    * start until the frontend is done with the image.
++    */
++   retro_vulkan_get_sync_index_t get_sync_index;
++
++   /* Returns a bitmask of how many swapchain images we currently have
++    * in the frontend.
++    *
++    * If bit #N is set in the return value, get_sync_index can return N.
++    * Knowing this value is useful for preallocating per-frame management
++    * structures ahead of time.
++    *
++    * While this value will typically remain constant throughout the
++    * applications lifecycle, it may for example change if the frontend
++    * suddenly changes fullscreen state and/or latency.
++    *
++    * If this value ever changes, it is safe to assume that the device
++    * is completely idle and all synchronization objects can be deleted
++    * right away as desired.
++    */
++   retro_vulkan_get_sync_index_mask_t get_sync_index_mask;
++
++   /* Instead of submitting the command buffer to the queue first, the core
++    * can pass along its command buffer to the frontend, and the frontend
++    * will submit the command buffer together with the frontends command buffers.
++    *
++    * This has the advantage that the overhead of vkQueueSubmit can be
++    * amortized into a single call. For this mode, semaphores in set_image
++    * will be ignored, so vkCmdPipelineBarrier must be used to synchronize
++    * the core and frontend.
++    *
++    * The command buffers in set_command_buffers are only executed once,
++    * even if frame duping is used.
++    *
++    * If frame duping is used, set_image should be used for the frames
++    * which should be duped instead.
++    *
++    * Command buffers passed to the frontend with set_command_buffers
++    * must not actually be submitted to the GPU until retro_video_refresh_t
++    * is called.
++    *
++    * The frontend must submit the command buffer before submitting any
++    * other command buffers provided by set_command_buffers. */
++   retro_vulkan_set_command_buffers_t set_command_buffers;
++
++   /* Waits on CPU for device activity for the current sync index to complete.
++    * This is useful since the core will not have a relevant fence to sync with
++    * when the frontend is submitting the command buffers. */
++   retro_vulkan_wait_sync_index_t wait_sync_index;
++
++   /* If the core submits command buffers itself to any of the queues provided
++    * in this interface, the core must lock and unlock the frontend from
++    * racing on the VkQueue.
++    *
++    * Queue submission can happen on any thread.
++    * Even if queue submission happens on the same thread as retro_run(),
++    * the lock/unlock functions must still be called.
++    *
++    * NOTE: Queue submissions are heavy-weight. */
++   retro_vulkan_lock_queue_t lock_queue;
++   retro_vulkan_unlock_queue_t unlock_queue;
++
++   /* Sets a semaphore which is signaled when the image in set_image can safely be reused.
++    * The semaphore is consumed next call to retro_video_refresh_t.
++    * The semaphore will be signalled even for duped frames.
++    * The semaphore will be signalled only once, so set_signal_semaphore should be called every frame.
++    * The semaphore may be VK_NULL_HANDLE, which disables semaphore signalling for next call to retro_video_refresh_t.
++    *
++    * This is mostly useful to support use cases where you're rendering to a single image that
++    * is recycled in a ping-pong fashion with the frontend to save memory (but potentially less throughput).
++    */
++   retro_vulkan_set_signal_semaphore_t set_signal_semaphore;
++};
++
++#endif
+diff --git a/src/go2/display.cpp b/src/go2/display.cpp
+index 3e753ae..6efa3a1 100755
+--- a/src/go2/display.cpp
++++ b/src/go2/display.cpp
+@@ -825,6 +825,8 @@ int go2_surface_stride_get(go2_surface_t *surface)
+     return surface->stride;
+ }
+ 
++uint64_t go2_surface_size_get(go2_surface_t *surface) { return surface->size; }
++
+ go2_display_t *go2_surface_display_get(go2_surface_t *surface)
+ {
+     return surface->display;
+diff --git a/src/go2/display.h b/src/go2/display.h
+index a5f2279..ab1fd2f 100755
+--- a/src/go2/display.h
++++ b/src/go2/display.h
+@@ -107,6 +107,7 @@ int go2_surface_width_get(go2_surface_t* surface);
+ int go2_surface_height_get(go2_surface_t* surface);
+ uint32_t go2_surface_format_get(go2_surface_t* surface);
+ int go2_surface_stride_get(go2_surface_t* surface);
++uint64_t go2_surface_size_get(go2_surface_t* surface);
+ go2_display_t* go2_surface_display_get(go2_surface_t* surface);
+ int go2_surface_prime_fd(go2_surface_t* surface);
+ void* go2_surface_map(go2_surface_t* surface);
+diff --git a/src/main.cpp b/src/main.cpp
+index 37a77eb..2ed0356 100755
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -1,3 +1,4 @@
++#include "video/vulkan-core.h"
+ #include "diagnostics/input_trace.h"
+ /*
+ retrorun - libretro frontend for Anbernic Devices
+@@ -1006,6 +1007,9 @@ int retrorun_main(int argc, char *argv[])
+         metadata.audio_backend = metadata.backend;
+ #endif
+         metadata.renderer = rr_platform_renderer_name();
++#ifdef RR_VULKAN
++        if (rr::vulkan::active()) metadata.renderer = rr::vulkan::dmaActive() ? "vulkan-dmabuf" : "vulkan-readback";
++#endif
+         metadata.core_name = coreName;
+         metadata.core_version = coreVersion;
+         metadata.declared_fps = info.timing.fps;
+@@ -1208,6 +1212,23 @@ int retrorun_main(int argc, char *argv[])
+         MenuItem("Loading screen (restart)", getLoadingScreenSetting,
+                  setLoadingScreenSetting, "bool")};
+ 
++#if defined(RR_VULKAN) && !defined(RR_PLATFORM_SDL)
++    if (isFlycast() || isFlycast2021()) {
++        const auto renderer = [] {
++            return configValue("retrorun_video_renderer", "opengl") == "vulkan"
++                ? static_cast<int>(SDLVideoRenderer::Vulkan)
++                : static_cast<int>(SDLVideoRenderer::OpenGL);
++        };
++        itemsVideo.emplace_back("Renderer (restart)", renderer, [renderer](int button) {
++            if (button != LEFT && button != RIGHT) return;
++            const auto next = renderer() == static_cast<int>(SDLVideoRenderer::Vulkan)
++                ? "opengl" : "vulkan";
++            if (!persistVideoSetting("retrorun_video_renderer", next))
++                logger.log(Logger::ERR, "Unable to save the video renderer");
++        }, "video-renderer");
++    }
++#endif
++
+     std::vector<MenuItem> itemsPerformance = {
+         MenuItem("Adaptive frameskip", getAdaptiveFrameskipSetting,
+                  setAdaptiveFrameskipSetting, "bool"),
+diff --git a/src/platform/platform.h b/src/platform/platform.h
+index 3c2a0f1..55874f2 100644
+--- a/src/platform/platform.h
++++ b/src/platform/platform.h
+@@ -183,6 +183,10 @@ int rr_surface_width_get(rr_surface_t* surface);
+ int rr_surface_height_get(rr_surface_t* surface);
+ uint32_t rr_surface_format_get(rr_surface_t* surface);
+ int rr_surface_stride_get(rr_surface_t* surface);
++#ifdef RR_PLATFORM_GO2
++int rr_surface_dma_fd(rr_surface_t* surface);
++size_t rr_surface_allocation_size(rr_surface_t* surface);
++#endif
+ void* rr_surface_map(rr_surface_t* surface);
+ void rr_surface_unmap(rr_surface_t* surface);
+ void rr_surface_blit(rr_surface_t* source, int src_x, int src_y, int src_w, int src_h,
+diff --git a/src/platform/platform_go2.cpp b/src/platform/platform_go2.cpp
+index 570ed46..afb26e4 100644
+--- a/src/platform/platform_go2.cpp
++++ b/src/platform/platform_go2.cpp
+@@ -199,6 +199,8 @@ int rr_surface_width_get(rr_surface_t* surface) { return go2_surface_width_get(s
+ int rr_surface_height_get(rr_surface_t* surface) { return go2_surface_height_get(surface->native); }
+ uint32_t rr_surface_format_get(rr_surface_t* surface) { return go2_surface_format_get(surface->native); }
+ int rr_surface_stride_get(rr_surface_t* surface) { return go2_surface_stride_get(surface->native); }
++int rr_surface_dma_fd(rr_surface_t* surface) { return go2_surface_prime_fd(surface->native); }
++size_t rr_surface_allocation_size(rr_surface_t* surface) { return go2_surface_size_get(surface->native); }
+ void* rr_surface_map(rr_surface_t* surface) { return go2_surface_map(surface->native); }
+ void rr_surface_unmap(rr_surface_t* surface) { go2_surface_unmap(surface->native); }
+ void rr_surface_blit(rr_surface_t* source, int sx, int sy, int sw, int sh, rr_surface_t* dest, int dx, int dy, int dw, int dh, rr_rotation_t rotation) { go2_surface_blit(source->native, sx, sy, sw, sh, dest->native, dx, dy, dw, dh, native_rotation(rotation)); }
+diff --git a/src/video/ui-renderer.cpp b/src/video/ui-renderer.cpp
+index fd57d62..42aa6af 100644
+--- a/src/video/ui-renderer.cpp
++++ b/src/video/ui-renderer.cpp
+@@ -482,7 +482,7 @@ bool uiRenderOverlays(const void* frame, unsigned width, unsigned height, size_t
+             uiNotifyLoadingPresented();
+             rr_presenter_wait_for_loading_screen(presenter, 450);
+         } else {
+-            rr_surface_t* base = isOpenGL ? gles_surface : surface;
++            rr_surface_t* base = isOpenGL ? gles_surface : videoGameSurface();
+             const int source_y = isOpenGL ? gs_h - static_cast<int>(height) : 0;
+             rr_presenter_post_multiple(presenter, base, &overlays,
+                                        0, source_y, width, height,
+diff --git a/src/video/video-helper.cpp b/src/video/video-helper.cpp
+index 59974ae..1f70faa 100755
+--- a/src/video/video-helper.cpp
++++ b/src/video/video-helper.cpp
+@@ -1346,7 +1346,7 @@ rr_surface_t* screenshotEffect(rr_surface_t* source,int sy,int width,int height)
+ #endif
+ bool gameScreenshot(const char* path,bool thumbnail){
+     if(thumbnail && (!currentWidth || !currentHeight))return false;
+-    rr_surface_t* source=surface;rr_surface_t* captured=nullptr;
++    rr_surface_t* source=videoGameSurface();rr_surface_t* captured=nullptr;
+     if(thumbnail && !isOpenGL){captured=video_capture_software_frame();source=captured;}
+     if(isOpenGL && context3D){
+         if(thumbnail)captured=rr_context_capture_clean(context3D,currentWidth,currentHeight);
+diff --git a/src/video/video.cpp b/src/video/video.cpp
+index 5412b08..41a6822 100755
+--- a/src/video/video.cpp
++++ b/src/video/video.cpp
+@@ -1,3 +1,4 @@
++#include "vulkan-core.h"
+ /*
+ retrorun - libretro frontend for Anbernic Devices
+ Copyright (C) 2020  OtherCrashOverride
+@@ -231,8 +232,23 @@ static uint32_t softwareSurfaceFormat()
+     return color_format == RR_PIXEL_FORMAT_RGBA5551 ? format_565 : color_format;
+ }
+ 
++#if defined(RR_VULKAN) && defined(RR_PLATFORM_GO2)
++static rr_surface_t* vulkanDmaExtra = nullptr;
++#endif
++
++rr_surface_t* videoGameSurface()
++{
++#if defined(RR_VULKAN) && defined(RR_PLATFORM_GO2)
++    if (rr::vulkan::dmaFrameIndex() == 1) return vulkanDmaExtra;
++#endif
++    return surface;
++}
++
+ void video_configure(struct retro_game_geometry *geom)
+ {
++#ifdef RR_VULKAN
++    if (rr::vulkan::active()) color_format = RR_PIXEL_FORMAT_XRGB8888;
++#endif
+     video_stop_startup_loading();
+     logger.log(Logger::DEB, "Configuring video...");
+ #ifdef RR_PLATFORM_SDL
+@@ -417,10 +433,37 @@ void video_configure(struct retro_game_geometry *geom)
+ 
+         logger.log(Logger::DEB, "video_configured: rect=%d, %d, %d, %d\n", y, x, h, w);
+     }
++#ifdef RR_VULKAN
++#ifdef RR_PLATFORM_GO2
++    const auto dma = rr::vulkan::dmaMode();
++    if (surface && rr::vulkan::active() && dma != 0) {
++        const auto target = [](rr_surface_t* frame) -> rr::vulkan::DmaTarget {
++            const int fd = rr_surface_dma_fd(frame);
++            return {fd > 0 ? fd : -1, rr_surface_allocation_size(frame),
++                    static_cast<unsigned>(rr_surface_stride_get(frame))};
++        };
++        rr::vulkan::DmaTarget targets[2]{target(surface)};
++        unsigned count = targets[0].fd >= 0 ? 1 : 0;
++        if (count && dma == 2) {
++            vulkanDmaExtra = rr_surface_create(display, rr_surface_width_get(surface),
++                                               rr_surface_height_get(surface), color_format);
++            if (vulkanDmaExtra) {
++                targets[1] = target(vulkanDmaExtra);
++                if (targets[1].fd >= 0) count = 2;
++            }
++        }
++        rr::vulkan::start(targets, count);
++    } else
++#endif
++        rr::vulkan::start();
++#endif
+ }
+ 
+ void video_prepare_core_unload()
+ {
++#ifdef RR_VULKAN
++    rr::vulkan::stop();
++#endif
+ #ifndef RR_PLATFORM_SDL
+     video_worker_stop();
+     if (presenter)
+@@ -468,6 +511,13 @@ bool video_reconfigure_geometry(const struct retro_game_geometry* geom)
+ 
+     if (!isOpenGL && surface &&
+         (requested_max_width > max_width || requested_max_height > max_height)) {
++#ifdef RR_VULKAN
++        if (rr::vulkan::dmaActive()) rr::vulkan::detachDmaTarget();
++#ifdef RR_PLATFORM_GO2
++        if (vulkanDmaExtra) rr_surface_destroy(vulkanDmaExtra);
++        vulkanDmaExtra = nullptr;
++#endif
++#endif
+         rr_surface_destroy(surface);
+         const int aw = ALIGN(requested_max_width, 32);
+         const int ah = ALIGN(requested_max_height, 32);
+@@ -508,6 +558,13 @@ bool video_reconfigure_base_geometry(const struct retro_game_geometry* geom)
+ 
+ void video_deinit()
+ {
++#ifdef RR_VULKAN
++    rr::vulkan::release();
++#ifdef RR_PLATFORM_GO2
++    if (vulkanDmaExtra) rr_surface_destroy(vulkanDmaExtra);
++    vulkanDmaExtra = nullptr;
++#endif
++#endif
+ #ifndef RR_PLATFORM_SDL
+     go2_profile::finish();
+ #endif
+@@ -877,6 +934,12 @@ static void convertXrgbRow(uint8_t *dst, const uint8_t *src, unsigned width)
+ 
+ bool drawNonOpenGL(const void *data, unsigned width, unsigned height, size_t pitch, rr_surface_t* target, bool effects)
+ {
++#ifdef RR_VULKAN
++    if (!isOpenGL && data == RETRO_HW_FRAME_BUFFER_VALID && rr::vulkan::dmaActive()) {
++        if (target) rr_surface_blit_pixels(videoGameSurface(), 0, 0, width, height, target, 0, 0, width, height);
++        return true;
++    }
++#endif
+     rr_surface_t* output=target?target:surface;
+     const auto shader=effects?videoShader:RR_VIDEO_SHADER_OFF;
+ #ifndef RR_PLATFORM_SDL
+@@ -1146,7 +1209,7 @@ inline void core_video_refresh_NON_OPENGL(const void *data, unsigned width, unsi
+     if (!showStatus)
+     {
+         rr_presenter_post(presenter,
+-                           surface,
++                           videoGameSurface(),
+                            0, 0, width, height,
+                            x, y, w, h,
+                            getRotation());
+@@ -1331,7 +1394,7 @@ static void video_worker_stop()
+ const void *lastData;
+ size_t lastPitch;
+ rr_surface_t* video_capture_software_frame(){
+-    if(isOpenGL || !lastData || lastData==RETRO_HW_FRAME_BUFFER_VALID || !currentWidth || !currentHeight || !surface)return nullptr;
++    if(isOpenGL || !lastData || !currentWidth || !currentHeight || !surface)return nullptr;
+     auto* image=rr_surface_create(display,currentWidth,currentHeight,rr_surface_format_get(surface));
+     if(!image)return nullptr;
+     if(!drawNonOpenGL(lastData,currentWidth,currentHeight,lastPitch,image,false)){rr_surface_destroy(image);return nullptr;}
+@@ -1356,6 +1419,15 @@ void core_video_refresh(const void *data, unsigned width, unsigned height, size_
+         (isOpenGL ? data != RETRO_HW_FRAME_BUFFER_VALID : data == nullptr))
+         benchmark_video_duplicate();
+ 
++#ifdef RR_VULKAN
++    try {
++        data = rr::vulkan::frame(data, width, height, pitch, videoShader == RR_VIDEO_SHADER_OFF);
++    } catch (const std::exception& error) {
++        logger.log(Logger::ERR, "Vulkan presentation failed: %s", error.what());
++        rr_runtime_fail(RR_EXIT_VIDEO);
++    }
++#endif
++
+     const bool measureFastForward = input_ffwd_requested;
+     const auto callbackStarted = measureFastForward
+         ? std::chrono::steady_clock::now()
+diff --git a/src/video/video.h b/src/video/video.h
+index 9fb2683..90e50c0 100755
+--- a/src/video/video.h
++++ b/src/video/video.h
+@@ -42,6 +42,7 @@ void video_synchronize();
+ bool video_reconfigure_base_geometry(const struct retro_game_geometry* geom);
+ bool video_reconfigure_geometry(const struct retro_game_geometry* geom);
+ void video_deinit();
++rr_surface_t* videoGameSurface();
+ void resetCredisPosition();
+ uintptr_t core_video_get_current_framebuffer();
+ void core_video_refresh(const void * data, unsigned width, unsigned height, size_t pitch);
+diff --git a/src/video/vulkan-core.cpp b/src/video/vulkan-core.cpp
+new file mode 100644
+index 0000000..0cbe9d7
+--- /dev/null
++++ b/src/video/vulkan-core.cpp
+@@ -0,0 +1,784 @@
++#include "vulkan-core.h"
++#include "vulkan-dma-compositor-spirv.h"
++
++#include "diagnostics/logger.h"
++#include "config.h"
++#include "globals.h"
++
++#include <algorithm>
++#include <array>
++#include <atomic>
++#include <cstdlib>
++#include <cstring>
++#include <dlfcn.h>
++#include <mutex>
++#include <stdexcept>
++#include <utility>
++#include <unistd.h>
++#include <vector>
++
++extern Logger logger;
++
++namespace rr::vulkan {
++namespace {
++void require(VkResult result, const char* operation)
++{
++    if (result != VK_SUCCESS) {
++        logger.log(Logger::ERR, "%s failed (Vulkan error %d)", operation, int(result));
++        throw std::runtime_error(operation);
++    }
++}
++
++struct DmaFrame {
++    VkBuffer buffer = VK_NULL_HANDLE;
++    VkDeviceMemory memory = VK_NULL_HANDLE;
++    VkCommandBuffer command = VK_NULL_HANDLE;
++    VkFence fence = VK_NULL_HANDLE;
++    VkDescriptorSet descriptors = VK_NULL_HANDLE;
++    size_t capacity = 0;
++    unsigned stride = 0;
++    unsigned width = 0, height = 0;
++};
++
++struct Context {
++    void* loader = nullptr;
++    retro_hw_render_callback core{};
++    const retro_hw_render_context_negotiation_interface_vulkan* negotiation = nullptr;
++    retro_hw_render_interface_vulkan api{};
++    VkCommandPool pool = VK_NULL_HANDLE;
++    VkCommandBuffer copy = VK_NULL_HANDLE;
++    VkFence fence = VK_NULL_HANDLE;
++    VkBuffer staging = VK_NULL_HANDLE;
++    VkDeviceMemory memory = VK_NULL_HANDLE;
++    void* mapped = nullptr;
++    size_t capacity = 0;
++    std::array<DmaFrame, 2> dmaFrames{};
++    std::atomic<unsigned> dmaCount{0}, nextDma{0};
++    VkSampler sampler = VK_NULL_HANDLE;
++    VkDescriptorSetLayout compositorSetLayout = VK_NULL_HANDLE;
++    VkPipelineLayout compositorLayout = VK_NULL_HANDLE;
++    VkPipeline compositor = VK_NULL_HANDLE;
++    VkDescriptorPool compositorPool = VK_NULL_HANDLE;
++    bool compositorUsed = false;
++    int pendingDma = -1;
++    int displayedDma = -1;
++    bool reset = false;
++    bool negotiated = false;
++    std::mutex queueMutex;
++    std::mutex frameMutex;
++    retro_vulkan_image image{};
++    uint32_t sourceQueue = VK_QUEUE_FAMILY_IGNORED;
++    std::vector<VkSemaphore> waits;
++    std::vector<VkCommandBuffer> commands;
++    VkSemaphore signal = VK_NULL_HANDLE;
++    std::vector<uint32_t> pixels;
++    unsigned width = 0, height = 0;
++
++    template<typename Function>
++    Function instance(const char* name)
++    {
++        return reinterpret_cast<Function>(api.get_instance_proc_addr(api.instance, name));
++    }
++
++    template<typename Function>
++    Function device(const char* name)
++    {
++        return reinterpret_cast<Function>(api.get_device_proc_addr(api.device, name));
++    }
++
++    void releaseStaging();
++    void allocate(size_t bytes);
++    void attachDma(DmaFrame& target, const DmaTarget& info);
++    void detachDma();
++    void createCompositor();
++    void releaseCompositor();
++    void compose(DmaFrame& output, VkImageLayout layout, unsigned width, unsigned height);
++    void submit(bool read, DmaFrame* dma, bool sampleTexture, unsigned width, unsigned height);
++};
++
++Context context;
++
++#define VK_INSTANCE(name) context.instance<PFN_##name>(#name)
++#define VK_DEVICE(name) device<PFN_##name>(#name)
++#define VK_CONTEXT_DEVICE(name) context.device<PFN_##name>(#name)
++#define VK_CHECK(call) require((call), #call)
++
++void Context::releaseStaging()
++{
++    if (mapped) VK_DEVICE(vkUnmapMemory)(api.device, memory);
++    if (staging) VK_DEVICE(vkDestroyBuffer)(api.device, staging, nullptr);
++    if (memory) VK_DEVICE(vkFreeMemory)(api.device, memory, nullptr);
++    mapped = nullptr;
++    staging = VK_NULL_HANDLE;
++    memory = VK_NULL_HANDLE;
++    capacity = 0;
++}
++
++void Context::allocate(size_t bytes)
++{
++    if (bytes <= capacity) return;
++    releaseStaging();
++    VkBufferCreateInfo buffer{};
++    buffer.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
++    buffer.size = bytes;
++    buffer.usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT;
++    VK_CHECK(VK_DEVICE(vkCreateBuffer)(api.device, &buffer, nullptr, &staging));
++
++    VkMemoryRequirements requirements{};
++    VK_DEVICE(vkGetBufferMemoryRequirements)(api.device, staging, &requirements);
++    VkPhysicalDeviceMemoryProperties properties{};
++    VK_INSTANCE(vkGetPhysicalDeviceMemoryProperties)(api.gpu, &properties);
++    constexpr VkMemoryPropertyFlags flags =
++        VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT;
++    uint32_t index = 0;
++    for (; index < properties.memoryTypeCount; ++index)
++        if ((requirements.memoryTypeBits & (1u << index)) &&
++            (properties.memoryTypes[index].propertyFlags & flags) == flags)
++            break;
++    if (index == properties.memoryTypeCount)
++        throw std::runtime_error("Vulkan host-coherent staging memory unavailable");
++
++    VkMemoryAllocateInfo allocation{};
++    allocation.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
++    allocation.allocationSize = requirements.size;
++    allocation.memoryTypeIndex = index;
++    VK_CHECK(VK_DEVICE(vkAllocateMemory)(api.device, &allocation, nullptr, &memory));
++    VK_CHECK(VK_DEVICE(vkBindBufferMemory)(api.device, staging, memory, 0));
++    VK_CHECK(VK_DEVICE(vkMapMemory)(api.device, memory, 0, VK_WHOLE_SIZE, 0, &mapped));
++    capacity = bytes;
++}
++
++void Context::detachDma()
++{
++    for (auto& target : dmaFrames) {
++        if (target.command) VK_DEVICE(vkFreeCommandBuffers)(api.device, pool, 1, &target.command);
++        if (target.fence) VK_DEVICE(vkDestroyFence)(api.device, target.fence, nullptr);
++        if (target.buffer) VK_DEVICE(vkDestroyBuffer)(api.device, target.buffer, nullptr);
++        if (target.memory) VK_DEVICE(vkFreeMemory)(api.device, target.memory, nullptr);
++        target = {};
++    }
++    dmaCount = 0;
++    nextDma = 0;
++    pendingDma = displayedDma = -1;
++}
++
++void Context::createCompositor()
++{
++    VkSamplerCreateInfo samplerInfo{};
++    samplerInfo.sType = VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO;
++    samplerInfo.magFilter = samplerInfo.minFilter = VK_FILTER_NEAREST;
++    samplerInfo.addressModeU = samplerInfo.addressModeV =
++        samplerInfo.addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;
++    VK_CHECK(VK_DEVICE(vkCreateSampler)(api.device, &samplerInfo, nullptr, &sampler));
++
++    const VkDescriptorSetLayoutBinding bindings[] = {
++        {0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_COMPUTE_BIT, nullptr},
++        {1, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1, VK_SHADER_STAGE_COMPUTE_BIT, nullptr},
++    };
++    VkDescriptorSetLayoutCreateInfo setInfo{};
++    setInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO;
++    setInfo.bindingCount = 2;
++    setInfo.pBindings = bindings;
++    VK_CHECK(VK_DEVICE(vkCreateDescriptorSetLayout)(api.device, &setInfo, nullptr, &compositorSetLayout));
++
++    const VkPushConstantRange parameters{VK_SHADER_STAGE_COMPUTE_BIT, 0, 4 * sizeof(uint32_t)};
++    VkPipelineLayoutCreateInfo layoutInfo{};
++    layoutInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
++    layoutInfo.setLayoutCount = 1;
++    layoutInfo.pSetLayouts = &compositorSetLayout;
++    layoutInfo.pushConstantRangeCount = 1;
++    layoutInfo.pPushConstantRanges = &parameters;
++    VK_CHECK(VK_DEVICE(vkCreatePipelineLayout)(api.device, &layoutInfo, nullptr, &compositorLayout));
++
++    VkShaderModuleCreateInfo shader{};
++    shader.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
++    shader.codeSize = sizeof(dmaCompositorShader);
++    shader.pCode = dmaCompositorShader;
++    VkShaderModule module = VK_NULL_HANDLE;
++    VK_CHECK(VK_DEVICE(vkCreateShaderModule)(api.device, &shader, nullptr, &module));
++
++    VkComputePipelineCreateInfo pipeline{};
++    pipeline.sType = VK_STRUCTURE_TYPE_COMPUTE_PIPELINE_CREATE_INFO;
++    pipeline.stage.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
++    pipeline.stage.stage = VK_SHADER_STAGE_COMPUTE_BIT;
++    pipeline.stage.module = module;
++    pipeline.stage.pName = "main";
++    pipeline.layout = compositorLayout;
++    const auto result = VK_DEVICE(vkCreateComputePipelines)(api.device, VK_NULL_HANDLE, 1,
++                                                            &pipeline, nullptr, &compositor);
++    VK_DEVICE(vkDestroyShaderModule)(api.device, module, nullptr);
++    require(result, "Create Vulkan texture compositor");
++
++    constexpr uint32_t slots = 2;
++    const VkDescriptorPoolSize sizes[] = {
++        {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, slots},
++        {VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, slots},
++    };
++    VkDescriptorPoolCreateInfo poolInfo{};
++    poolInfo.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO;
++    poolInfo.maxSets = slots;
++    poolInfo.poolSizeCount = 2;
++    poolInfo.pPoolSizes = sizes;
++    VK_CHECK(VK_DEVICE(vkCreateDescriptorPool)(api.device, &poolInfo, nullptr, &compositorPool));
++}
++
++void Context::releaseCompositor()
++{
++    if (compositorPool) VK_DEVICE(vkDestroyDescriptorPool)(api.device, compositorPool, nullptr);
++    if (compositor) VK_DEVICE(vkDestroyPipeline)(api.device, compositor, nullptr);
++    if (compositorLayout) VK_DEVICE(vkDestroyPipelineLayout)(api.device, compositorLayout, nullptr);
++    if (compositorSetLayout)
++        VK_DEVICE(vkDestroyDescriptorSetLayout)(api.device, compositorSetLayout, nullptr);
++    if (sampler) VK_DEVICE(vkDestroySampler)(api.device, sampler, nullptr);
++    compositorPool = VK_NULL_HANDLE;
++    compositor = VK_NULL_HANDLE;
++    compositorLayout = VK_NULL_HANDLE;
++    compositorSetLayout = VK_NULL_HANDLE;
++    sampler = VK_NULL_HANDLE;
++    compositorUsed = false;
++}
++
++void Context::compose(DmaFrame& output, VkImageLayout layout, unsigned width, unsigned height)
++{
++    const VkDescriptorImageInfo texture{sampler, image.image_view, layout};
++    const VkDescriptorBufferInfo buffer{output.buffer, 0, VK_WHOLE_SIZE};
++    VkWriteDescriptorSet writes[2]{};
++    for (unsigned binding = 0; binding < 2; ++binding) {
++        writes[binding].sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET;
++        writes[binding].dstSet = output.descriptors;
++        writes[binding].dstBinding = binding;
++        writes[binding].descriptorCount = 1;
++    }
++    writes[0].descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;
++    writes[0].pImageInfo = &texture;
++    writes[1].descriptorType = VK_DESCRIPTOR_TYPE_STORAGE_BUFFER;
++    writes[1].pBufferInfo = &buffer;
++    VK_DEVICE(vkUpdateDescriptorSets)(api.device, 2, writes, 0, nullptr);
++
++    const uint32_t parameters[] = {width, height,
++        static_cast<uint32_t>(output.stride / sizeof(uint32_t)), core.bottom_left_origin ? 1u : 0u};
++    VK_DEVICE(vkCmdBindPipeline)(output.command, VK_PIPELINE_BIND_POINT_COMPUTE, compositor);
++    VK_DEVICE(vkCmdBindDescriptorSets)(output.command, VK_PIPELINE_BIND_POINT_COMPUTE,
++                                      compositorLayout, 0, 1, &output.descriptors, 0, nullptr);
++    VK_DEVICE(vkCmdPushConstants)(output.command, compositorLayout, VK_SHADER_STAGE_COMPUTE_BIT,
++                                  0, sizeof(parameters), parameters);
++    VK_DEVICE(vkCmdDispatch)(output.command, (width + 7) / 8, (height + 7) / 8, 1);
++    if (!compositorUsed) {
++        logger.log(Logger::INF, "Vulkan texture compositor active (DMA-BUF)");
++        compositorUsed = true;
++    }
++}
++
++void Context::attachDma(DmaFrame& target, const DmaTarget& requested)
++{
++    const int fd = requested.fd;
++    const auto bytes = requested.allocation;
++    const auto stride = requested.stride;
++    const auto fdProperties = VK_DEVICE(vkGetMemoryFdPropertiesKHR);
++    if (fd < 0 || !bytes || !stride || stride % sizeof(uint32_t) || !fdProperties)
++        throw std::runtime_error("Vulkan DMA-BUF import unavailable");
++
++    constexpr auto type = VK_EXTERNAL_MEMORY_HANDLE_TYPE_DMA_BUF_BIT_EXT;
++    VkExternalMemoryBufferCreateInfo external{};
++    external.sType = VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_BUFFER_CREATE_INFO;
++    external.handleTypes = type;
++    VkBufferCreateInfo buffer{};
++    buffer.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
++    buffer.pNext = &external;
++    buffer.size = bytes;
++    buffer.usage = VK_BUFFER_USAGE_TRANSFER_DST_BIT;
++    if (compositor) buffer.usage |= VK_BUFFER_USAGE_STORAGE_BUFFER_BIT;
++    VK_CHECK(VK_DEVICE(vkCreateBuffer)(api.device, &buffer, nullptr, &target.buffer));
++    VkMemoryRequirements requirements{};
++    VK_DEVICE(vkGetBufferMemoryRequirements)(api.device, target.buffer, &requirements);
++    VkMemoryFdPropertiesKHR info{};
++    info.sType = VK_STRUCTURE_TYPE_MEMORY_FD_PROPERTIES_KHR;
++    VK_CHECK(fdProperties(api.device, type, fd, &info));
++    const auto types = requirements.memoryTypeBits & info.memoryTypeBits;
++    if (!types || requirements.size > bytes)
++        throw std::runtime_error("DRM DMA-BUF does not meet Vulkan allocation requirements");
++
++    VkImportMemoryFdInfoKHR import{};
++    import.sType = VK_STRUCTURE_TYPE_IMPORT_MEMORY_FD_INFO_KHR;
++    import.handleType = type;
++    import.fd = dup(fd);
++    if (import.fd < 0) throw std::runtime_error("Duplicate DRM DMA-BUF fd failed");
++    VkMemoryAllocateInfo allocation{};
++    allocation.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO;
++    allocation.pNext = &import;
++    allocation.allocationSize = bytes;
++    allocation.memoryTypeIndex = __builtin_ctz(types);
++    const auto result = VK_DEVICE(vkAllocateMemory)(api.device, &allocation, nullptr, &target.memory);
++    if (result != VK_SUCCESS) close(import.fd);
++    require(result, "Import Vulkan DMA-BUF");
++    VK_CHECK(VK_DEVICE(vkBindBufferMemory)(api.device, target.buffer, target.memory, 0));
++    VkCommandBufferAllocateInfo cmd{};
++    cmd.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
++    cmd.commandPool = pool;
++    cmd.commandBufferCount = 1;
++    cmd.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
++    VK_CHECK(VK_DEVICE(vkAllocateCommandBuffers)(api.device, &cmd, &target.command));
++    VkFenceCreateInfo fenceInfo{};
++    fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
++    VK_CHECK(VK_DEVICE(vkCreateFence)(api.device, &fenceInfo, nullptr, &target.fence));
++    if (compositor) {
++        VkDescriptorSetAllocateInfo set{};
++        set.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO;
++        set.descriptorPool = compositorPool;
++        set.descriptorSetCount = 1;
++        set.pSetLayouts = &compositorSetLayout;
++        VK_CHECK(VK_DEVICE(vkAllocateDescriptorSets)(api.device, &set, &target.descriptors));
++    }
++    target.capacity = bytes;
++    target.stride = stride;
++}
++
++void Context::submit(bool read, DmaFrame* dma, bool sampleTexture,
++                     unsigned frameWidth, unsigned frameHeight)
++{
++    const auto command = dma ? dma->command : copy;
++    const auto completion = dma ? dma->fence : fence;
++    if (read) {
++        const auto format = image.create_info.format;
++        if (format != VK_FORMAT_B8G8R8A8_UNORM && format != VK_FORMAT_B8G8R8A8_SRGB &&
++            format != VK_FORMAT_R8G8B8A8_UNORM && format != VK_FORMAT_R8G8B8A8_SRGB)
++            throw std::runtime_error("Unsupported Vulkan frame format");
++        if (sourceQueue != VK_QUEUE_FAMILY_IGNORED && sourceQueue != api.queue_index)
++            throw std::runtime_error("Vulkan frame belongs to a different queue family");
++        if (!dma) allocate(size_t(frameWidth) * frameHeight * sizeof(uint32_t));
++        const auto output = dma ? dma->buffer : staging;
++        VK_CHECK(VK_DEVICE(vkResetCommandBuffer)(command, 0));
++        VkCommandBufferBeginInfo begin{};
++        begin.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
++        begin.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
++        VK_CHECK(VK_DEVICE(vkBeginCommandBuffer)(command, &begin));
++
++        const auto range = image.create_info.subresourceRange;
++        const auto layout = image.image_layout == VK_IMAGE_LAYOUT_GENERAL
++            ? VK_IMAGE_LAYOUT_GENERAL
++            : (sampleTexture ? VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
++                             : VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL);
++        const auto workStage = sampleTexture ? VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT
++                                             : VK_PIPELINE_STAGE_TRANSFER_BIT;
++        const auto writeAccess = sampleTexture ? VK_ACCESS_SHADER_WRITE_BIT
++                                               : VK_ACCESS_TRANSFER_WRITE_BIT;
++        VkImageMemoryBarrier barrier{};
++        barrier.sType = VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER;
++        barrier.oldLayout = image.image_layout;
++        barrier.newLayout = layout;
++        barrier.srcAccessMask = VK_ACCESS_MEMORY_WRITE_BIT;
++        barrier.dstAccessMask = sampleTexture ? VK_ACCESS_SHADER_READ_BIT : VK_ACCESS_TRANSFER_READ_BIT;
++        barrier.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
++        barrier.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
++        barrier.image = image.create_info.image;
++        barrier.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, range.baseMipLevel, 1, range.baseArrayLayer, 1};
++        const auto pipelineBarrier = VK_DEVICE(vkCmdPipelineBarrier);
++        VkBufferMemoryBarrier acquire{};
++        acquire.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
++        acquire.dstAccessMask = writeAccess;
++        acquire.srcQueueFamilyIndex = VK_QUEUE_FAMILY_EXTERNAL;
++        acquire.dstQueueFamilyIndex = api.queue_index;
++        acquire.buffer = output;
++        acquire.size = VK_WHOLE_SIZE;
++        pipelineBarrier(command, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, workStage,
++                        0, 0, nullptr, dma ? 1 : 0, &acquire, 1, &barrier);
++
++        if (sampleTexture) {
++            compose(*dma, layout, frameWidth, frameHeight);
++        } else {
++            VkBufferImageCopy region{};
++            region.imageSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, range.baseMipLevel, range.baseArrayLayer, 1};
++            if (dma) region.bufferRowLength = dma->stride / sizeof(uint32_t);
++            region.imageExtent = {frameWidth, frameHeight, 1};
++            VK_DEVICE(vkCmdCopyImageToBuffer)(command, barrier.image, layout, output, 1, &region);
++        }
++
++        std::swap(barrier.oldLayout, barrier.newLayout);
++        barrier.srcAccessMask = barrier.dstAccessMask;
++        barrier.dstAccessMask = VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT;
++        VkBufferMemoryBarrier host{};
++        host.sType = VK_STRUCTURE_TYPE_BUFFER_MEMORY_BARRIER;
++        host.srcAccessMask = writeAccess;
++        host.dstAccessMask = dma ? 0 : VK_ACCESS_HOST_READ_BIT;
++        host.srcQueueFamilyIndex = dma ? api.queue_index : VK_QUEUE_FAMILY_IGNORED;
++        host.dstQueueFamilyIndex = dma ? VK_QUEUE_FAMILY_EXTERNAL : VK_QUEUE_FAMILY_IGNORED;
++        host.buffer = output;
++        host.size = VK_WHOLE_SIZE;
++        pipelineBarrier(command, workStage,
++                        VK_PIPELINE_STAGE_ALL_COMMANDS_BIT | VK_PIPELINE_STAGE_HOST_BIT,
++                        0, 0, nullptr, 1, &host, 1, &barrier);
++        VK_CHECK(VK_DEVICE(vkEndCommandBuffer)(command));
++    }
++
++    if (!commands.empty() || !read) waits.clear();
++    if (read) commands.push_back(command);
++    if (commands.empty() && !signal) return;
++
++    std::vector<VkPipelineStageFlags> stages(waits.size(), VK_PIPELINE_STAGE_ALL_COMMANDS_BIT);
++    VkSubmitInfo submit{};
++    submit.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
++    submit.waitSemaphoreCount = static_cast<uint32_t>(waits.size());
++    submit.pWaitSemaphores = waits.data();
++    submit.pWaitDstStageMask = stages.data();
++    submit.commandBufferCount = static_cast<uint32_t>(commands.size());
++    submit.pCommandBuffers = commands.data();
++    submit.signalSemaphoreCount = signal ? 1 : 0;
++    submit.pSignalSemaphores = &signal;
++
++    VK_CHECK(VK_DEVICE(vkResetFences)(api.device, 1, &completion));
++    {
++        std::lock_guard lock(queueMutex);
++        VK_CHECK(VK_DEVICE(vkQueueSubmit)(api.queue, 1, &submit, completion));
++    }
++    if (!dma) VK_CHECK(VK_DEVICE(vkWaitForFences)(api.device, 1, &completion, VK_TRUE, UINT64_MAX));
++}
++
++bool defaultDevice(retro_vulkan_context& result)
++{
++    uint32_t count = 0;
++    const auto enumerate = VK_INSTANCE(vkEnumeratePhysicalDevices);
++    if (enumerate(context.api.instance, &count, nullptr) != VK_SUCCESS || !count) return false;
++    std::vector<VkPhysicalDevice> devices(count);
++    if (enumerate(context.api.instance, &count, devices.data()) != VK_SUCCESS) return false;
++    const auto properties = VK_INSTANCE(vkGetPhysicalDeviceQueueFamilyProperties);
++    for (auto gpu : devices) {
++        uint32_t queues = 0;
++        properties(gpu, &queues, nullptr);
++        std::vector<VkQueueFamilyProperties> families(queues);
++        properties(gpu, &queues, families.data());
++        for (uint32_t family = 0; family < queues; ++family) {
++            constexpr auto flags = VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT;
++            if (!families[family].queueCount || (families[family].queueFlags & flags) != flags)
++                continue;
++            const float priority = 1.0f;
++            VkDeviceQueueCreateInfo queue{};
++            queue.sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
++            queue.queueFamilyIndex = family;
++            queue.queueCount = 1;
++            queue.pQueuePriorities = &priority;
++            VkDeviceCreateInfo info{};
++            info.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO;
++            info.queueCreateInfoCount = 1;
++            info.pQueueCreateInfos = &queue;
++            if (VK_INSTANCE(vkCreateDevice)(gpu, &info, nullptr, &result.device) != VK_SUCCESS)
++                continue;
++            result.gpu = gpu;
++            result.queue_family_index = family;
++            const auto getQueue = reinterpret_cast<PFN_vkGetDeviceQueue>(
++                context.api.get_device_proc_addr(result.device, "vkGetDeviceQueue"));
++            getQueue(result.device, family, 0, &result.queue);
++            return true;
++        }
++    }
++    return false;
++}
++}
++
++bool active()
++{
++    return context.core.context_type == RETRO_HW_CONTEXT_VULKAN;
++}
++
++bool configuredForFlycast()
++{
++    return (isFlycast() || isFlycast2021()) &&
++           configValue("retrorun_video_renderer", "opengl") == "vulkan";
++}
++
++bool requested()
++{
++    const auto* value = std::getenv("RR_ENABLE_VULKAN");
++    return active() || (value ? std::strcmp(value, "1") == 0 : configuredForFlycast());
++}
++
++unsigned dmaMode()
++{
++    if (const auto* mode = std::getenv("RR_VULKAN_DMABUF")) {
++        if (std::strcmp(mode, "1") == 0) return 1;
++        if (std::strcmp(mode, "2") == 0) return 2;
++        return 0;
++    }
++    return configuredForFlycast() ? 2 : 0;
++}
++
++bool available()
++{
++    if (!context.loader) {
++        context.loader = dlopen("libvulkan.so.1", RTLD_NOW | RTLD_LOCAL);
++        if (!context.loader) return false;
++        context.api.get_instance_proc_addr = reinterpret_cast<PFN_vkGetInstanceProcAddr>(
++            dlsym(context.loader, "vkGetInstanceProcAddr"));
++    }
++    return context.api.get_instance_proc_addr != nullptr;
++}
++
++bool environment(unsigned command, void* data)
++{
++    if (!data) return false;
++    switch (command) {
++    case RETRO_ENVIRONMENT_SET_HW_RENDER: {
++        auto& hw = *static_cast<retro_hw_render_callback*>(data);
++        if (!available() || !hw.context_reset) return false;
++        hw.get_current_framebuffer = nullptr;
++        hw.get_proc_address = nullptr;
++        context.core = hw;
++        return true;
++    }
++    case RETRO_ENVIRONMENT_GET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_SUPPORT: {
++        auto& info = *static_cast<retro_hw_render_context_negotiation_interface*>(data);
++        info.interface_version = info.interface_type ==
++            RETRO_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_VULKAN && available() ? 1 : 0;
++        return true;
++    }
++    case RETRO_ENVIRONMENT_SET_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE: {
++        const auto* info = static_cast<const retro_hw_render_context_negotiation_interface*>(data);
++        if (info->interface_type != RETRO_HW_RENDER_CONTEXT_NEGOTIATION_INTERFACE_VULKAN ||
++            !info->interface_version || context.api.instance)
++            return false;
++        context.negotiation = static_cast<const retro_hw_render_context_negotiation_interface_vulkan*>(data);
++        return true;
++    }
++    case RETRO_ENVIRONMENT_GET_HW_RENDER_INTERFACE:
++        if (!context.reset) return false;
++        *static_cast<const retro_hw_render_interface**>(data) =
++            reinterpret_cast<const retro_hw_render_interface*>(&context.api);
++        return true;
++    default:
++        return false;
++    }
++}
++
++void start(const DmaTarget* targets, unsigned count)
++{
++    if (context.core.context_type != RETRO_HW_CONTEXT_VULKAN) return;
++    auto& api = context.api;
++    VkApplicationInfo application{};
++    application.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
++    application.pApplicationName = "RetroRun";
++    application.apiVersion = VK_API_VERSION_1_0;
++    VkInstanceCreateInfo info{};
++    info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
++    info.pApplicationInfo = &application;
++    const auto* negotiation = context.negotiation;
++    if (negotiation && negotiation->get_application_info) {
++        if (const auto* external = negotiation->get_application_info())
++            application = *external;
++    }
++    uint32_t loaderVersion = VK_API_VERSION_1_0;
++    if (const auto enumerateVersion = VK_INSTANCE(vkEnumerateInstanceVersion))
++        VK_CHECK(enumerateVersion(&loaderVersion));
++    application.apiVersion = std::max(application.apiVersion, loaderVersion);
++    VK_CHECK(VK_INSTANCE(vkCreateInstance)(&info, nullptr, &api.instance));
++    api.get_device_proc_addr = VK_INSTANCE(vkGetDeviceProcAddr);
++    retro_vulkan_context device{};
++    if (negotiation && negotiation->create_device) {
++        VkPhysicalDeviceFeatures features{};
++        const char* extensions[] = {VK_KHR_EXTERNAL_MEMORY_FD_EXTENSION_NAME,
++                                    VK_EXT_EXTERNAL_MEMORY_DMA_BUF_EXTENSION_NAME};
++        const char* noLayers[] = {nullptr};
++        context.negotiated = negotiation->create_device(&device, api.instance, VK_NULL_HANDLE,
++            VK_NULL_HANDLE, api.get_instance_proc_addr, extensions, count ? 2 : 0,
++            noLayers, 0, &features);
++    }
++    if (!context.negotiated && !defaultDevice(device))
++        throw std::runtime_error("No usable Vulkan graphics device");
++    api.gpu = device.gpu;
++    api.device = device.device;
++    api.queue = device.queue;
++    api.queue_index = device.queue_family_index;
++    if (!api.gpu || !api.device || !api.queue)
++        throw std::runtime_error("Incomplete Vulkan context from core");
++
++    VkPhysicalDeviceProperties properties{};
++    VK_INSTANCE(vkGetPhysicalDeviceProperties)(api.gpu, &properties);
++    VkCommandPoolCreateInfo pool{};
++    pool.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO;
++    pool.queueFamilyIndex = api.queue_index;
++    pool.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
++    VK_CHECK(VK_CONTEXT_DEVICE(vkCreateCommandPool)(api.device, &pool, nullptr, &context.pool));
++    VkCommandBufferAllocateInfo allocation{};
++    allocation.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
++    allocation.commandPool = context.pool;
++    allocation.commandBufferCount = 1;
++    allocation.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
++    VK_CHECK(VK_CONTEXT_DEVICE(vkAllocateCommandBuffers)(api.device, &allocation, &context.copy));
++    VkFenceCreateInfo fence{};
++    fence.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
++    VK_CHECK(VK_CONTEXT_DEVICE(vkCreateFence)(api.device, &fence, nullptr, &context.fence));
++
++    if (count) {
++        const auto attach = [&] {
++            for (unsigned i = 0; i < count; ++i)
++                context.attachDma(context.dmaFrames.at(i), targets[i]);
++            context.dmaCount = count;
++        };
++        const auto* compose = std::getenv("RR_VULKAN_COMPOSITOR");
++        if (compose ? std::strcmp(compose, "1") == 0 : configuredForFlycast()) {
++            try {
++                uint32_t queueCount = 0;
++                const auto properties = VK_INSTANCE(vkGetPhysicalDeviceQueueFamilyProperties);
++                properties(api.gpu, &queueCount, nullptr);
++                std::vector<VkQueueFamilyProperties> queues(queueCount);
++                properties(api.gpu, &queueCount, queues.data());
++                if (!(queues.at(api.queue_index).queueFlags & VK_QUEUE_COMPUTE_BIT))
++                    throw std::runtime_error("Vulkan core queue cannot run compute");
++                context.createCompositor();
++                attach();
++            } catch (const std::exception& error) {
++                context.detachDma();
++                context.releaseCompositor();
++                logger.log(Logger::WARN, "Vulkan texture compositor unavailable: %s", error.what());
++            }
++        }
++        if (!dmaActive()) {
++            try {
++                attach();
++            } catch (const std::exception& error) {
++                context.detachDma();
++                logger.log(Logger::WARN, "Vulkan DMA-BUF unavailable: %s", error.what());
++            }
++        }
++    }
++    logger.log(Logger::INF, "Vulkan device: %s (%s, %u DMA buffers)", properties.deviceName,
++               dmaActive() ? "DRM DMA-BUF" : "synchronous readback", context.dmaCount.load());
++
++    api.interface_type = RETRO_HW_RENDER_INTERFACE_VULKAN;
++    api.interface_version = RETRO_HW_RENDER_INTERFACE_VULKAN_VERSION;
++    api.handle = &context;
++    api.set_image = [](void* handle, const retro_vulkan_image* image, uint32_t count,
++                       const VkSemaphore* waits, uint32_t family) {
++        auto& state = *static_cast<Context*>(handle);
++        std::lock_guard lock(state.frameMutex);
++        state.image = image ? *image : retro_vulkan_image{};
++        state.sourceQueue = family;
++        state.waits.clear();
++        if (count) state.waits.assign(waits, waits + count);
++    };
++    api.get_sync_index = [](void*) { return context.nextDma.load(); };
++    api.get_sync_index_mask = [](void*) { return context.dmaCount == 2 ? 3u : 1u; };
++    // The slot published for the next core frame has already been retired.
++    api.wait_sync_index = [](void*) {};
++    api.set_command_buffers = [](void* handle, uint32_t count, const VkCommandBuffer* commands) {
++        auto& state = *static_cast<Context*>(handle);
++        std::lock_guard lock(state.frameMutex);
++        state.commands.clear();
++        if (count) state.commands.assign(commands, commands + count);
++    };
++    api.lock_queue = [](void* handle) { static_cast<Context*>(handle)->queueMutex.lock(); };
++    api.unlock_queue = [](void* handle) { static_cast<Context*>(handle)->queueMutex.unlock(); };
++    api.set_signal_semaphore = [](void* handle, VkSemaphore semaphore) {
++        auto& state = *static_cast<Context*>(handle);
++        std::lock_guard lock(state.frameMutex);
++        state.signal = semaphore;
++    };
++    context.reset = true;
++    context.core.context_reset();
++}
++
++void stop()
++{
++    auto& api = context.api;
++    if (api.device) {
++        std::lock_guard lock(context.queueMutex);
++        VK_CONTEXT_DEVICE(vkDeviceWaitIdle)(api.device);
++    }
++    if (context.reset && context.core.context_destroy) context.core.context_destroy();
++    context.reset = false;
++}
++
++void release()
++{
++    auto& api = context.api;
++    if (api.device) {
++        VK_CONTEXT_DEVICE(vkDeviceWaitIdle)(api.device);
++        context.detachDma();
++        context.releaseCompositor();
++        context.releaseStaging();
++        if (context.fence) VK_CONTEXT_DEVICE(vkDestroyFence)(api.device, context.fence, nullptr);
++        if (context.pool) VK_CONTEXT_DEVICE(vkDestroyCommandPool)(api.device, context.pool, nullptr);
++        if (context.negotiated && context.negotiation->destroy_device)
++            context.negotiation->destroy_device();
++        VK_CONTEXT_DEVICE(vkDestroyDevice)(api.device, nullptr);
++    }
++    if (api.instance) VK_INSTANCE(vkDestroyInstance)(api.instance, nullptr);
++    if (context.loader) dlclose(context.loader);
++    context.loader = nullptr;
++    api = {};
++}
++
++bool dmaActive() { return context.dmaCount != 0; }
++int dmaFrameIndex() { return context.displayedDma; }
++
++void detachDmaTarget()
++{
++    std::lock_guard lock(context.queueMutex);
++    VK_CHECK(VK_CONTEXT_DEVICE(vkDeviceWaitIdle)(context.api.device));
++    context.detachDma();
++}
++
++const void* frame(const void* data, unsigned& width, unsigned& height, size_t& pitch, bool allowDma)
++{
++    if (!context.reset || (data && data != RETRO_HW_FRAME_BUFFER_VALID)) return data;
++    std::lock_guard lock(context.frameMutex);
++    const bool read = data == RETRO_HW_FRAME_BUFFER_VALID && context.image.create_info.image;
++    if (read && (!width || !height || width > 4096 || height > 4096))
++        throw std::runtime_error("Invalid Vulkan frame dimensions");
++    const auto format = context.image.create_info.format;
++    const bool bgra = format == VK_FORMAT_B8G8R8A8_UNORM || format == VK_FORMAT_B8G8R8A8_SRGB;
++    const auto index = context.nextDma.load();
++    auto& candidate = context.dmaFrames[index];
++    const bool sampleTexture = context.compositor && context.image.image_view &&
++        (format == VK_FORMAT_B8G8R8A8_UNORM || format == VK_FORMAT_R8G8B8A8_UNORM);
++    const bool dma = read && allowDma && dmaActive() &&
++        (sampleTexture || (bgra && !context.core.bottom_left_origin)) &&
++        width <= candidate.stride / sizeof(uint32_t) &&
++        size_t(candidate.stride) * height <= candidate.capacity;
++    context.submit(read, dma ? &candidate : nullptr, dma && sampleTexture, width, height);
++    if (dma) {
++        candidate.width = width;
++        candidate.height = height;
++        const int ready = context.pendingDma >= 0 ? context.pendingDma : static_cast<int>(index);
++        const auto& output = context.dmaFrames[ready];
++        VK_CHECK(VK_CONTEXT_DEVICE(vkWaitForFences)(context.api.device, 1, &output.fence, VK_TRUE, UINT64_MAX));
++        context.displayedDma = ready;
++        context.pendingDma = context.dmaCount == 2 ? static_cast<int>(index) : -1;
++        context.nextDma = context.dmaCount == 2 ? 1u - index : 0u;
++    } else if (read) {
++        context.displayedDma = context.pendingDma = -1;
++        context.width = width;
++        context.height = height;
++        context.pixels.resize(size_t(width) * height);
++        const auto* source = static_cast<const uint32_t*>(context.mapped);
++        const bool rgba = context.image.create_info.format == VK_FORMAT_R8G8B8A8_UNORM ||
++                          context.image.create_info.format == VK_FORMAT_R8G8B8A8_SRGB;
++        for (unsigned y = 0; y < height; ++y) {
++            const unsigned row = context.core.bottom_left_origin ? height - 1 - y : y;
++            const auto* from = source + size_t(row) * width;
++            auto* to = context.pixels.data() + size_t(y) * width;
++            if (rgba)
++                std::transform(from, from + width, to, [](uint32_t pixel) {
++                    return (pixel & 0x0000ff00u) | ((pixel & 0x000000ffu) << 16) |
++                           ((pixel & 0x00ff0000u) >> 16);
++                });
++            else
++                std::copy_n(from, width, to);
++        }
++    }
++    context.image = {};
++    context.commands.clear();
++    context.waits.clear();
++    context.signal = VK_NULL_HANDLE;
++    if (context.displayedDma >= 0) {
++        const auto& output = context.dmaFrames[context.displayedDma];
++        width = output.width;
++        height = output.height;
++        pitch = output.stride;
++        return RETRO_HW_FRAME_BUFFER_VALID;
++    }
++    if (context.pixels.empty()) return nullptr;
++    width = context.width;
++    height = context.height;
++    pitch = size_t(width) * sizeof(uint32_t);
++    return context.pixels.data();
++}
++}
+diff --git a/src/video/vulkan-core.h b/src/video/vulkan-core.h
+new file mode 100644
+index 0000000..de9f257
+--- /dev/null
++++ b/src/video/vulkan-core.h
+@@ -0,0 +1,26 @@
++#pragma once
++
++#ifdef RR_VULKAN
++#include "libretro_vulkan.h"
++
++namespace rr::vulkan {
++bool available();
++bool requested();
++unsigned dmaMode();
++bool environment(unsigned command, void* data);
++struct DmaTarget {
++    int fd;
++    size_t allocation;
++    unsigned stride;
++};
++void start(const DmaTarget* targets = nullptr, unsigned count = 0);
++int dmaFrameIndex();
++void detachDmaTarget();
++bool dmaActive();
++void stop();
++void release();
++bool active();
++const void* frame(const void* data, unsigned& width, unsigned& height, size_t& pitch,
++                  bool allowDma = true);
++}
++#endif
+diff --git a/src/video/vulkan-dma-compositor-spirv.h b/src/video/vulkan-dma-compositor-spirv.h
+new file mode 100644
+index 0000000..d860985
+--- /dev/null
++++ b/src/video/vulkan-dma-compositor-spirv.h
+@@ -0,0 +1,87 @@
++// Generated from vulkan-dma-compositor.comp with glslangValidator -V.
++#pragma once
++
++#include <cstdint>
++
++namespace rr::vulkan {
++inline constexpr uint32_t dmaCompositorShader[] = {
++    0x07230203, 0x00010000, 0x0008000b, 0x00000063, 0x00000000, 0x00020011, 0x00000001, 0x0006000b,
++    0x00000001, 0x4c534c47, 0x6474732e, 0x3035342e, 0x00000000, 0x0003000e, 0x00000000, 0x00000001,
++    0x0006000f, 0x00000005, 0x00000004, 0x6e69616d, 0x00000000, 0x0000000c, 0x00060010, 0x00000004,
++    0x00000011, 0x00000008, 0x00000008, 0x00000001, 0x00030003, 0x00000002, 0x000001c2, 0x00040005,
++    0x00000004, 0x6e69616d, 0x00000000, 0x00040005, 0x00000009, 0x65786970, 0x0000006c, 0x00080005,
++    0x0000000c, 0x475f6c67, 0x61626f6c, 0x766e496c, 0x7461636f, 0x496e6f69, 0x00000044, 0x00040005,
++    0x00000014, 0x6d617246, 0x00000065, 0x00050006, 0x00000014, 0x00000000, 0x74646977, 0x00000068,
++    0x00050006, 0x00000014, 0x00000001, 0x67696568, 0x00007468, 0x00050006, 0x00000014, 0x00000002,
++    0x69727473, 0x00006564, 0x00050006, 0x00000014, 0x00000003, 0x70696c66, 0x00000059, 0x00040005,
++    0x00000016, 0x6d617266, 0x00000065, 0x00040005, 0x0000002b, 0x72756f73, 0x00596563, 0x00040005,
++    0x00000040, 0x6f6c6f63, 0x00000072, 0x00050005, 0x00000044, 0x65726f63, 0x74786554, 0x00657275,
++    0x00040005, 0x00000050, 0x6e616353, 0x0074756f, 0x00050006, 0x00000050, 0x00000000, 0x65786970,
++    0x0000736c, 0x00030005, 0x00000052, 0x00000000, 0x00040047, 0x0000000c, 0x0000000b, 0x0000001c,
++    0x00030047, 0x00000014, 0x00000002, 0x00050048, 0x00000014, 0x00000000, 0x00000023, 0x00000000,
++    0x00050048, 0x00000014, 0x00000001, 0x00000023, 0x00000004, 0x00050048, 0x00000014, 0x00000002,
++    0x00000023, 0x00000008, 0x00050048, 0x00000014, 0x00000003, 0x00000023, 0x0000000c, 0x00040047,
++    0x00000044, 0x00000021, 0x00000000, 0x00040047, 0x00000044, 0x00000022, 0x00000000, 0x00040047,
++    0x0000004f, 0x00000006, 0x00000004, 0x00030047, 0x00000050, 0x00000003, 0x00040048, 0x00000050,
++    0x00000000, 0x00000019, 0x00050048, 0x00000050, 0x00000000, 0x00000023, 0x00000000, 0x00030047,
++    0x00000052, 0x00000019, 0x00040047, 0x00000052, 0x00000021, 0x00000001, 0x00040047, 0x00000052,
++    0x00000022, 0x00000000, 0x00040047, 0x00000062, 0x0000000b, 0x00000019, 0x00020013, 0x00000002,
++    0x00030021, 0x00000003, 0x00000002, 0x00040015, 0x00000006, 0x00000020, 0x00000000, 0x00040017,
++    0x00000007, 0x00000006, 0x00000002, 0x00040020, 0x00000008, 0x00000007, 0x00000007, 0x00040017,
++    0x0000000a, 0x00000006, 0x00000003, 0x00040020, 0x0000000b, 0x00000001, 0x0000000a, 0x0004003b,
++    0x0000000b, 0x0000000c, 0x00000001, 0x00020014, 0x0000000f, 0x0004002b, 0x00000006, 0x00000010,
++    0x00000000, 0x00040020, 0x00000011, 0x00000007, 0x00000006, 0x0006001e, 0x00000014, 0x00000006,
++    0x00000006, 0x00000006, 0x00000006, 0x00040020, 0x00000015, 0x00000009, 0x00000014, 0x0004003b,
++    0x00000015, 0x00000016, 0x00000009, 0x00040015, 0x00000017, 0x00000020, 0x00000001, 0x0004002b,
++    0x00000017, 0x00000018, 0x00000000, 0x00040020, 0x00000019, 0x00000009, 0x00000006, 0x0004002b,
++    0x00000006, 0x00000020, 0x00000001, 0x0004002b, 0x00000017, 0x00000023, 0x00000001, 0x0004002b,
++    0x00000017, 0x0000002c, 0x00000003, 0x00030016, 0x0000003d, 0x00000020, 0x00040017, 0x0000003e,
++    0x0000003d, 0x00000004, 0x00040020, 0x0000003f, 0x00000007, 0x0000003e, 0x00090019, 0x00000041,
++    0x0000003d, 0x00000001, 0x00000000, 0x00000000, 0x00000000, 0x00000001, 0x00000000, 0x0003001b,
++    0x00000042, 0x00000041, 0x00040020, 0x00000043, 0x00000000, 0x00000042, 0x0004003b, 0x00000043,
++    0x00000044, 0x00000000, 0x00040017, 0x0000004b, 0x00000017, 0x00000002, 0x0003001d, 0x0000004f,
++    0x00000006, 0x0003001e, 0x00000050, 0x0000004f, 0x00040020, 0x00000051, 0x00000002, 0x00000050,
++    0x0004003b, 0x00000051, 0x00000052, 0x00000002, 0x0004002b, 0x00000017, 0x00000055, 0x00000002,
++    0x00040020, 0x0000005f, 0x00000002, 0x00000006, 0x0004002b, 0x00000006, 0x00000061, 0x00000008,
++    0x0006002c, 0x0000000a, 0x00000062, 0x00000061, 0x00000061, 0x00000020, 0x00050036, 0x00000002,
++    0x00000004, 0x00000000, 0x00000003, 0x000200f8, 0x00000005, 0x0004003b, 0x00000008, 0x00000009,
++    0x00000007, 0x0004003b, 0x00000011, 0x0000002b, 0x00000007, 0x0004003b, 0x00000011, 0x00000030,
++    0x00000007, 0x0004003b, 0x0000003f, 0x00000040, 0x00000007, 0x0004003d, 0x0000000a, 0x0000000d,
++    0x0000000c, 0x0007004f, 0x00000007, 0x0000000e, 0x0000000d, 0x0000000d, 0x00000000, 0x00000001,
++    0x0003003e, 0x00000009, 0x0000000e, 0x00050041, 0x00000011, 0x00000012, 0x00000009, 0x00000010,
++    0x0004003d, 0x00000006, 0x00000013, 0x00000012, 0x00050041, 0x00000019, 0x0000001a, 0x00000016,
++    0x00000018, 0x0004003d, 0x00000006, 0x0000001b, 0x0000001a, 0x000500ae, 0x0000000f, 0x0000001c,
++    0x00000013, 0x0000001b, 0x000400a8, 0x0000000f, 0x0000001d, 0x0000001c, 0x000300f7, 0x0000001f,
++    0x00000000, 0x000400fa, 0x0000001d, 0x0000001e, 0x0000001f, 0x000200f8, 0x0000001e, 0x00050041,
++    0x00000011, 0x00000021, 0x00000009, 0x00000020, 0x0004003d, 0x00000006, 0x00000022, 0x00000021,
++    0x00050041, 0x00000019, 0x00000024, 0x00000016, 0x00000023, 0x0004003d, 0x00000006, 0x00000025,
++    0x00000024, 0x000500ae, 0x0000000f, 0x00000026, 0x00000022, 0x00000025, 0x000200f9, 0x0000001f,
++    0x000200f8, 0x0000001f, 0x000700f5, 0x0000000f, 0x00000027, 0x0000001c, 0x00000005, 0x00000026,
++    0x0000001e, 0x000300f7, 0x00000029, 0x00000000, 0x000400fa, 0x00000027, 0x00000028, 0x00000029,
++    0x000200f8, 0x00000028, 0x000100fd, 0x000200f8, 0x00000029, 0x00050041, 0x00000019, 0x0000002d,
++    0x00000016, 0x0000002c, 0x0004003d, 0x00000006, 0x0000002e, 0x0000002d, 0x000500ab, 0x0000000f,
++    0x0000002f, 0x0000002e, 0x00000010, 0x000300f7, 0x00000032, 0x00000000, 0x000400fa, 0x0000002f,
++    0x00000031, 0x00000039, 0x000200f8, 0x00000031, 0x00050041, 0x00000019, 0x00000033, 0x00000016,
++    0x00000023, 0x0004003d, 0x00000006, 0x00000034, 0x00000033, 0x00050082, 0x00000006, 0x00000035,
++    0x00000034, 0x00000020, 0x00050041, 0x00000011, 0x00000036, 0x00000009, 0x00000020, 0x0004003d,
++    0x00000006, 0x00000037, 0x00000036, 0x00050082, 0x00000006, 0x00000038, 0x00000035, 0x00000037,
++    0x0003003e, 0x00000030, 0x00000038, 0x000200f9, 0x00000032, 0x000200f8, 0x00000039, 0x00050041,
++    0x00000011, 0x0000003a, 0x00000009, 0x00000020, 0x0004003d, 0x00000006, 0x0000003b, 0x0000003a,
++    0x0003003e, 0x00000030, 0x0000003b, 0x000200f9, 0x00000032, 0x000200f8, 0x00000032, 0x0004003d,
++    0x00000006, 0x0000003c, 0x00000030, 0x0003003e, 0x0000002b, 0x0000003c, 0x0004003d, 0x00000042,
++    0x00000045, 0x00000044, 0x00050041, 0x00000011, 0x00000046, 0x00000009, 0x00000010, 0x0004003d,
++    0x00000006, 0x00000047, 0x00000046, 0x0004007c, 0x00000017, 0x00000048, 0x00000047, 0x0004003d,
++    0x00000006, 0x00000049, 0x0000002b, 0x0004007c, 0x00000017, 0x0000004a, 0x00000049, 0x00050050,
++    0x0000004b, 0x0000004c, 0x00000048, 0x0000004a, 0x00040064, 0x00000041, 0x0000004d, 0x00000045,
++    0x0007005f, 0x0000003e, 0x0000004e, 0x0000004d, 0x0000004c, 0x00000002, 0x00000018, 0x0003003e,
++    0x00000040, 0x0000004e, 0x00050041, 0x00000011, 0x00000053, 0x00000009, 0x00000020, 0x0004003d,
++    0x00000006, 0x00000054, 0x00000053, 0x00050041, 0x00000019, 0x00000056, 0x00000016, 0x00000055,
++    0x0004003d, 0x00000006, 0x00000057, 0x00000056, 0x00050084, 0x00000006, 0x00000058, 0x00000054,
++    0x00000057, 0x00050041, 0x00000011, 0x00000059, 0x00000009, 0x00000010, 0x0004003d, 0x00000006,
++    0x0000005a, 0x00000059, 0x00050080, 0x00000006, 0x0000005b, 0x00000058, 0x0000005a, 0x0004003d,
++    0x0000003e, 0x0000005c, 0x00000040, 0x0009004f, 0x0000003e, 0x0000005d, 0x0000005c, 0x0000005c,
++    0x00000002, 0x00000001, 0x00000000, 0x00000003, 0x0006000c, 0x00000006, 0x0000005e, 0x00000001,
++    0x00000037, 0x0000005d, 0x00060041, 0x0000005f, 0x00000060, 0x00000052, 0x00000018, 0x0000005b,
++    0x0003003e, 0x00000060, 0x0000005e, 0x000100fd, 0x00010038,
++};
++}
+diff --git a/src/video/vulkan-dma-compositor.comp b/src/video/vulkan-dma-compositor.comp
+new file mode 100644
+index 0000000..85da85c
+--- /dev/null
++++ b/src/video/vulkan-dma-compositor.comp
+@@ -0,0 +1,24 @@
++#version 450
++
++layout(local_size_x = 8, local_size_y = 8) in;
++layout(binding = 0) uniform sampler2D coreTexture;
++layout(std430, binding = 1) writeonly buffer Scanout {
++    uint pixels[];
++};
++
++layout(push_constant) uniform Frame {
++    uint width;
++    uint height;
++    uint stride;
++    uint flipY;
++} frame;
++
++void main() {
++    uvec2 pixel = gl_GlobalInvocationID.xy;
++    if (pixel.x >= frame.width || pixel.y >= frame.height)
++        return;
++
++    uint sourceY = frame.flipY != 0 ? frame.height - 1 - pixel.y : pixel.y;
++    vec4 color = texelFetch(coreTexture, ivec2(pixel.x, sourceY), 0);
++    pixels[pixel.y * frame.stride + pixel.x] = packUnorm4x8(color.bgra);
++}

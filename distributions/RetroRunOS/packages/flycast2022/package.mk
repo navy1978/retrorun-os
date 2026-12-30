@@ -14,9 +14,13 @@ pre_configure_target() {
   sed -i 's/^LDFLAGS[[:space:]]*:=[[:space:]]*//' "${PKG_BUILD}/Makefile"
   sed -i 's/define CORE_OPTION_NAME "reicast"/define CORE_OPTION_NAME "flycast2022"/' core/libretro/libretro_core_option_defines.h
   sed -i 's/"Flycast"/"Flycast 2022 LE"/g; s/RETRO_PIXEL_FORMAT_XRGB8888/RETRO_PIXEL_FORMAT_RGB565/g' core/libretro/libretro.cpp
+  sed -i '/^static bool set_vulkan_hw_render()/,+2 s/retro_hw_render_callback hw_render;/retro_hw_render_callback hw_render{};/' core/libretro/libretro.cpp
 }
 make_target() {
-  make ARCH=arm platform=arm64 HAVE_OPENMP=0 FORCE_GLES=1 HAVE_LTCG=0 \
+  export BUILD_SYSROOT="${SYSROOT_PREFIX}"
+  local vulkan=0
+  [ "${DEVICE}" != RG351MP ] || vulkan=1
+  make ARCH=arm platform=arm64 HAVE_VULKAN="$vulkan" HAVE_OPENMP=0 FORCE_GLES=1 HAVE_LTCG=0 \
     GIT_VERSION="${PKG_VERSION:0:7}" CC="${CC}" CXX="${CXX}" SHARED="-shared" \
     LDFLAGS="${LDFLAGS}" ${MAKEFLAGS}
 }

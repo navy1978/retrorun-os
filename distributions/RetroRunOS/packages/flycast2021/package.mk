@@ -20,6 +20,7 @@ pre_configure_target() {
   sed -i 's/define CORE_OPTION_NAME "reicast"/define CORE_OPTION_NAME "flycast2021"/g' core/libretro/libretro_core_option_defines.h
   sed -i 's/"Flycast"/"Flycast 2021"/g' core/libretro/libretro.cpp
   sed -i 's/RETRO_PIXEL_FORMAT_XRGB8888/RETRO_PIXEL_FORMAT_RGB565/g' core/libretro/libretro.cpp
+  sed -i '/^static bool set_vulkan_hw_render()/,+2 s/retro_hw_render_callback hw_render;/retro_hw_render_callback hw_render{};/' core/libretro/libretro.cpp
   export CFLAGS="${CFLAGS} -Wno-error=implicit-function-declaration"
 }
 
@@ -55,6 +56,8 @@ makeinstall_target() {
 # for the native GLES profile and otherwise adds an optional runtime dependency.
 make_target() {
   export BUILD_SYSROOT="${SYSROOT_PREFIX}"
-  make ARCH=arm platform=arm64 HAVE_OPENMP=0 GIT_VERSION="${PKG_VERSION:0:7}" \
+  local vulkan=0
+  [ "${DEVICE}" != RG351MP ] || vulkan=1
+  make ARCH=arm platform=arm64 HAVE_VULKAN="$vulkan" HAVE_OPENMP=0 GIT_VERSION="${PKG_VERSION:0:7}" \
     CC="${CC}" CXX="${CXX}" SHARED="-shared" LDFLAGS="${LDFLAGS}" ${MAKEFLAGS}
 }

@@ -979,6 +979,17 @@
       "target": "",
       "unpack": ""
     },
+    "malisx2": {
+      "bootstrap": "",
+      "hierarchy": "local",
+      "host": "",
+      "init": "",
+      "name": "malisx2",
+      "section": "",
+      "source": "distributions/RetroRunOS/packages/malisx2",
+      "target": "toolchain vulkan-loader libmali",
+      "unpack": ""
+    },
     "mame2003-plus": {
       "bootstrap": "",
       "hierarchy": "global",
@@ -1405,7 +1416,7 @@
       "name": "retrorun",
       "section": "",
       "source": "distributions/RetroRunOS/packages/retrorun",
-      "target": "toolchain SDL2 libpng curl zlib libdrm libevdev librga openal-soft libmali",
+      "target": "toolchain SDL2 libpng curl zlib libdrm libevdev librga openal-soft libmali vulkan-headers malisx2",
       "unpack": ""
     },
     "retrorun-core-manager": {
@@ -1736,6 +1747,28 @@
       "section": "",
       "source": "distributions/RetroRunOS/packages/virtualjaguar",
       "target": "toolchain",
+      "unpack": ""
+    },
+    "vulkan-headers": {
+      "bootstrap": "",
+      "hierarchy": "local",
+      "host": "",
+      "init": "",
+      "name": "vulkan-headers",
+      "section": "",
+      "source": "distributions/RetroRunOS/packages/vulkan-headers",
+      "target": "toolchain",
+      "unpack": ""
+    },
+    "vulkan-loader": {
+      "bootstrap": "",
+      "hierarchy": "local",
+      "host": "",
+      "init": "",
+      "name": "vulkan-loader",
+      "section": "",
+      "source": "distributions/RetroRunOS/packages/vulkan-loader",
+      "target": "toolchain vulkan-headers",
       "unpack": ""
     },
     "waf": {

@@ -6,6 +6,9 @@ PKG_URL="${PKG_SITE}.git"
 PKG_GIT_CLONE_BRANCH="cleanup/firmware-assets"
 PKG_DEPENDS_TARGET="toolchain SDL2 libpng curl zlib libdrm libevdev librga openal-soft ${OPENGLES}"
 PKG_TOOLCHAIN="manual"
+if [ "${DEVICE}" = RG351MP ]; then
+  PKG_DEPENDS_TARGET+=" vulkan-headers malisx2"
+fi
 # The pinned branch includes managed settings, loading UI, effects and shutdown.
 # Do not reapply the historical 001-009 patch stack to these sources.
 # Scoped 010 adds TATE presentation; 011 adds launcher palettes;
@@ -22,7 +25,9 @@ make_target() {
   export LDFLAGS="${LDFLAGS} -Wl,-rpath-link,${SYSROOT_PREFIX}/usr/lib -Wl,-rpath-link,${SYSROOT_PREFIX}/lib"
   export CFLAGS="${CFLAGS} $(pkg-config --cflags libdrm libevdev)"
   export CXXFLAGS="${CXXFLAGS} $(pkg-config --cflags libdrm libevdev)"
-  make CC="${CC}" CXX="${CXX}" CPP="${CPP}" LD="${CXX}" PLATFORM=linux-go2 config=release ARCH= verbose=1
+  local vulkan=0
+  [ "${DEVICE}" != RG351MP ] || vulkan=1
+  make CC="${CC}" CXX="${CXX}" CPP="${CPP}" LD="${CXX}" PLATFORM=linux-go2 config=release ARCH= verbose=1 VULKAN="$vulkan"
   make CC="${CC}" CXX="${CXX}" CPP="${CPP}" LD="${CXX}" PLATFORM=linux-sdl2 config=release ARCH= verbose=1 \
     SDL_CFLAGS="$(pkg-config --cflags sdl2)" SDL_LIBS="$(pkg-config --libs sdl2)"
 }
