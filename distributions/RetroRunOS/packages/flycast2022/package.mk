@@ -19,7 +19,7 @@ pre_configure_target() {
 make_target() {
   export BUILD_SYSROOT="${SYSROOT_PREFIX}"
   local vulkan=0
-  [ "${DEVICE}" != RG351MP ] || vulkan=1
+  case "${DEVICE}" in RK3326|RG351P|RG351V|RG351MP|RK3566|RG353|RG503|RGARCD) vulkan=1 ;; esac
   make ARCH=arm platform=arm64 HAVE_VULKAN="$vulkan" HAVE_OPENMP=0 FORCE_GLES=1 HAVE_LTCG=0 \
     GIT_VERSION="${PKG_VERSION:0:7}" CC="${CC}" CXX="${CXX}" SHARED="-shared" \
     LDFLAGS="${LDFLAGS}" ${MAKEFLAGS}

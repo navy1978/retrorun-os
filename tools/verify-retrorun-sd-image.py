@@ -108,13 +108,20 @@ def verify(device, image, archive, report):
             payload = subprocess.check_output([
                 'unsquashfs', '-cat', work / 'SYSTEM', f'usr/share/bootloader/{dtb}'])
             require(payload == (work / dtb).read_bytes(), f'SYSTEM and boot DTBs differ: {dtb}')
-        if device == 'RGARCD':
-            factory = subprocess.check_output([
-                'unsquashfs', '-cat', work / 'SYSTEM', 'usr/config/retrorun-launcher/es_systems.cfg'])
-            dreamcast, = (system for system in ET.fromstring(factory).findall('system')
-                          if system.findtext('name') == 'dreamcast')
-            require(dreamcast.findtext('retrorun/core') == 'flycast_libretro.so',
-                    'ARC-D must default to standard Flycast')
+        factory = subprocess.check_output([
+            'unsquashfs', '-cat', work / 'SYSTEM', 'usr/config/retrorun-launcher/es_systems.cfg'])
+        systems = {system.findtext('name'): system for system in ET.fromstring(factory).findall('system')}
+        require(systems['dreamcast'].findtext('retrorun/core') == 'flycast2022_libretro.so',
+                'Dreamcast must default to Flycast 2022 LE')
+        require(systems['psp'].findtext('retrorun/executable') == '/usr/bin/retrorun-psp',
+                'PSP must use the standalone dispatcher')
+        for path in ('usr/bin/retrorun-psp', 'usr/lib/libretro/ppsspp_libretro.so',
+                     'usr/lib/libretro/flycast2022_libretro.so'):
+            require(any(line.endswith(f' squashfs-root/{path}') for line in entries.splitlines()),
+                    f'SYSTEM is missing /{path}')
+        marker_path = 'squashfs-root/usr/lib/ppsspp-standalone/enable-vulkan'
+        has_vulkan = any(line.endswith(f' {marker_path}') for line in entries.splitlines())
+        require(has_vulkan == (device != 'RG552'), 'Unexpected PSP Vulkan policy')
         (report / 'partitions.json').write_text(json.dumps(table, indent=2) + '\n')
     print(f'{device}: verified partition geometry, boot files and SYSTEM')
 

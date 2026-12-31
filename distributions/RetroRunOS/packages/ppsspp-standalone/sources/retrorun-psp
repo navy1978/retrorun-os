@@ -65,7 +65,7 @@ launch_vulkan() (
     exec ./ppsspp.aarch64 --graphics=vulkan "$rom"
 )
 
-if [ "$emulator" = standalone ] && [ -c /dev/mali0 ]; then
+if [ "$emulator" = standalone ] && [ -f "$root/enable-vulkan" ] && [ -c /dev/mali0 ]; then
     start=$(date +%s)
     result=0
     launch_vulkan || result=$?

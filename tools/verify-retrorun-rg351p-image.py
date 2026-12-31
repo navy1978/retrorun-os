@@ -78,6 +78,13 @@ for marker in (b'retrorun-network-access',b'smb://',b'ssh root@',b'Enter a port 
 assert 'name="Neon Red"' in (root/'usr/share/retrorun-launcher/themes/default/theme.xml').read_text()
 assert not (root/'usr/lib/systemd/system/avahi-daemon.socket').exists()
 assert (root/'usr/lib/libSDL2_gfx-1.0.so.0').exists()
+factory = ET.parse(root/'usr/config/retrorun-launcher/es_systems.cfg')
+systems = {system.findtext('name'): system for system in factory.findall('system')}
+assert systems['psp'].findtext('retrorun/executable') == '/usr/bin/retrorun-psp'
+assert systems['dreamcast'].findtext('retrorun/core') == 'flycast2022_libretro.so'
+for path in ('usr/bin/retrorun-psp', 'usr/lib/libretro/ppsspp_libretro.so',
+             'usr/lib/libretro/flycast2022_libretro.so', 'usr/lib/ppsspp-standalone/enable-vulkan'):
+ assert (root/path).is_file(), ('Missing emulator component', path)
 rootcheck=run(['python3',repo/'tools/check-retrorun-os-root.py',root,'--readelf',sdk/'bin/aarch64-libreelec-linux-gnueabi-readelf']);print(rootcheck,end='')
 info=(root/'usr/share/retrorun-os/image-info').read_text();assert f'target={device}\n' in info and f'model={model}\n' in info
 if device=='RG351MP':assert 'extra_models=Anbernic RG35|Magicx XU10|SZDiiER D007 Plus\n' in info

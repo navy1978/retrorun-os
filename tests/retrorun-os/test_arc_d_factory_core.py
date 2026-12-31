@@ -1,4 +1,4 @@
-"""ARC-D's faster Dreamcast default must stay scoped to the factory profile."""
+"""Factory emulator routing and ARC-D configuration migration."""
 from pathlib import Path
 import subprocess
 import sys
@@ -11,18 +11,18 @@ FACTORY = ROOT / 'distributions/RetroRunOS/packages/retrorun-system/sources/es_s
 
 
 class ArcFactoryCoreTests(unittest.TestCase):
-    def factory_bytes(self, device):
+    def factory_bytes(self, device, *options):
         return subprocess.check_output([
-            sys.executable, GENERATOR, FACTORY, '--factory-device', device,
+            sys.executable, GENERATOR, FACTORY, '--factory-device', device, *options,
         ])
 
-    def test_only_arc_d_prefers_standard_flycast(self):
+    def test_previous_arc_d_factory_preserves_migration_hash(self):
         for device in ('RG351P', 'RG351V', 'RG353', 'RG503', 'RG552'):
             with self.subTest(device=device):
-                self.assertEqual(self.factory_bytes(device), FACTORY.read_bytes())
+                self.assertEqual(self.factory_bytes(device, "--previous-factory"), FACTORY.read_bytes())
 
         original = ET.parse(FACTORY).getroot()
-        arc = ET.fromstring(self.factory_bytes('RGARCD'))
+        arc = ET.fromstring(self.factory_bytes('RGARCD', '--previous-factory'))
         for before, after in zip(original, arc, strict=True):
             if before.findtext('name') != 'dreamcast':
                 self.assertEqual(ET.tostring(before), ET.tostring(after))
@@ -35,11 +35,17 @@ class ArcFactoryCoreTests(unittest.TestCase):
             self.assertEqual(runtime.findtext('legacySaveCore'),
                              before.findtext('retrorun/legacySaveCore'))
 
-    def test_mp_uses_ppsspp_dispatcher_and_keeps_libretro_core(self):
-        original = ET.parse(FACTORY).getroot()
-        mp = ET.fromstring(self.factory_bytes('RG351MP'))
-        for before, after in zip(original, mp, strict=True):
-            if before.findtext('name') == 'psp':
-                self.assertEqual(after.findtext('retrorun/executable'), '/usr/bin/retrorun-psp')
-                after.find('retrorun/executable').text = before.findtext('retrorun/executable')
-            self.assertEqual(ET.tostring(before), ET.tostring(after))
+    def test_all_supported_devices_use_standalone_psp_and_flycast_le(self):
+        for device in ('RG351P', 'RG351V', 'RG351MP', 'RG353', 'RG503', 'RG552', 'RGARCD'):
+            with self.subTest(device=device):
+                original = ET.parse(FACTORY).getroot()
+                current = ET.fromstring(self.factory_bytes(device))
+                for before, after in zip(original, current, strict=True):
+                    name = before.findtext('name')
+                    if name == 'psp':
+                        self.assertEqual(after.findtext('retrorun/executable'), '/usr/bin/retrorun-psp')
+                        self.assertEqual(after.findtext('retrorun/core'), 'ppsspp_libretro.so')
+                        after.find('retrorun/executable').text = before.findtext('retrorun/executable')
+                    if name == 'dreamcast':
+                        self.assertEqual(after.findtext('retrorun/core'), 'flycast2022_libretro.so')
+                    self.assertEqual(ET.tostring(before), ET.tostring(after))

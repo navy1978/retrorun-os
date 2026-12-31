@@ -26,14 +26,14 @@ def system_names(path):
     return names
 
 
-def write_factory_config(path, device):
-    if device not in {'RGARCD', 'RG351MP'}:
+def write_factory_config(path, device, previous=False):
+    if previous and device not in {'RGARCD', 'RG351MP'}:
         sys.stdout.buffer.write(path.read_bytes())
         return
 
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
     config = ET.parse(path, parser=parser)
-    if device == 'RG351MP':
+    if not previous or device == 'RG351MP':
         psp, = (system for system in config.getroot().findall('system')
                 if system.findtext('name') == 'psp')
         psp.find('retrorun/executable').text = '/usr/bin/retrorun-psp'
@@ -53,9 +53,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('config', type=Path)
     parser.add_argument('--factory-device')
+    parser.add_argument('--previous-factory', action='store_true')
     args = parser.parse_args()
     names = system_names(args.config)
     if args.factory_device:
-        write_factory_config(args.config, args.factory_device)
+        write_factory_config(args.config, args.factory_device, args.previous_factory)
     else:
         print('\n'.join(names))
