@@ -82,8 +82,8 @@ factory = ET.parse(root/'usr/config/retrorun-launcher/es_systems.cfg')
 systems = {system.findtext('name'): system for system in factory.findall('system')}
 assert systems['psp'].findtext('retrorun/executable') == '/usr/bin/retrorun-psp'
 assert systems['dreamcast'].findtext('retrorun/core') == 'flycast2022_libretro.so'
-for path in ('usr/bin/retrorun-psp', 'usr/lib/libretro/ppsspp_libretro.so',
-             'usr/lib/libretro/flycast2022_libretro.so', 'usr/lib/ppsspp-standalone/enable-vulkan'):
+for path in ('usr/bin/retrorun-psp', 'system/cores/ppsspp_libretro.so',
+             'system/cores/flycast2022_libretro.so', 'usr/lib/ppsspp-standalone/enable-vulkan'):
  assert (root/path).is_file(), ('Missing emulator component', path)
 rootcheck=run(['python3',repo/'tools/check-retrorun-os-root.py',root,'--readelf',sdk/'bin/aarch64-libreelec-linux-gnueabi-readelf']);print(rootcheck,end='')
 info=(root/'usr/share/retrorun-os/image-info').read_text();assert f'target={device}\n' in info and f'model={model}\n' in info

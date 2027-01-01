@@ -115,8 +115,8 @@ def verify(device, image, archive, report):
                 'Dreamcast must default to Flycast 2022 LE')
         require(systems['psp'].findtext('retrorun/executable') == '/usr/bin/retrorun-psp',
                 'PSP must use the standalone dispatcher')
-        for path in ('usr/bin/retrorun-psp', 'usr/lib/libretro/ppsspp_libretro.so',
-                     'usr/lib/libretro/flycast2022_libretro.so'):
+        for path in ('usr/bin/retrorun-psp', 'system/cores/ppsspp_libretro.so',
+                     'system/cores/flycast2022_libretro.so'):
             require(any(line.endswith(f' squashfs-root/{path}') for line in entries.splitlines()),
                     f'SYSTEM is missing /{path}')
         marker_path = 'squashfs-root/usr/lib/ppsspp-standalone/enable-vulkan'
