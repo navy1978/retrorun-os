@@ -3,3 +3,12 @@ export PATH=/usr/bin:/usr/sbin:/bin:/sbin
 export SDL_VIDEODRIVER=kmsdrm
 export SDL_AUDIODRIVER=alsa
 export SDL_GAMECONTROLLERCONFIG_FILE=/storage/.config/SDL-GameControllerDB/gamecontrollerdb.txt
+
+# Leave remote commands, file transfers and non-SSH shells quiet.
+case $- in
+  *i*)
+    if [ -n "${SSH_TTY:-}" ] && [ -t 0 ] && [ -t 1 ]; then
+      /usr/lib/retrorun-os/ssh-welcome
+    fi
+    ;;
+esac

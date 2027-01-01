@@ -1,0 +1,60 @@
+#!/bin/sh
+
+if [ -r /etc/os-release ]; then
+    . /etc/os-release
+fi
+
+printf '\n'
+cat <<'LOGO'
+  ____      _             ____
+ |  _ \ ___| |_ _ __ ___ |  _ \ _   _ _ __
+ | |_) / _ \ __| '__/ _ \| |_) | | | | '_ \
+ |  _ <  __/ |_| | | (_) |  _ <| |_| | | | |
+ |_| \_\___|\__|_|  \___/|_| \_\\__,_|_| |_| OS
+LOGO
+
+revision=
+[ -z "${BUILD_ID:-}" ] || revision=" ($(printf '%.7s' "$BUILD_ID"))"
+printf '\nFirmware   %s%s\n' "${VERSION:-unknown}" "$revision"
+if [ -r /proc/device-tree/model ]; then
+    model=$(tr -d '\000' </proc/device-tree/model)
+    [ -z "$model" ] || printf 'Modello    %s\n' "$model"
+fi
+printf 'Kernel     %s (%s)\n' "$(uname -r)" "$(uname -m)"
+
+threads=$(awk '/^processor[[:space:]]*:/ { n++ } END { if (n) print n }' /proc/cpuinfo 2>/dev/null)
+frequency=$(awk '$1 > max { max = $1 } END { if (max) printf " fino a %.0f MHz", max / 1000 }' \
+    /sys/devices/system/cpu/cpufreq/policy*/cpuinfo_max_freq 2>/dev/null)
+[ -z "$threads" ] || printf 'CPU        %s CPU logiche%s\n' "$threads" "$frequency"
+
+for sensor in /sys/class/thermal/thermal_zone*/temp; do
+    [ -r "$sensor" ] || continue
+    temperature=$(awk '$1 ~ /^-?[0-9]+$/ { printf "%.1f °C", $1 / 1000 }' "$sensor")
+    if [ -n "$temperature" ]; then
+        printf 'Temperatura %s\n' "$temperature"
+        break
+    fi
+done
+
+awk '/^MemTotal:/ { total=$2 } /^MemAvailable:/ { free=$2 }
+     END { if (total && free) printf "RAM        %.0f MiB liberi su %.0f MiB\n", free/1024, total/1024 }' /proc/meminfo 2>/dev/null
+
+if [ -r /sys/class/graphics/fb0/mode ]; then
+    read -r mode </sys/class/graphics/fb0/mode
+    [ -z "$mode" ] || printf 'Schermo    %s\n' "$mode"
+fi
+
+for directory in /storage /storage/roms; do
+    [ -d "$directory" ] || continue
+    [ "$directory" = /storage ] || mountpoint -q "$directory" || continue
+    filesystem=$(awk -v path="$directory" '$2 == path { print $3; exit }' /proc/mounts)
+    available=$(df -hP "$directory" | awk 'NR == 2 { print $4 }')
+    [ -z "$available" ] || printf 'Disco      %s liberi su %s%s\n' \
+        "$available" "$directory" "${filesystem:+ ($filesystem)}"
+done
+if command -v ip >/dev/null 2>&1; then
+    ip addr show scope global 2>/dev/null | awk '$1 == "inet" || $1 == "inet6" {
+        split($2, address, "/"); printf "IP         %s\n", address[1]
+    }'
+fi
+printf '\n'

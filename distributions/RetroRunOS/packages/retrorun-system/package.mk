@@ -43,7 +43,7 @@ makeinstall_target() {
   touch "${INSTALL}/usr/share/retrorun-os/storage-browser"
   cp storage-roots "${INSTALL}/usr/share/retrorun-os/"
   cp system-profile-baseline.xml "${INSTALL}/usr/share/retrorun-os/"
-  cp setup.sh fs-resize mount-games games-ready restore-ready merge-core-defaults "${INSTALL}/usr/lib/retrorun-os/"
+  cp setup.sh fs-resize mount-games games-ready restore-ready merge-core-defaults ssh-welcome "${INSTALL}/usr/lib/retrorun-os/"
   cp "${DISTRO_DIR}/${DISTRO}/branding/retrorun-os-logo.png" "${INSTALL}/usr/share/retrorun-os/"
   "${TOOLCHAIN}/bin/python3" "${ROOT}/tools/generate-retrorun-systems.py" \
     es_systems.cfg > "${INSTALL}/usr/share/retrorun-os/systems.list" \

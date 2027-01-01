@@ -1446,21 +1446,30 @@ check_update() {
   update_file "System" "$UPDATE_SYSTEM" "/flash/$IMAGE_SYSTEM" || { echo "System write failed."; return 1; }
   [ "$sd_update" = yes ] || update_bootloader
   sync
-  if [ "$tar_update_ui" = yes ] && draw_tar_update 100 "Update complete. Restarting..."; then
-    # Keep both the init console and kernel shutdown messages off the final frame.
-    local console_loglevel=
+  local console_mode= console_loglevel=
+  if [ "$tar_update_ui" = yes ]; then
+    # Keep fbcon and kernel messages off the final framebuffer until reboot.
+    console_mode=$(/usr/lib/retrorun-os/retrorun-update-status --console-graphics 2>/dev/null) || console_mode=
     if [ -w /proc/sys/kernel/printk ]; then
       read -r console_loglevel _ < /proc/sys/kernel/printk
-      { printf '0\n' > /proc/sys/kernel/printk; } 2>/dev/null
+      { printf '1\n' > /proc/sys/kernel/printk; } 2>/dev/null
     fi
-    start_tar_activity "Update complete. Restarting..." 100
-    sleep 5
-    do_cleanup quiet >/dev/null 2>&1
-    sync
-    stop_tar_activity
-    do_reboot quiet >/dev/null 2>&1
+    if draw_tar_update 100 "Update complete. Restarting..."; then
+      {
+        start_tar_activity "Update complete. Restarting..." 100
+        sleep 5
+        do_cleanup quiet
+        sync
+        stop_tar_activity
+        do_reboot quiet
+      } >/dev/null 2>&1
+    else
+      tar_update_ui=no
+    fi
+    [ -z "$console_mode" ] || /usr/lib/retrorun-os/retrorun-update-status --console-restore "$console_mode" >/dev/null 2>&1
     [ -z "$console_loglevel" ] || { printf '%s\n' "$console_loglevel" > /proc/sys/kernel/printk; } 2>/dev/null
-  else
+  fi
+  if [ "$tar_update_ui" != yes ]; then
     StartProgress countdown "Update complete. Reboot in 5s... " 5 "NOW"
     do_cleanup
     sync

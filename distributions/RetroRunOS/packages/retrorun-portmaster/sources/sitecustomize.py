@@ -12,6 +12,17 @@ class PlatformRetroRunOS(PlatformBase):
 HM_PLATFORMS['retrorunos'] = PlatformRetroRunOS
 
 
+def register_firmware_support():
+    # Keep the actual firmware name for platform selection, caches and ports.
+    # Older manager versions do not have this startup compatibility table.
+    try:
+        from pugwash.scenes.startup import FULL_SUPPORT
+    except ImportError:
+        return
+    if isinstance(FULL_SUPPORT, set):
+        FULL_SUPPORT.add('retrorunos')
+
+
 def clear_loading_after_first_frame():
     import subprocess
     from sdl2.ext import Renderer
@@ -68,5 +79,6 @@ def filter_rg351v_left_y():
 
 
 if environ.get("RETRORUN_PM_CLEAR_LOADING") == "1":
+    register_firmware_support()
     clear_loading_after_first_frame()
     filter_rg351v_left_y()

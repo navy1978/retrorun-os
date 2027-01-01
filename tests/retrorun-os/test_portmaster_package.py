@@ -30,13 +30,16 @@ class PortMasterPackageTests(unittest.TestCase):
   class Renderer:
    def present(self): calls.append('present')
   platform=types.SimpleNamespace(HM_PLATFORMS={})
+  support={'amberelec'}
   with patch.dict(sys.modules,{'harbourmaster.platform':platform,
                                'harbourmaster.platform.base':types.SimpleNamespace(PlatformBase=object),
+                               'pugwash.scenes.startup':types.SimpleNamespace(FULL_SUPPORT=support),
                                'sdl2.ext':types.SimpleNamespace(Renderer=Renderer)}), \
        patch.dict(os.environ,{'RETRORUN_PM_CLEAR_LOADING':'1'}), \
        patch.object(subprocess,'run',side_effect=lambda *args,**kwargs: calls.append(args[0])):
    runpy.run_path(str(PACKAGE/'sources/sitecustomize.py'))
    self.assertEqual(calls,[])
+   self.assertEqual(support,{'amberelec','retrorunos'})
    renderer=Renderer()
    renderer.present()
    renderer.present()

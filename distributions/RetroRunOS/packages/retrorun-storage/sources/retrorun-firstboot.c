@@ -13,6 +13,7 @@
 #include <unistd.h>
 #ifdef __linux__
 #include <linux/fb.h>
+#include <linux/kd.h>
 #include <sys/ioctl.h>
 #endif
 
@@ -268,7 +269,36 @@ static int boot_status(const char *root,const char *output,const char *value,con
     return present(output);
 }
 
+#ifdef __linux__
+static int console_mode(const char *restore)
+{
+    int fd = open("/dev/tty0", O_RDWR | O_NOCTTY | O_CLOEXEC);
+    if (fd < 0)
+        return 1;
+
+    int previous;
+    int result = 1;
+    if (restore) {
+        if (!strcmp(restore, "0") || !strcmp(restore, "1"))
+            result = ioctl(fd, KDSETMODE, *restore == '0' ? KD_TEXT : KD_GRAPHICS) < 0;
+    } else if (ioctl(fd, KDGETMODE, &previous) == 0 &&
+               (previous == KD_TEXT || previous == KD_GRAPHICS) &&
+               ioctl(fd, KDSETMODE, KD_GRAPHICS) == 0) {
+        printf("%d\n", previous);
+        result = 0;
+    }
+    close(fd);
+    return result;
+}
+#endif
+
 int main(int argc,char **argv) {
+#ifdef __linux__
+    if (argc == 2 && !strcmp(argv[1], "--console-graphics"))
+        return console_mode(NULL);
+    if (argc == 3 && !strcmp(argv[1], "--console-restore"))
+        return console_mode(argv[2]);
+#endif
     const char *root="", *output=NULL; int first=1;
     if (argc>=5 && !strcmp(argv[1],"--preview")) { root=argv[2]; output=argv[3]; first=4; }
     else if (argc>=4 && !strcmp(argv[1],"--root")) { root=argv[2]; first=3; }
