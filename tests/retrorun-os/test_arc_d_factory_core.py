@@ -46,6 +46,10 @@ class ArcFactoryCoreTests(unittest.TestCase):
                         self.assertEqual(after.findtext('retrorun/executable'), '/usr/bin/retrorun-psp')
                         self.assertEqual(after.findtext('retrorun/core'), 'ppsspp_libretro.so')
                         after.find('retrorun/executable').text = before.findtext('retrorun/executable')
+                    if name == 'atarijaguar' and device == 'RG351MP':
+                        self.assertEqual(after.findtext('retrorun/executable'), '/usr/bin/retrorun-jaguar')
+                        self.assertEqual(after.findtext('retrorun/core'), 'virtualjaguar_libretro.so')
+                        after.find('retrorun/executable').text = before.findtext('retrorun/executable')
                     if name == 'dreamcast':
                         self.assertEqual(after.findtext('retrorun/core'), 'flycast2022_libretro.so')
                     self.assertEqual(ET.tostring(before), ET.tostring(after))

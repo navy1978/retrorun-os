@@ -46,6 +46,10 @@ def write_factory_config(path, device, previous=False):
                     if core.text == 'flycast_libretro.so')
         default.text, flycast.text = flycast.text, default.text
         default.attrib, flycast.attrib = flycast.attrib, default.attrib
+    if device == 'RG351MP' and not previous:
+        jaguar, = (system for system in config.getroot().findall('system')
+                   if system.findtext('name') == 'atarijaguar')
+        jaguar.find('retrorun/executable').text = '/usr/bin/retrorun-jaguar'
     config.write(sys.stdout.buffer, encoding='utf-8', xml_declaration=True)
 
 

@@ -1,0 +1,30 @@
+#!/bin/sh
+set -eu
+
+emulator=${RETRORUN_JAGUAR_EMULATOR:-bigpemu}
+if [ -r /storage/.config/jaguar-emulator ] && [ -z "${RETRORUN_JAGUAR_EMULATOR:-}" ]; then
+    emulator=$(cat /storage/.config/jaguar-emulator)
+fi
+rom=
+for argument do
+    case "$argument" in --resume-slot|--resume-slot=*) emulator=libretro ;; esac
+    rom=$argument
+done
+case "$emulator" in
+    libretro) exec /usr/bin/retrorun "$@" ;;
+    bigpemu) ;;
+    *) echo "Invalid Jaguar emulator: $emulator" >&2; exit 64 ;;
+esac
+test -f "$rom" || { echo "Expected a readable Jaguar game path." >&2; exit 67; }
+case "$rom" in /*) ;; *) rom="$PWD/$rom" ;; esac
+
+root=/usr/lib/bigpemu
+export HOME=/storage/saves/atarijaguar/bigpemu
+export XDG_CONFIG_HOME="$HOME" XDG_DATA_HOME="$HOME"
+mkdir -p "$HOME"
+export SDL_VIDEODRIVER=kmsdrm
+export SDL_GAMECONTROLLERCONFIG_FILE=/storage/.config/SDL-GameControllerDB/gamecontrollerdb.txt
+export LD_LIBRARY_PATH="$root/compat${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_PRELOAD="$root/compat/bigpemu-sdl.so${LD_PRELOAD:+:$LD_PRELOAD}"
+cd "$root"
+exec ./bigpemu "$rom" -nomenubg

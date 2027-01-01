@@ -1,0 +1,55 @@
+diff --git a/src/go2/display.cpp b/src/go2/display.cpp
+index 3e753ae..e5a7b9f 100755
+--- a/src/go2/display.cpp
++++ b/src/go2/display.cpp
+@@ -22,6 +22,7 @@ Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301  USA
+ #include "struct.h"
+
+ #include "../status.h"
++#include "video/aspect_viewport.h"
+ #include "input/input.h"
+
+ #include "queue.h"
+@@ -1596,6 +1597,19 @@ static arc_status_rect arc_status_coordinates(int panel_width, int panel_height,
+ void blit_surface_status(go2_presenter_t *presenter, go2_surface_t *source_surface, go2_surface_t *dest_surface, int dest_width, int dest_height, go2_rotation_t rotation, STATUS_POSITION position, bool isWideScreen, uint8_t opacity = 255)
+ {
+
++    if (opt_no_content && position == FULL) {
++        const bool quarter_turn = rotation == GO2_ROTATION_DEGREES_90 ||
++                                  rotation == GO2_ROTATION_DEGREES_270;
++        const float aspect = float(source_surface->width) / source_surface->height;
++        const auto viewport = rr::fitPresentedAspect(
++            dest_surface->width, dest_surface->height, aspect, quarter_turn);
++        go2_surface_blit_internal(source_surface, 0, 0,
++            source_surface->width, source_surface->height, dest_surface,
++            viewport.x, viewport.y, viewport.width, viewport.height,
++            rotation, false, opacity);
++        return;
++    }
++
+     double dest_x = 0;
+     double dest_y = 0;
+     double dest_width_scaled = source_surface->width;
+@@ -1844,7 +1858,8 @@ void go2_presenter_post_multiple(go2_presenter_t *presenter, go2_surface_t *surf
+
+     // Opaque pages retain the original fast path. Translucent game menus
+     // need the core underneath; its source geometry remains the game allocation.
+-    if (!status_obj->show_full || (status_obj->full_opacity > 0 && status_obj->full_opacity < 255))
++    if (opt_no_content || !status_obj->show_full ||
++        (status_obj->full_opacity > 0 && status_obj->full_opacity < 255))
+         go2_surface_blit(surface1, srcX, srcY, srcWidth, srcHeight,
+                          dstSurface, dstX, dstY, dstWidth, dstHeight, rotation);
+
+diff --git a/src/video/ui-renderer.cpp b/src/video/ui-renderer.cpp
+index fd57d62..1ea0df1 100644
+--- a/src/video/ui-renderer.cpp
++++ b/src/video/ui-renderer.cpp
+@@ -370,7 +370,7 @@ bool uiRenderOverlays(const void* frame, unsigned width, unsigned height, size_t
+         overlay_width = INFO_MENU_WIDTH;
+         overlay_height = INFO_MENU_HEIGHT;
+         renderFullOverlay(overlay_width, overlay_height);
+-        if (overlays.full_opacity < 255 && !isOpenGL && frame)
++        if ((opt_no_content || overlays.full_opacity < 255) && !isOpenGL && frame)
+             drawNonOpenGL(frame, width, height, pitch);
+         visible = true;
+     } else {
