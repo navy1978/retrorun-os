@@ -18,6 +18,9 @@ makeinstall_target() {
   cp -a ppsspp.aarch64 vkprobe.aarch64 assets controls.default.ini libs.aarch64 \
     libs.aarch64.vulkan-loader malisx2 licenses README.md "${destination}/"
   find "${destination}/assets" -type f -name '*.wav' -delete
+  # RUNPATH is per object, including SDL3_ttf's dependency on SDL3.
+  patchelf --set-rpath '$ORIGIN/libs.aarch64' "${destination}/ppsspp.aarch64"
+  patchelf --set-rpath '$ORIGIN' "${destination}/libs.aarch64/libSDL3_ttf.so.0"
   chmod 755 "${destination}/ppsspp.aarch64" "${destination}/vkprobe.aarch64"
   case "${DEVICE}" in
     RK3326|RG351P|RG351V|RG351MP|RK3566|RG353|RG503|RGARCD) touch "$destination/enable-vulkan" ;;
